@@ -25,7 +25,8 @@ class Attraction extends Model
 
     public function scopeVisible(Builder $query): void
     {
-        $query->where('active', true)->whereHas('city', fn ($q) => $q->visible());
+        // Resmi olmayan yer sitede görünmez; panelden resim eklenince kendiliğinden yayına girer
+        $query->where('active', true)->whereNotNull('image_path')->where('image_path', '!=', '')->whereHas('city', fn ($q) => $q->visible());
     }
 
     public function city(): BelongsTo
