@@ -21,7 +21,7 @@ class BlogController extends Controller
         $hasGeneral = $generalCount > 0;
         $cities = City::visible()
             ->with('country')
-            ->withCount(['blogs' => fn ($q) => $q->published()->guides(), 'activities' => fn ($q) => $q->where('active', true)])
+            ->withCount(['blogs' => fn ($q) => $q->published()->guides(), 'activities' => fn ($q) => $q->active()])
             ->unless($hasGeneral, fn ($q) => $q->whereHas('blogs', fn ($q) => $q->published()->guides()))
             ->orderByDesc('blogs_count')
             ->orderByDesc('population')

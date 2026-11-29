@@ -78,7 +78,7 @@ class CityController extends Controller
             ->where('slug', $slug)
             ->with('country')
             ->withCount([
-                'activities' => fn ($q) => $q->where('active', true),
+                'activities' => fn ($q) => $q->active(),
                 'blogs' => fn ($q) => $q->published(),
             ])
             ->firstOrFail();
@@ -94,7 +94,7 @@ class CityController extends Controller
         $cities = City::visible()
             ->whereIn('id', self::guideCityIds())
             ->with('country')
-            ->withCount(['activities' => fn ($q) => $q->where('active', true)])
+            ->withCount(['activities' => fn ($q) => $q->active()])
             ->orderByDesc('activities_count')
             ->orderByDesc('population')
             ->get();

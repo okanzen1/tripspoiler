@@ -13,8 +13,8 @@ class ActivityController extends Controller
         // Sadece aktivitesi olan şehirler (boş şehir seçenek olarak çıkmasın)
         $cities = City::visible()
             ->with('country')
-            ->whereHas('activities', fn ($q) => $q->where('active', true))
-            ->withCount(['activities' => fn ($q) => $q->where('active', true)])
+            ->whereHas('activities', fn ($q) => $q->active())
+            ->withCount(['activities' => fn ($q) => $q->active()])
             ->orderByDesc('population')
             ->get();
 

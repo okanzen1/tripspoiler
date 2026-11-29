@@ -112,8 +112,10 @@ class Blog extends Model
      */
     public function scopePublished(Builder $query): void
     {
-        $query->where('active', true)
-            ->where(fn ($q) => $q->whereNull('published_at')->orWhere('published_at', '<=', now()));
+        $query->where($query->qualifyColumn('active'), true)
+            // kapak resmi olmayan yazı sitede görünmez (resim eklenince kendiliğinden yayına girer)
+            ->whereNotNull($query->qualifyColumn('cover_path'))->where($query->qualifyColumn('cover_path'), '!=', '')
+            ->where(fn ($q) => $q->whereNull($query->qualifyColumn('published_at'))->orWhere($query->qualifyColumn('published_at'), '<=', now()));
     }
 
     /**

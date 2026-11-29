@@ -92,9 +92,10 @@ class Activity extends Model
         return $this->belongsToMany(Blog::class)->withPivot('sort_order')->orderByPivot('sort_order');
     }
 
+    /** Yayında: aktif ve en az bir resmi var (resmi olmayan ürün panelde "yayında" olsa da sitede görünmez) */
     public function scopeActive(Builder $query): void
     {
-        $query->where('active', true);
+        $query->where($query->qualifyColumn('active'), true)->whereHas('images');
     }
 
     /**
@@ -102,7 +103,7 @@ class Activity extends Model
      */
     public function scopeVisible(Builder $query): void
     {
-        $query->where('active', true)->whereHas('city', fn ($q) => $q->visible());
+        $query->active()->whereHas('city', fn ($q) => $q->visible());
     }
 
     public function attractions(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
