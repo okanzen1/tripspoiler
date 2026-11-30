@@ -43,7 +43,7 @@
                     x-init="$nextTick(() => { long = $refs.body.scrollHeight > 560 })">
                     <div x-ref="body" class="relative overflow-hidden"
                         :class="long && !open ? 'max-h-[420px]' : ''">
-                        <div class="rich-text">{!! $section->bodyHtml() !!}</div>
+                        <div class="rich-text">{!! \App\Support\RichTables::wrap($section->bodyHtml()) !!}</div>
                         <div x-show="long && !open" x-cloak
                             class="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t {{ $fade }} to-transparent"></div>
                     </div>
