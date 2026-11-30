@@ -22,11 +22,19 @@ class SitemapController extends Controller
 {
     public const TYPES = ['pages', 'cities', 'attractions', 'blog', 'activities'];
 
+    /**
+     * Dizinde listelenen diller. Google yeni ve az bağlantılı siteye az zaman ayırıyor: 12 dilde 10 bin adres verince
+     * 2026-11'de yalnızca 152'si dizine girdi. Önce İngilizce sayfalar dizine girsin diye dizinde yalnızca İngilizce var.
+     * Diğer dillerin haritaları (/sitemaps/de-blog.xml…) açık kalır ve hreflang karşılıkları İngilizce haritada durur;
+     * dizine eklenen sayfa sayısı artınca buraya dil eklenir.
+     */
+    public const INDEX_LOCALES = ['en'];
+
     public function index()
     {
         $xml = Cache::remember('sitemap-index.xml', now()->addHour(), function () {
             $index = SitemapIndex::create();
-            foreach ($this->locales() as $locale) {
+            foreach (array_intersect(self::INDEX_LOCALES, $this->locales()) as $locale) {
                 foreach (self::TYPES as $type) {
                     $index->add(url("/sitemaps/{$locale}-{$type}.xml"));
                 }
@@ -122,12 +130,9 @@ class SitemapController extends Controller
     private function cities(\Closure $add): void
     {
         foreach (City::visible()->whereNotNull('slug')->get(['id', 'slug', 'latitude', 'updated_at']) as $city) {
+            // Şehre özel hava durumu ve saat sayfaları (?city=) haritaya yazılmaz: satış getirmiyorlar ve
+            // Google'ın siteye ayırdığı az zamanı şehir, yer, ürün ve blog sayfalarına bırakıyoruz.
             $add(route('cities.show', ['slug' => $city->slug], false), 0.7, Url::CHANGE_FREQUENCY_MONTHLY, $city->updated_at);
-            // Şehre özel hava durumu ve yerel saat sayfaları (adresteki ?city= ile ayrı sayfa, kendi canonical'ı var)
-            if ($city->latitude !== null) {
-                $add(route('weather', ['city' => $city->slug], false), 0.5, Url::CHANGE_FREQUENCY_DAILY);
-            }
-            $add(route('time', ['city' => $city->slug], false), 0.4, Url::CHANGE_FREQUENCY_MONTHLY);
         }
     }
 
