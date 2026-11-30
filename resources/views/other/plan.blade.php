@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', __('plan-page.meta_title'))
-@section('meta_description', __('plan-page.meta_description'))
+@section('title', \App\Support\PageSeo::title('plan', __('plan-page.meta_title')))
+@section('meta_description', \App\Support\PageSeo::description('plan', __('plan-page.meta_description')))
 
 {{--
     Gezi planı (yardım talebi): koyu başlık alanı + adım adım form kartı (Alpine). Her ekranda tek konu;

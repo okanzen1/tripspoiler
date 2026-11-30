@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', __('rates-page.meta_title'))
-@section('meta_description', __('rates-page.meta_description'))
+@section('title', \App\Support\PageSeo::title('rates', __('rates-page.meta_title')))
+@section('meta_description', \App\Support\PageSeo::description('rates', __('rates-page.meta_description')))
 
 {{--
     Döviz kurları: koyu üst bölüm (not, başlık, ana kurlar, çevirici) ve altında kur tablosu (sekmeler, arama, baz para).

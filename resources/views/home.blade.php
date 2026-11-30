@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', __('home.title'))
-@section('meta_description', __('home.meta_description'))
+@section('title', \App\Support\PageSeo::title('home', __('home.title')))
+@section('meta_description', \App\Support\PageSeo::description('home', __('home.meta_description')))
 
 {{-- Kapak görseli (sayfanın en büyük öğesi) HTML'in geri kalanını beklemeden inmeye başlasın --}}
 @push('preload')

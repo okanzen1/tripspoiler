@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', __('activities-page.meta_title'))
-@section('meta_description', __('activities-page.meta_description'))
+@section('title', \App\Support\PageSeo::title('activities', __('activities-page.meta_title')))
+@section('meta_description', \App\Support\PageSeo::description('activities', __('activities-page.meta_description')))
 @if ($banner)
     @section('og_image', $banner)
 @endif

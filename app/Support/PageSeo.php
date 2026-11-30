@@ -1,0 +1,43 @@
+<?php
+
+namespace App\Support;
+
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Sabit sayfaların (anasayfa, aktiviteler, iletişim…) SEO başlığı ve açıklaması: panelde Yönetim › Sayfalar'da yazılır
+ * (pages tablosu, dile göre JSON). Panelde o dil boşsa İngilizcesi, o da boşsa sitedeki varsayılan metin kullanılır.
+ */
+class PageSeo
+{
+    public static function title(string $key, string $fallback): string
+    {
+        return self::get($key, 'meta_title') ?? $fallback;
+    }
+
+    public static function description(string $key, string $fallback): string
+    {
+        return self::get($key, 'meta_description') ?? $fallback;
+    }
+
+    private static function get(string $key, string $field): ?string
+    {
+        $locale = app()->getLocale();
+        $pages = Cache::remember('page-seo', now()->addMinutes(10), function () {
+            try {
+                return DB::table('pages')->get(['key', 'meta_title', 'meta_description'])->keyBy('key')
+                    ->map(fn ($row) => [
+                        'meta_title' => json_decode((string) $row->meta_title, true) ?: [],
+                        'meta_description' => json_decode((string) $row->meta_description, true) ?: [],
+                    ])->all();
+            } catch (\Throwable) {
+                return [];
+            }
+        });
+        $values = $pages[$key][$field] ?? [];
+        $value = trim((string) ($values[$locale] ?? '')) ?: trim((string) ($values['en'] ?? ''));
+
+        return $value !== '' ? $value : null;
+    }
+}

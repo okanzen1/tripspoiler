@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', __('about.meta_title'))
-@section('meta_description', __('about.meta_description'))
+@section('title', \App\Support\PageSeo::title('about', __('about.meta_title')))
+@section('meta_description', \App\Support\PageSeo::description('about', __('about.meta_description')))
 
 {{--
     Hakkımızda: büyük fotoğraf kartı (panel: Sayfalar › Hakkımızda › Hero alanı), hikâye, nasıl çalışır, ilkeler ve kapanış.

@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', $news ? __('blog-page.news_meta_title') : __('blog-page.meta_title', ['city' => $city?->name]))
-@section('meta_description', $news ? __('blog-page.news_meta_description') : __('blog-page.meta_description', ['city' => $city?->name]))
+@section('title', $news ? __('blog-page.news_meta_title') : \App\Support\PageSeo::title('blog', __('blog-page.meta_title', ['city' => $city?->name])))
+@section('meta_description', $news ? __('blog-page.news_meta_description') : \App\Support\PageSeo::description('blog', __('blog-page.meta_description', ['city' => $city?->name])))
 
 {{--
     Blog: koyu banner (başlık, şehir seçimi, o şehrin aktiviteleri / rehberi düğmeleri; öne çıkan yazı + yanında iki yazı),

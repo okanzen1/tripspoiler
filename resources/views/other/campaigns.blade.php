@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', __('campaigns-page.meta_title'))
-@section('meta_description', __('campaigns-page.meta_description'))
+@section('title', \App\Support\PageSeo::title('campaigns', __('campaigns-page.meta_title')))
+@section('meta_description', \App\Support\PageSeo::description('campaigns', __('campaigns-page.meta_description')))
 
 {{--
     Kampanyalar: lacivert üst bölüm (sitenin kırmızısı + altın), sağda indirim biletleri ve önünde tavşan maskot; altında 3 adım; sayfa açılınca havai fişek.

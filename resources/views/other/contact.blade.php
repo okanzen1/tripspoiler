@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', __('contact.meta_title'))
-@section('meta_description', __('contact.meta_description'))
+@section('title', \App\Support\PageSeo::title('contact', __('contact.meta_title')))
+@section('meta_description', \App\Support\PageSeo::description('contact', __('contact.meta_description')))
 
 {{--
     İletişim: koyu mimari banner (solda başlık + bilgi, sağda banner'a taşan beyaz form kartı).

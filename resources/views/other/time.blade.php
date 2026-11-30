@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', $city ? __('time.page_city_title', ['city' => $city->name]) : __('time.page_meta_title'))
-@section('meta_description', $city ? __('time.page_city_description', ['city' => $city->name]) : __('time.page_meta_description'))
+@section('title', $city ? __('time.page_city_title', ['city' => $city->name]) : \App\Support\PageSeo::title('time', __('time.page_meta_title')))
+@section('meta_description', $city ? __('time.page_city_description', ['city' => $city->name]) : \App\Support\PageSeo::description('time', __('time.page_meta_description')))
 
 {{--
     Yerel saat (/time?city=…): şehrin fotoğrafı üzerinde canlı dijital saat, saat farkı hesaplayıcı (dünyadaki bütün saat dilimleri),

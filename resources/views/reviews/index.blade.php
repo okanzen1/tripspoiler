@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', __('reviews-page.meta_title'))
-@section('meta_description', __('reviews-page.meta_description'))
+@section('title', \App\Support\PageSeo::title('reviews', __('reviews-page.meta_title')))
+@section('meta_description', \App\Support\PageSeo::description('reviews', __('reviews-page.meta_description')))
 
 {{--
     Yorumlar: açık zeminde başlık + "Yorum yaz", sağda puan kartı (ortalama, yıldız dağılımı; tıklanınca süzer),

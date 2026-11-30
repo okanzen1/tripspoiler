@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', $city ? __('weather.page_city_title', ['city' => $city->name]) : __('weather.page_meta_title'))
-@section('meta_description', __('weather.page_meta_description'))
+@section('title', $city ? __('weather.page_city_title', ['city' => $city->name]) : \App\Support\PageSeo::title('weather', __('weather.page_meta_title')))
+@section('meta_description', \App\Support\PageSeo::description('weather', __('weather.page_meta_description')))
 
 {{--
     Hava durumu (/weather?city=…): seçili şehrin detaylı tahmini ve bütün şehirlerin listesi.

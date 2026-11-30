@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', __('privacy-page.meta_title'))
-@section('meta_description', __('privacy-page.meta_description'))
+@section('title', \App\Support\PageSeo::title('privacy', __('privacy-page.meta_title')))
+@section('meta_description', \App\Support\PageSeo::description('privacy', __('privacy-page.meta_description')))
 
 {{--
     Gizlilik: sade belge düzeni. Üstte başlık + "Kısaca" kartı, solda yapışkan içindekiler, sağda bölümler.
