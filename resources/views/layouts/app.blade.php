@@ -17,6 +17,11 @@
         $locales = LaravelLocalization::getSupportedLocales();
         $canonical = \App\Support\Schema::canonical();
         $pageTitle = trim($__env->yieldContent('title', 'TripSpoiler'));
+        // Uzun başlıkta marka eki atılır: Google/Bing ~60 karakterden sonrasını keser ve Bing "başlık çok uzun" uyarısı verir.
+        // Kısa başlıklarda " | TripSpoiler" kalır.
+        if (mb_strlen(html_entity_decode($pageTitle, ENT_QUOTES)) > 60 && str_ends_with($pageTitle, ' | TripSpoiler')) {
+            $pageTitle = substr($pageTitle, 0, -strlen(' | TripSpoiler'));
+        }
         $pageDescription = trim($__env->yieldContent('meta_description', 'Curated city experiences, museum guides and travel insights from around the world.'));
         // Paylaşım resmi (WhatsApp, Facebook…): sayfa vermediyse o sayfanın panelden yüklenen banner'ı,
         // o da yoksa anasayfa hero resmi (PageBanner::urls zinciri), en son varsayılan resim
