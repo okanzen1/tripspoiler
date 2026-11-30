@@ -26,9 +26,10 @@ class SitemapController extends Controller
      * Dizinde listelenen diller. Google yeni ve az bağlantılı siteye az zaman ayırıyor: 12 dilde 10 bin adres verince
      * 2026-11'de yalnızca 152'si dizine girdi. Önce İngilizce sayfalar dizine girsin diye dizinde yalnızca İngilizce var.
      * Diğer dillerin haritaları (/sitemaps/de-blog.xml…) açık kalır ve hreflang karşılıkları İngilizce haritada durur;
-     * dizine eklenen sayfa sayısı artınca buraya dil eklenir.
+     * dizine eklenen sayfa sayısı artınca buraya dil eklenir. Türkçe 2026-11-30'da eklendi: Türkçe aramalarda
+     * ("Roma kart alınır mı" gibi) rakip az, yurt dışına giden Türk ziyaretçi çok.
      */
-    public const INDEX_LOCALES = ['en'];
+    public const INDEX_LOCALES = ['en', 'tr'];
 
     public function index()
     {
