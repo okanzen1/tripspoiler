@@ -330,6 +330,7 @@
                             <div class="rich-text quill-content text-[17px] lg:col-span-8">{!! \App\Support\RichTables::wrap($parts['intro']) !!}</div>
                         </div>
                     </section>
+                    @if ($activityCount) @include('blog._inline-pick', ['activities' => $blog->activities]) @endif
                 @endif
 
                 @foreach ($parts['sections'] as $part)
@@ -360,6 +361,7 @@
                             </div>
                         </div>
                     </section>
+                    @if ($activityCount && $loop->first && $parts['intro'] === '') @include('blog._inline-pick', ['activities' => $blog->activities]) @endif
                 @endforeach
             </div>
 
@@ -576,16 +578,22 @@
                 </div>
                 <div class="flex shrink-0 items-center gap-1.5">
                     @if ($singleActivity?->affiliate_url)
-                        <a href="{{ $singleActivity->affiliate_url }}" target="_blank" rel="nofollow sponsored noopener" aria-label="{{ __('blog.buy_tickets') }}" title="{{ __('blog.buy_tickets') }}"
-                            class="grid size-11 place-items-center rounded-full bg-gradient-to-br from-amber-300 to-amber-500 text-slate-950 transition hover:from-amber-200 hover:to-amber-400">
-                            <svg class="size-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h11A2.5 2.5 0 0 1 20 8.5v1a2.5 2.5 0 0 0 0 5v1a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 15.5v-1a2.5 2.5 0 0 0 0-5v-1Z"/><path d="M14 9.5v1.5M14 13v1.5"/></svg>
+                        {{-- telefonda asıl düğme "Bilet al" (doğrudan partnere); detay küçük ok --}}
+                        <a href="{{ $activityUrl($singleActivity) }}" aria-label="{{ __('blog.see_details') }}" title="{{ __('blog.see_details') }}"
+                            class="grid size-11 place-items-center rounded-full text-slate-600 ring-1 ring-slate-200 transition hover:bg-slate-50">
+                            <svg class="size-4 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                         </a>
-                    @endif
+                        <a href="{{ $singleActivity->affiliate_url }}" target="_blank" rel="nofollow sponsored noopener"
+                            class="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-300 to-amber-500 px-4 py-2.5 text-xs font-extrabold text-slate-950 transition hover:from-amber-200 hover:to-amber-400">
+                            {{ __('blog.buy_tickets') }} {!! $extIcon !!}
+                        </a>
+                    @else
                     <a href="{{ $singleActivity ? $activityUrl($singleActivity) : '#activitiesSection' }}"
                         class="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full bg-[#C62E2E] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#A82424]">
                         {{ $singleActivity ? __('blog.see_details') : __('blog.see_experiences') }}
                         <svg class="size-3.5 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                     </a>
+                    @endif
                 </div>
             </div>
         </div>

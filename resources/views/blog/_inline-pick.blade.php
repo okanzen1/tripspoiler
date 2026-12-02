@@ -1,0 +1,45 @@
+{{--
+    Yazının içindeki bilet kutusu: girişten hemen sonra (giriş yoksa ilk bölümden sonra).
+    Okuyanların çoğu yazının ortasında ayrılıyor; yandaki/alttaki kartı görmüyorlar. İlk 2 ürün, "Bilet al" doğrudan partnere.
+--}}
+@php $picks = $activities->take(2); @endphp
+<section class="bg-white pb-10 md:pb-12" data-inline-pick>
+    <div class="mx-auto grid max-w-7xl px-4 lg:grid-cols-12 lg:gap-14">
+        <div class="lg:col-span-8 lg:col-start-5">
+            <div class="rounded-[22px] bg-gradient-to-br from-amber-50 to-white p-4 ring-1 ring-amber-200/70 sm:p-5">
+                <p class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-amber-700">
+                    <svg class="size-3.5 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6l-5.4 2.9 1.2-6-4.5-4.2 6.1-.7Z"/></svg>
+                    {{ $picks->count() === 1 ? __('blog.editors_pick') : __('blog.editors_picks') }}
+                </p>
+                <div class="mt-3 grid gap-3">
+                    @foreach ($picks as $activity)
+                        <div class="flex flex-col gap-3 rounded-2xl bg-white p-3 ring-1 ring-slate-200/80 sm:flex-row sm:items-center">
+                            <a href="{{ $activityUrl($activity) }}" class="flex min-w-0 flex-1 items-center gap-3">
+                                @if ($activity->cover)
+                                    <img src="{{ $activity->cover->url('sm') }}" alt="" loading="lazy" decoding="async" class="size-16 shrink-0 rounded-xl object-cover">
+                                @endif
+                                <span class="line-clamp-2 text-[15px] font-extrabold leading-snug text-slate-900 transition hover:text-[#C62E2E]">{{ $activity->name }}</span>
+                            </a>
+                            <div class="grid shrink-0 grid-cols-2 gap-2 sm:flex">
+                                <a href="{{ $activityUrl($activity) }}" @class(['flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 text-[13px] font-bold text-slate-700 ring-1 ring-slate-200 transition hover:bg-slate-50', 'col-span-2' => !$activity->affiliate_url])>
+                                    {{ __('blog.see_details') }}
+                                </a>
+                                @if ($activity->affiliate_url)
+                                    <a href="{{ $activity->affiliate_url }}" target="_blank" rel="nofollow sponsored noopener"
+                                        class="flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-amber-300 to-amber-500 px-4 text-[13px] font-extrabold text-slate-950 shadow-[0_10px_24px_-12px_rgba(245,158,11,0.9)] transition hover:from-amber-200 hover:to-amber-400">
+                                        {{ __('blog.buy_tickets') }} {!! $extIcon !!}
+                                    </a>
+                                @endif
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+                @if ($activities->count() > 2)
+                    <a href="#activitiesSection" class="mt-3 inline-flex items-center gap-1.5 text-sm font-bold text-[#C62E2E] hover:underline">
+                        {{ __('blog.see_experiences') }} ({{ $activities->count() }}) {!! $arrowIcon !!}
+                    </a>
+                @endif
+            </div>
+        </div>
+    </div>
+</section>
