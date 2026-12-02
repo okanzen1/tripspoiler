@@ -208,14 +208,14 @@
                                         </span>
                                         <span class="mt-3 line-clamp-2 block text-base font-extrabold leading-snug text-slate-900 transition group-hover:text-[#C62E2E]">{{ $singleActivity->name }}</span>
                                     </a>
-                                    <div @class(['mt-4 grid gap-2', 'grid-cols-2' => $singleActivity->affiliate_url])>
+                                    <div class="mt-4 flex flex-wrap gap-2">
                                         <a href="{{ $activityUrl($singleActivity) }}"
-                                            class="flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#C62E2E] px-3 text-[13px] font-bold text-white shadow-[0_10px_24px_-12px_rgba(198,46,46,0.9)] transition hover:bg-[#A82424]">
+                                            class="flex h-10 flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#C62E2E] px-3 text-[13px] font-bold text-white shadow-[0_10px_24px_-12px_rgba(198,46,46,0.9)] transition hover:bg-[#A82424]">
                                             {{ __('blog.see_details') }} {!! $arrowIcon !!}
                                         </a>
                                         @if ($singleActivity->affiliate_url)
                                             <a href="{{ $singleActivity->affiliate_url }}" target="_blank" rel="nofollow sponsored noopener"
-                                                class="flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r {{ $buyTone($singleActivity) }} px-3 text-[13px] font-extrabold  transition">
+                                                class="flex h-10 flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r {{ $buyTone($singleActivity) }} px-3 text-[13px] font-extrabold  transition">
                                                 {{ __('blog.buy_tickets') }} <x-deal-pill :activity="$singleActivity" /> {!! $extIcon !!}
                                             </a>
                                         @endif

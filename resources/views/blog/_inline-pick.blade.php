@@ -20,13 +20,13 @@
                                 @endif
                                 <span class="line-clamp-2 text-[15px] font-extrabold leading-snug text-slate-900 transition hover:text-[#C62E2E]">{{ $activity->name }}</span>
                             </a>
-                            <div class="grid shrink-0 grid-cols-2 gap-2 sm:flex">
-                                <a href="{{ $activityUrl($activity) }}" @class(['flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 text-[13px] font-bold text-slate-700 ring-1 ring-slate-200 transition hover:bg-slate-50', 'col-span-2' => !$activity->affiliate_url])>
+                            <div class="flex shrink-0 flex-wrap gap-2">
+                                <a href="{{ $activityUrl($activity) }}" class="flex h-10 flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 text-[13px] font-bold text-slate-700 ring-1 ring-slate-200 transition hover:bg-slate-50">
                                     {{ __('blog.see_details') }}
                                 </a>
                                 @if ($activity->affiliate_url)
                                     <a href="{{ $activity->affiliate_url }}" target="_blank" rel="nofollow sponsored noopener"
-                                        class="flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r {{ $buyTone($activity) }} px-4 text-[13px] font-extrabold  transition">
+                                        class="flex h-10 flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r {{ $buyTone($activity) }} px-4 text-[13px] font-extrabold  transition">
                                         {{ __('blog.buy_tickets') }} <x-deal-pill :activity="$activity" /> {!! $extIcon !!}
                                     </a>
                                 @endif
