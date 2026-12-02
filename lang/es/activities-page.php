@@ -47,4 +47,7 @@ return [
     'hero_blog' => 'Blog',
     'search_city' => 'Buscar una ciudad…',
     'no_city' => 'No se encontró ninguna ciudad',
+    'deals_title' => 'Ofertas que hemos acordado con nuestros socios para ti',
+    'deals_until' => 'Hasta el :date',
+    'deals_cta' => 'Ver ofertas',
 ];

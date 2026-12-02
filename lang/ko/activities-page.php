@@ -47,4 +47,7 @@ return [
     'hero_blog' => '블로그',
     'search_city' => '도시 검색…',
     'no_city' => '도시를 찾을 수 없습니다',
+    'deals_title' => '파트너와 함께 준비한 특별 할인',
+    'deals_until' => ':date까지',
+    'deals_cta' => '할인 보기',
 ];

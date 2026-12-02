@@ -47,4 +47,7 @@ return [
     'hero_blog' => 'Blog yazıları',
     'search_city' => 'Şehir ara…',
     'no_city' => 'Şehir bulunamadı',
+    'deals_title' => 'Partnerlerimizle sizin için anlaştığımız kampanyalar',
+    'deals_until' => ':date tarihine kadar',
+    'deals_cta' => 'Kampanyaları gör',
 ];

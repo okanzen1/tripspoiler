@@ -47,4 +47,7 @@ return [
     'hero_blog' => 'ブログ',
     'search_city' => '都市を検索…',
     'no_city' => '都市が見つかりません',
+    'deals_title' => 'パートナーと交渉したあなただけの特典',
+    'deals_until' => ':date まで',
+    'deals_cta' => '特典を見る',
 ];

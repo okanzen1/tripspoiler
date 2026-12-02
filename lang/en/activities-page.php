@@ -47,4 +47,7 @@ return [
     'hero_blog' => 'Blog',
     'search_city' => 'Search a city…',
     'no_city' => 'No city found',
+    'deals_title' => "Deals we've arranged with our partners for you",
+    'deals_until' => 'Until :date',
+    'deals_cta' => 'See deals',
 ];

@@ -47,4 +47,7 @@ return [
     'hero_blog' => '博客',
     'search_city' => '搜索城市…',
     'no_city' => '未找到城市',
+    'deals_title' => '我们与合作伙伴为您争取的优惠',
+    'deals_until' => '截至 :date',
+    'deals_cta' => '查看优惠',
 ];

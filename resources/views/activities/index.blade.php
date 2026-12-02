@@ -174,6 +174,8 @@
                             'package' => '<path d="M4 8.5 12 4l8 4.5v7L12 20l-8-4.5z"/><path d="M4 8.5 12 13l8-4.5M12 13v7"/>',
                         ];
                     @endphp
+                    {{-- partner kampanyaları (yayında varsa) --}}
+                    <x-deals-strip />
                     <div class="relative flex flex-col gap-2 overflow-hidden rounded-[22px] bg-white p-2 shadow-[0_18px_44px_-28px_rgba(15,23,42,0.35)] ring-1 ring-slate-200/80 lg:flex-row lg:items-center">
                         {{-- sekmeler: telefonda eşit genişlikte bölmeli kutu (ikon üstte, yazı altta; taşmaz), büyük ekranda yan yana hap --}}
                         @php $tabs = array_merge(['all' => $activities->count()], $typeCounts->all()); @endphp
@@ -242,6 +244,9 @@
                                             <div class="absolute inset-0 bg-gradient-to-t from-slate-950/55 via-transparent to-transparent"></div>
                                             <span @class(['absolute left-2 top-2 max-w-[85%] truncate rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide shadow-sm rtl:left-auto rtl:right-2',
                                                 'bg-[#C62E2E] text-white' => $activity->type === 'pass', 'bg-white/90 text-slate-900 backdrop-blur' => $activity->type !== 'pass'])>{{ $badge($activity->type) }}</span>
+                                            @if ($deal = $activity->campaign())
+                                                <span class="absolute right-2 top-2 rounded-full bg-emerald-500 px-2 py-0.5 text-[10px] font-extrabold tabular-nums text-white shadow-sm rtl:left-2 rtl:right-auto">−{{ $deal->discount_percent ? $deal->discount_percent . '%' : __('activity-show.deal_short') }}</span>
+                                            @endif
                                             @if ($activity->audio_guide)
                                                 <span class="absolute bottom-2 left-2 inline-flex items-center gap-1 text-[10px] font-semibold text-white/90 rtl:left-auto rtl:right-2">
                                                     <svg class="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><path d="M4 15a2 2 0 0 1 2-2h1v7H6a2 2 0 0 1-2-2zM20 15a2 2 0 0 0-2-2h-1v7h1a2 2 0 0 0 2-2z"/></svg>
@@ -260,6 +265,12 @@
                                             @if ($activity->cover)
                                                 <x-cover-fit :src="$activity->cover->url('sm')" :alt="$activity->name" loading="lazy" decoding="async"
                                                     class="absolute inset-0 h-full w-full transition duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]" />
+                                            @endif
+                                            @if ($deal = $activity->campaign())
+                                                <span class="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-emerald-500 px-2.5 py-1 text-xs font-extrabold tabular-nums text-white shadow-[0_8px_18px_-8px_rgba(16,185,129,0.9)] rtl:left-3 rtl:right-auto">
+                                                    <svg class="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg>
+                                                    −{{ $deal->discount_percent ? $deal->discount_percent . '%' : __('activity-show.deal_short') }}
+                                                </span>
                                             @endif
                                         </div>
                                         <div class="flex flex-1 flex-col p-5">
