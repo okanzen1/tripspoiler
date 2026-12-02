@@ -36,4 +36,7 @@ return [
     'important_info' => '行く前に知っておきたいこと',
     'related_title' => ':city のその他の体験',
     'independent_note' => 'TripSpoiler は独立した旅行ガイドであり、この施設の公式サイトではありません。',
+    'deal_until' => ':date まで :percent% オフ — 自動適用',
+    'deal_open' => ':percent% オフ — 自動適用',
+    'deal_short' => '割引',
 ];

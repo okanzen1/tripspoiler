@@ -16,7 +16,7 @@ class Campaign extends Model
 
     public $translatable = ['title', 'description', 'badge', 'note'];
 
-    protected $casts = ['active' => 'boolean', 'starts_at' => 'date', 'ends_at' => 'date'];
+    protected $casts = ['active' => 'boolean', 'starts_at' => 'date', 'ends_at' => 'date', 'activity_types' => 'array', 'discount_percent' => 'integer'];
 
     public function partner()
     {
@@ -45,6 +45,30 @@ class Campaign extends Model
         }
 
         return $count;
+    }
+
+    /**
+     * Ürün düğmesine uyan kampanya: yayında, kodu var, partneri ürünün partneri, ürün türü seçili ve linkte
+     * değiştirilecek bir indirim kodu (discountCode=) var. Başka partnerlerin ürünlerine dokunmaz.
+     * Panel: Kampanyalar › Kod ve bağlantı › "Ürün düğmelerinde kullan".
+     */
+    public static function forActivity(Activity $activity, string $url): ?self
+    {
+        if (!$activity->partner_id || !str_contains($url, 'discountCode=')) {
+            return null;
+        }
+
+        static $live = null;
+        if ($live === null) {
+            try {
+                $live = static::visible()->whereNotNull('code')->whereNotNull('activity_types')->orderBy('sort_order')->get();
+            } catch (\Throwable) {
+                $live = collect(); // panel migrate edilmeden önce site bozulmasın
+            }
+        }
+
+        return $live->first(fn (self $c) => (int) $c->partner_id === (int) $activity->partner_id
+            && in_array($activity->type, (array) $c->activity_types, true));
     }
 
     public function link(): ?string

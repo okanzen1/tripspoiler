@@ -36,4 +36,7 @@ return [
     'important_info' => '出发前须知',
     'related_title' => ':city 的更多体验',
     'independent_note' => 'TripSpoiler 是独立旅行指南，并非该景点的官方网站。',
+    'deal_until' => ':date 前享 :percent% 折扣 — 自动生效',
+    'deal_open' => '享 :percent% 折扣 — 自动生效',
+    'deal_short' => '优惠',
 ];

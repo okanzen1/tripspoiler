@@ -36,4 +36,7 @@ return [
     'important_info' => '가기 전에 알아두세요',
     'related_title' => ':city의 다른 즐길 거리',
     'independent_note' => 'TripSpoiler는 독립 여행 가이드이며 이 명소의 공식 웹사이트가 아닙니다.',
+    'deal_until' => ':date까지 :percent% 할인 — 자동 적용',
+    'deal_open' => ':percent% 할인 — 자동 적용',
+    'deal_short' => '할인',
 ];

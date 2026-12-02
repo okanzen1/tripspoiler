@@ -36,4 +36,7 @@ return [
     'important_info' => 'معلومات قبل الذهاب',
     'related_title' => 'تجارب أخرى في :city',
     'independent_note' => 'TripSpoiler دليل سفر مستقل وليس الموقع الرسمي لهذا المعلم.',
+    'deal_until' => 'خصم :percent% حتى :date — يُطبَّق تلقائيًا',
+    'deal_open' => 'خصم :percent% — يُطبَّق تلقائيًا',
+    'deal_short' => 'خصم',
 ];

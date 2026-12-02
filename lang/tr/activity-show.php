@@ -36,4 +36,7 @@ return [
     'important_info' => 'Gitmeden önce bilin',
     'related_title' => ':city için diğer deneyimler',
     'independent_note' => 'TripSpoiler bağımsız bir gezi rehberidir; bu yerin resmi sitesi değildir.',
+    'deal_until' => ':date tarihine kadar %:percent indirim — otomatik uygulanır',
+    'deal_open' => '%:percent indirim — otomatik uygulanır',
+    'deal_short' => 'indirim',
 ];

@@ -58,6 +58,10 @@
     };
     // Öneri kartları: "Detayları gör" bizim aktivite sayfasına, "Bilet al" doğrudan partnere (iki düğme)
     $activityUrl = fn ($activity) => route('activities.show', $activity->localSlug());
+    // "Bilet al" rengi: ürünün yayında kampanyası varsa yeşil (indirim), yoksa sarı. Etiket: components/deal-pill
+    $buyTone = fn ($activity) => $activity->campaign()
+        ? 'from-emerald-500 to-emerald-600 text-white shadow-[0_12px_26px_-12px_rgba(16,185,129,0.9)] hover:from-emerald-400 hover:to-emerald-500'
+        : 'from-amber-300 to-amber-500 text-slate-950 shadow-[0_12px_26px_-12px_rgba(245,158,11,0.9)] hover:from-amber-200 hover:to-amber-400';
     $activityChips = function ($activity) {
         $rating = $activity->reviews()->reorder()->selectRaw('COUNT(*) as total, AVG(rating) as average')->first();
         return array_values(array_filter([
@@ -211,11 +215,12 @@
                                         </a>
                                         @if ($singleActivity->affiliate_url)
                                             <a href="{{ $singleActivity->affiliate_url }}" target="_blank" rel="nofollow sponsored noopener"
-                                                class="flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-amber-300 to-amber-500 px-3 text-[13px] font-extrabold text-slate-950 shadow-[0_10px_24px_-12px_rgba(245,158,11,0.9)] transition hover:from-amber-200 hover:to-amber-400">
-                                                {{ __('blog.buy_tickets') }} {!! $extIcon !!}
+                                                class="flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r {{ $buyTone($singleActivity) }} px-3 text-[13px] font-extrabold  transition">
+                                                {{ __('blog.buy_tickets') }} <x-deal-pill :activity="$singleActivity" /> {!! $extIcon !!}
                                             </a>
                                         @endif
                                     </div>
+                                    <x-deal-note :activity="$singleActivity" class="mt-2.5 justify-center" />
                                 @else
                                     {{-- birden fazla ürün: geniş resimli kartlar (ilk 2), her biri kendi sayfasına; altta tümü --}}
                                     <div class="mt-3 grid gap-4 md:grid-cols-2">
@@ -428,8 +433,8 @@
                                     </a>
                                     @if ($singleActivity->affiliate_url)
                                         <a href="{{ $singleActivity->affiliate_url }}" target="_blank" rel="nofollow sponsored noopener"
-                                            class="inline-flex min-h-[50px] items-center gap-2 rounded-full bg-gradient-to-r from-amber-300 to-amber-500 px-6 py-3 text-[15px] font-extrabold text-slate-950 shadow-[0_14px_30px_-12px_rgba(245,158,11,0.9)] transition hover:from-amber-200 hover:to-amber-400">
-                                            {{ __('blog.buy_tickets') }} {!! $extIcon !!}
+                                            class="inline-flex min-h-[50px] items-center gap-2 rounded-full bg-gradient-to-r {{ $buyTone($singleActivity) }} px-6 py-3 text-[15px] font-extrabold  transition">
+                                            {{ __('blog.buy_tickets') }} <x-deal-pill :activity="$singleActivity" /> {!! $extIcon !!}
                                         </a>
                                     @endif
                                 </div>
@@ -497,8 +502,8 @@
                                                     {{ __('blog.see_details') }} {!! $arrowIcon !!}
                                                 </a>
                                                 @if ($activity->affiliate_url)
-                                                    <a href="{{ $activity->affiliate_url }}" target="_blank" rel="nofollow sponsored noopener" class="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-300 to-amber-500 px-5 text-sm font-extrabold text-slate-950 shadow-[0_14px_30px_-12px_rgba(245,158,11,0.9)] transition hover:from-amber-200 hover:to-amber-400">
-                                                        {{ __('blog.buy_tickets') }} {!! $extIcon !!}
+                                                    <a href="{{ $activity->affiliate_url }}" target="_blank" rel="nofollow sponsored noopener" class="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-gradient-to-r {{ $buyTone($activity) }} px-5 text-sm font-extrabold  transition">
+                                                        {{ __('blog.buy_tickets') }} <x-deal-pill :activity="$activity" /> {!! $extIcon !!}
                                                     </a>
                                                 @endif
                                             </div>
@@ -584,8 +589,8 @@
                             <svg class="size-4 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                         </a>
                         <a href="{{ $singleActivity->affiliate_url }}" target="_blank" rel="nofollow sponsored noopener"
-                            class="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-300 to-amber-500 px-4 py-2.5 text-xs font-extrabold text-slate-950 transition hover:from-amber-200 hover:to-amber-400">
-                            {{ __('blog.buy_tickets') }} {!! $extIcon !!}
+                            class="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full bg-gradient-to-r {{ $buyTone($singleActivity) }} px-4 py-2.5 text-xs font-extrabold transition">
+                            {{ __('blog.buy_tickets') }} <x-deal-pill :activity="$singleActivity" /> {!! $extIcon !!}
                         </a>
                     @else
                     <a href="{{ $singleActivity ? $activityUrl($singleActivity) : '#activitiesSection' }}"
@@ -624,8 +629,8 @@
                     <div class="flex shrink-0 items-center gap-2">
                         @if ($singleActivity?->affiliate_url)
                             <a href="{{ $singleActivity->affiliate_url }}" target="_blank" rel="nofollow sponsored noopener"
-                                class="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-gradient-to-r from-amber-300 to-amber-500 px-5 py-2.5 text-sm font-extrabold text-slate-950 transition hover:from-amber-200 hover:to-amber-400">
-                                {{ __('blog.buy_tickets') }} {!! $extIcon !!}
+                                class="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-gradient-to-r {{ $buyTone($singleActivity) }} px-5 py-2.5 text-sm font-extrabold transition">
+                                {{ __('blog.buy_tickets') }} <x-deal-pill :activity="$singleActivity" /> {!! $extIcon !!}
                             </a>
                         @endif
                         <a href="{{ $singleActivity ? $activityUrl($singleActivity) : '#activitiesSection' }}"

@@ -371,9 +371,14 @@
                                             </div>
                                         @endif
 
+                                        {{-- kampanya varsa (Campaign::forActivity) düğme yeşil, "-%5" yazılı; link kampanya koduyla gider --}}
+                                        @php $deal = $activity->campaign(); @endphp
+                                        <x-deal-note :activity="$activity" class="mt-5 justify-center rounded-xl bg-emerald-50 px-3 py-2 ring-1 ring-emerald-100" />
                                         <a href="{{ $activity->affiliate_url }}" target="_blank" rel="nofollow sponsored noopener"
-                                            class="group mt-5 flex items-center justify-center gap-2 rounded-2xl bg-[#C62E2E] px-6 py-4 text-base font-bold text-white shadow-[0_14px_30px_-12px_rgba(198,46,46,0.8)] transition hover:bg-[#A82424] active:scale-[0.99]">
-                                            {{ __('activity-show.cta') }}
+                                            @class(['group flex items-center justify-center gap-2 rounded-2xl px-6 py-4 text-base font-bold text-white transition active:scale-[0.99]',
+                                                'mt-5 bg-[#C62E2E] shadow-[0_14px_30px_-12px_rgba(198,46,46,0.8)] hover:bg-[#A82424]' => !$deal,
+                                                'mt-3 bg-emerald-600 shadow-[0_14px_30px_-12px_rgba(16,185,129,0.8)] hover:bg-emerald-700' => $deal])>
+                                            {{ __('activity-show.cta') }} <x-deal-pill :activity="$activity" class="text-xs" />
                                             <svg class="size-5 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:-scale-x-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>
                                         </a>
                                         <p class="mt-3 text-center text-xs leading-relaxed text-slate-500">{{ __('activities.redirect_notice') }} {{ __('activity-show.affiliate_note') }} {{ __('activity-show.independent_note') }}</p>
@@ -421,8 +426,8 @@
                 <p class="truncate text-xs text-slate-500">{{ $typeLabel }} · {{ $city->name }}</p>
             </div>
             <a href="{{ $activity->affiliate_url }}" target="_blank" rel="nofollow sponsored noopener"
-                class="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#C62E2E] px-4 py-3 text-sm font-bold text-white transition active:scale-[0.98]">
-                {{ __('activity-show.cta') }}
+                @class(['inline-flex shrink-0 items-center gap-1.5 rounded-xl px-4 py-3 text-sm font-bold text-white transition active:scale-[0.98]', 'bg-[#C62E2E]' => !$deal, 'bg-emerald-600' => $deal])>
+                {{ __('activity-show.cta') }} <x-deal-pill :activity="$activity" />
                 <svg class="size-4 rtl:-scale-x-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>
             </a>
         </div>

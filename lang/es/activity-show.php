@@ -36,4 +36,7 @@ return [
     'important_info' => 'Antes de ir',
     'related_title' => 'Más cosas que hacer en :city',
     'independent_note' => 'TripSpoiler es una guía de viajes independiente, no la web oficial de esta atracción.',
+    'deal_until' => ':percent % de descuento hasta el :date — se aplica automáticamente',
+    'deal_open' => ':percent % de descuento — se aplica automáticamente',
+    'deal_short' => 'oferta',
 ];

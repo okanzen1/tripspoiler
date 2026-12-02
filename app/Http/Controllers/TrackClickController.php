@@ -32,7 +32,10 @@ class TrackClickController extends Controller
         }
 
         // 1) Aktivitenin kendi partner linki  2) Partnerin sitesi (alan adı eşleşmesi)
-        $activity = Activity::query()->with('partner')->where('affiliate_url', $url)->first();
+        $activity = Activity::query()->with('partner')->where('affiliate_url', $url)->first()
+            // kampanya süresince link başka indirim koduyla gider (Activity::affiliateUrl): kodsuz kısmıyla eşleştir
+            ?? (str_contains($url, 'discountCode=') ? Activity::query()->with('partner')
+                ->where('affiliate_url', 'like', str_replace(['%', '_'], ['\\%', '\\_'], strtok($url, '?')) . '?%discountCode=%')->first() : null);
         // "Aradığını bulamadın mı?" kartı (partner bağlantısı): partneri ve şehri bağlantıdan
         $link = $activity ? null : rescue(fn () => \App\Models\PartnerLink::query()->with('partner')->where('url', $url)->first(), null, false);
         $partner = $activity?->partner?->slug ?? $link?->partner?->slug ?? $this->partnerByHost($host);

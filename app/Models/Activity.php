@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Translatable\HasTranslations;
 
@@ -65,6 +66,27 @@ class Activity extends Model
     public function cover()
     {
         return $this->hasOne(ActivityImage::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    /**
+     * Partner linki. Bu ürüne uyan yayında bir kampanya varsa (Campaign::forActivity) link kampanya koduyla gider
+     * (megapass …?discountCode=TRIPPASS); kampanya bitince kendiliğinden eski koda döner.
+     */
+    protected function affiliateUrl(): Attribute
+    {
+        return Attribute::get(function ($value) {
+            $campaign = $value ? Campaign::forActivity($this, $value) : null;
+
+            return $campaign ? preg_replace('/([?&])discountCode=[^&#]*/', '${1}discountCode=' . rawurlencode($campaign->code), $value, 1) : $value;
+        });
+    }
+
+    /** Bu ürüne uyan yayındaki kampanya (indirim etiketi için): yoksa null */
+    public function campaign(): ?Campaign
+    {
+        $url = $this->getRawOriginal('affiliate_url') ?? $this->attributes['affiliate_url'] ?? null;
+
+        return $url ? Campaign::forActivity($this, $url) : null;
     }
 
     public function partner()

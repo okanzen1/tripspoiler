@@ -26,12 +26,13 @@
                                 </a>
                                 @if ($activity->affiliate_url)
                                     <a href="{{ $activity->affiliate_url }}" target="_blank" rel="nofollow sponsored noopener"
-                                        class="flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-amber-300 to-amber-500 px-4 text-[13px] font-extrabold text-slate-950 shadow-[0_10px_24px_-12px_rgba(245,158,11,0.9)] transition hover:from-amber-200 hover:to-amber-400">
-                                        {{ __('blog.buy_tickets') }} {!! $extIcon !!}
+                                        class="flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r {{ $buyTone($activity) }} px-4 text-[13px] font-extrabold  transition">
+                                        {{ __('blog.buy_tickets') }} <x-deal-pill :activity="$activity" /> {!! $extIcon !!}
                                     </a>
                                 @endif
                             </div>
                         </div>
+                        <x-deal-note :activity="$activity" class="-mt-1 ps-1" />
                     @endforeach
                 </div>
                 @if ($activities->count() > 2)
