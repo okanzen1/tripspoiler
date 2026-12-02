@@ -165,6 +165,10 @@
     </main>
     
 
+    {{-- Yılbaşı süsü (1 Aralık – 6 Ocak; panel: Bölümler › Yılbaşı süsü) --}}
+    @if ((now()->month === 12 || (now()->month === 1 && now()->day <= 6)) && \App\Support\SiteSections::enabled('xmas'))
+        @include('partials.xmas')
+    @endif
     @stack('scripts')
     
     @include('partials.partners-strip')
