@@ -19,7 +19,7 @@
             <span class="min-w-0">
                 <span class="block text-[15px] font-extrabold leading-snug tracking-[-0.01em] text-slate-900">{{ __('activities-page.deals_title') }}</span>
                 @if ($ends)
-                    <span class="mt-0.5 block text-xs font-medium text-emerald-700">{{ __('activities-page.deals_until', ['date' => $ends->locale(app()->getLocale())->isoFormat('D MMMM')]) }}</span>
+                    <span class="mt-0.5 block text-xs font-medium text-emerald-700">{{ __('activities-page.deals_until', ['date' => $ends->locale(app()->getLocale())->isoFormat(app()->getLocale() === 'de' ? 'Do MMMM' : 'D MMMM')]) }}</span>
                 @endif
             </span>
         </span>
