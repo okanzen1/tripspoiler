@@ -1,7 +1,7 @@
 <?php
 
 return array (
-  'index_meta_title' => 'アクティビティ - トリップスポイラー',
+  'index_meta_title' => 'アクティビティ - TripSpoiler',
   'index_meta_description' => '世界各地で最高のアクティビティ、コンボツアー、シティパスを見つけよう。',
   'activities' => '活動内容',
   'audio_guide' => 'オーディオガイド付き',

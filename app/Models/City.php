@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 
 class City extends Model
@@ -21,6 +22,15 @@ class City extends Model
     protected $casts = [
         'active' => 'boolean',
     ];
+
+    /**
+     * Şehrin sitenin dilindeki adı (Arapça sayfada "Sevilla" değil "إشبيلية"). Adlar App\Support\WorldCities'te;
+     * listede olmayan şehir veritabanındaki (İngilizce) adıyla kalır. Veritabanına bir şey yazılmaz.
+     */
+    protected function name(): Attribute
+    {
+        return Attribute::get(fn ($value) => \App\Support\WorldCities::localized($this->attributes['slug'] ?? null) ?? $value);
+    }
 
     public function country()
     {

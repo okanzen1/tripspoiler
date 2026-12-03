@@ -1,8 +1,8 @@
 <?php
 
 return array (
-  'index_meta_title' => '여행 블로그 & 가이드 - 트립스포일러',
-  'index_meta_description' => '트립스포일러 블로그에서 여행 가이드, 박물관 정보, 도시 팁, 엄선된 경험을 살펴보세요. 사려 깊은 이야기와 실용적인 여행 팁을 통해 도시를 더욱 깊이 있게 알아보세요.',
+  'index_meta_title' => '여행 블로그 & 가이드 - TripSpoiler',
+  'index_meta_description' => 'TripSpoiler 블로그에서 여행 가이드, 박물관 정보, 도시 팁, 엄선된 경험을 살펴보세요. 사려 깊은 이야기와 실용적인 여행 팁을 통해 도시를 더욱 깊이 있게 알아보세요.',
   'home' => '홈',
   'blog' => '블로그',
   'explore_experience' => '이 환경 살펴보기 →',

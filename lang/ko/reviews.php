@@ -48,7 +48,7 @@ return array (
   ),
   'meta' => 
   array (
-    'title' => '여행자 리뷰 및 경험 | 트립스포일러',
+    'title' => '여행자 리뷰 및 경험 | TripSpoiler',
     'description' => 'TripSpoiler에서 실제 여행자 리뷰를 읽어보세요. 여행을 계획하기 전에 시티 패스, 명소, 체험에 대한 솔직한 피드백을 찾아보세요.',
   ),
   'hero' => 

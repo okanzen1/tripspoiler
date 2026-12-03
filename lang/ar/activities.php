@@ -1,7 +1,7 @@
 <?php
 
 return array (
-  'index_meta_title' => 'الأنشطة - تريب سبويلر',
+  'index_meta_title' => 'الأنشطة - TripSpoiler',
   'index_meta_description' => 'اعثر على أفضل الأنشطة، وجولات السرد، وجولات المدن حول العالم.',
   'activities' => 'الأنشطة',
   'audio_guide' => 'يتضمن الدليل الصوتي',

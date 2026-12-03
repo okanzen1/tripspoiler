@@ -1,9 +1,9 @@
 <?php
 
 return array (
-  'meta_title' => 'トリップスポイラーについて',
+  'meta_title' => 'TripSpoilerについて',
   'meta_description' => 'TripSpoilerは、分かりやすく便利なトラベルガイドで、旅行者が美術館やアクティビティ、都市の見どころを発見するお手伝いをします。',
-  'hero_badge' => 'トリップスポイラーについて',
+  'hero_badge' => 'TripSpoilerについて',
   'hero_title_1' => '都市、アクティビティ、ストーリーのガイド',
   'hero_title_2' => '本当に重要な美術館と',
   'hero_desc' => 'TripSpoilerは、博物館、文化的アトラクション、思い出に残る都市体験に焦点を当てた旅行発見プラットフォームです。私たちは、旅行者が明確かつ自信を持って、訪れる場所をより深く理解しながら計画を立てられるようお手伝いします。',

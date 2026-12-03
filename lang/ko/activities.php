@@ -1,7 +1,7 @@
 <?php
 
 return array (
-  'index_meta_title' => '액티비티 - 트립스포일러',
+  'index_meta_title' => '액티비티 - TripSpoiler',
   'index_meta_description' => '전 세계 최고의 액티비티, 콤보 투어, 시티 패스를 찾아보세요.',
   'activities' => '활동',
   'audio_guide' => '오디오 가이드 포함',

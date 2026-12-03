@@ -1,7 +1,7 @@
 <?php
 
 return array (
-  'title_suffix' => 'دليل المدينة - تريب سبويلر',
+  'title_suffix' => 'دليل المدينة - TripSpoiler',
   'meta_description_prefix' => 'أدلة المدينة الهادفة والهادئة والمنسقة لـ',
   'overview_label' => 'لمحة عامة',
   'overview_title_suffix' => 'محدد',

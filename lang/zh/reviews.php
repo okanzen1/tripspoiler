@@ -48,7 +48,7 @@ return array (
   ),
   'meta' => 
   array (
-    'title' => '旅行者评论和体验 |旅行剧透',
+    'title' => '旅行者评论和体验 |TripSpoiler',
     'description' => '在 TripSpoiler 上阅读真实的旅行者评论。在计划您的旅行之前，了解有关城市通行证、景点和体验的诚实反馈。',
   ),
   'hero' => 
@@ -71,7 +71,7 @@ return array (
   array (
     'title' => '把你的旅行变成',
     'highlight' => '一个鼓舞人心的旅行故事',
-    'description' => '分享您的 TripSoiler 体验，帮助未来的旅行者通过更深入的见解、更明智的规划和难忘的时刻来探索城市。',
+    'description' => '分享您的 TripSpoiler 体验，帮助未来的旅行者通过更深入的见解、更明智的规划和难忘的时刻来探索城市。',
     'sub' => '您的经历可能会激发下一次愉快的旅行',
   ),
 );

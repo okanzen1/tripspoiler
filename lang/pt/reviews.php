@@ -48,7 +48,7 @@ return array (
   ),
   'meta' => 
   array (
-    'title' => 'Avaliações e Experiências de Viajantes | Spoiler de viagem',
+    'title' => 'Avaliações e Experiências de Viajantes | TripSpoiler',
     'description' => 'Leia comentários reais de viajantes no TripSpoiler. Descubra comentários honestos sobre passes, atrações e experiências da cidade antes de planejar sua viagem.',
   ),
   'hero' => 

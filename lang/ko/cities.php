@@ -1,7 +1,7 @@
 <?php
 
 return array (
-  'title_suffix' => '도시 가이드 - 트립스포일러',
+  'title_suffix' => '도시 가이드 - TripSpoiler',
   'meta_description_prefix' => '의미 있고 차분하며 엄선된 도시 가이드',
   'overview_label' => '개요',
   'overview_title_suffix' => ', 정의됨',
