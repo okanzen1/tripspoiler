@@ -66,9 +66,19 @@
 
                     {{-- ŞEHİRLER: alt şeritte tek satır, yana kayar --}}
                     @if ($cities->isNotEmpty())
-                        <div class="flex items-center gap-4 border-t border-white/15 px-6 py-4 sm:px-10 lg:px-14">
+                        <div class="flex items-center gap-4 border-t border-white/15 px-6 py-4 sm:px-10 lg:px-14"
+                            x-data="{
+                                atStart: true, atEnd: false,
+                                edges() { const t = this.$refs.track; const x = Math.abs(t.scrollLeft); this.atStart = x < 4; this.atEnd = x + t.clientWidth >= t.scrollWidth - 4 },
+                                go(dir) { const t = this.$refs.track; const rtl = getComputedStyle(t).direction === 'rtl'; t.scrollBy({ left: t.clientWidth * 0.6 * dir * (rtl ? -1 : 1), behavior: 'smooth' }) },
+                            }" x-init="$nextTick(() => edges())">
                             <p class="hidden shrink-0 text-[11px] font-bold uppercase tracking-[0.18em] text-white/60 sm:block">{{ __('city-entry-section.cities_label') }}</p>
-                            <div class="-my-1 flex min-w-0 flex-1 gap-2 overflow-x-auto py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                            {{-- kenar okları (bilgisayarda; telefonda parmakla kayar) --}}
+                            <button type="button" @click="go(-1)" :disabled="atStart" aria-label="‹"
+                                class="hidden size-9 shrink-0 place-items-center rounded-full bg-white/10 text-white ring-1 ring-white/20 transition hover:bg-white hover:text-slate-900 disabled:pointer-events-none disabled:opacity-30 md:grid rtl:rotate-180">
+                                <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+                            </button>
+                            <div x-ref="track" @scroll.throttle.80ms="edges()" @scroll.debounce.120ms="edges()" @resize.window.debounce.150ms="edges()" class="-my-1 flex min-w-0 flex-1 gap-2 overflow-x-auto py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                                 @foreach ($cities as $city)
                                     <a href="{{ route('cities.show', $city->slug) }}"
                                         @class(['inline-flex shrink-0 items-center gap-2 rounded-full px-3.5 py-2 text-sm font-semibold ring-1 transition', 'bg-white text-slate-900 ring-white' => $focusCity?->is($city), 'bg-white/10 text-white ring-white/20 hover:bg-white hover:text-slate-900' => !$focusCity?->is($city)])>
@@ -82,6 +92,10 @@
                                     </a>
                                 @endif
                             </div>
+                            <button type="button" @click="go(1)" :disabled="atEnd" aria-label="›"
+                                class="hidden size-9 shrink-0 place-items-center rounded-full bg-white/10 text-white ring-1 ring-white/20 transition hover:bg-white hover:text-slate-900 disabled:pointer-events-none disabled:opacity-30 md:grid rtl:rotate-180">
+                                <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+                            </button>
                         </div>
                     @endif
                 </div>
