@@ -13,7 +13,7 @@
 
 <section id="{{ $topic->key }}" data-guide-section="{{ $topic->key }}" class="{{ $color }} scroll-mt-36 py-14 md:py-20 lg:scroll-mt-24">
     <div class="mx-auto max-w-7xl px-4">
-        <div class="grid gap-8 lg:grid-cols-12 lg:gap-14">
+        <div class="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-12 lg:gap-14">
             <header class="lg:col-span-4">
                 <div class="lg:sticky lg:top-28">
                     <div class="flex items-center gap-3">

@@ -167,7 +167,7 @@
                 <h2 class="mt-3 text-3xl font-extrabold tracking-[-0.025em] text-slate-900 sm:text-4xl">{{ __('time.converter_title') }}</h2>
                 <p class="mt-2 max-w-2xl text-slate-600">{{ __('time.converter_desc') }}</p>
 
-                <div class="mt-8 grid gap-6 lg:grid-cols-12">
+                <div class="mt-8 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-12">
                     {{-- seçimler --}}
                     <div class="rounded-[28px] bg-white p-5 ring-1 ring-slate-200/80 shadow-[0_24px_60px_-44px_rgba(15,23,42,0.5)] sm:p-7 lg:col-span-7">
                         @foreach (['from', 'to'] as $side)
@@ -212,14 +212,14 @@
                             @endif
                         @endforeach
 
-                        <div class="mt-5 grid grid-cols-[1fr_1fr_auto] items-end gap-3">
+                        <div class="mt-5 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-end gap-3">
                             <label>
                                 <span class="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400">{{ __('time.date') }}</span>
-                                <input type="date" x-model="day" class="mt-1.5 block w-full rounded-2xl border-0 bg-slate-50 px-3.5 py-3 text-sm font-semibold ring-1 ring-slate-200 focus:ring-2 focus:ring-[#C62E2E]">
+                                <input type="date" x-model="day" class="mt-1.5 block w-full min-w-0 rounded-2xl border-0 bg-slate-50 px-3.5 py-3 text-sm font-semibold ring-1 ring-slate-200 focus:ring-2 focus:ring-[#C62E2E]">
                             </label>
                             <label>
                                 <span class="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400">{{ __('time.time') }}</span>
-                                <input type="time" x-model="time" class="mt-1.5 block w-full rounded-2xl border-0 bg-slate-50 px-3.5 py-3 text-sm font-semibold ring-1 ring-slate-200 focus:ring-2 focus:ring-[#C62E2E]">
+                                <input type="time" x-model="time" class="mt-1.5 block w-full min-w-0 rounded-2xl border-0 bg-slate-50 px-3.5 py-3 text-sm font-semibold ring-1 ring-slate-200 focus:ring-2 focus:ring-[#C62E2E]">
                             </label>
                             <button type="button" @click="setNow()" class="rounded-2xl px-4 py-3 text-sm font-bold text-slate-700 ring-1 ring-slate-200 transition hover:bg-slate-900 hover:text-white">{{ __('time.now') }}</button>
                         </div>

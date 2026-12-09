@@ -63,7 +63,7 @@
             ]" />
         </div>
         {{-- içerik alta oturur: resmin üst kısmı açık kalsın --}}
-        <div class="mx-auto mt-auto grid w-full max-w-7xl gap-8 px-4 pb-12 pt-16 md:pb-16 lg:grid-cols-12 lg:items-end">
+        <div class="mx-auto mt-auto grid w-full max-w-7xl grid-cols-[minmax(0,1fr)] gap-8 px-4 pb-12 pt-16 md:pb-16 lg:grid-cols-12 lg:items-end">
             <div class="lg:col-span-7">
                 <p class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-white/70">
                     <span class="h-px w-6 bg-[#FF6B6E]"></span>{{ $hero['eyebrow'] }}
