@@ -34,8 +34,8 @@ class Review extends Model
     }
 
     /**
-     * Sitede gösterilen ad, gizlilik için maskeli: adın ilk harfi + sabit sayıda yıldız (uzunluğu belli olmasın),
-     * soyadın baş harfi ("Lukas Schneider" → "L**** S.", "Ahmet" → "A****"). Tam ad yalnızca panelde görünür.
+     * Sitede gösterilen ad: ad tam, soyadın yalnızca baş harfi ("Lukas Schneider" → "Lukas S.", "Ahmet" → "Ahmet").
+     * Tam ad yalnızca panelde görünür.
      */
     public function getDisplayNameAttribute(): string
     {
@@ -43,9 +43,9 @@ class Review extends Model
         if (!$parts) {
             return '';
         }
-        $masked = mb_strtoupper(mb_substr($parts[0], 0, 1)) . '****';
+        $first = mb_strtoupper(mb_substr($parts[0], 0, 1)) . mb_substr($parts[0], 1);
 
-        return count($parts) > 1 ? $masked . ' ' . mb_strtoupper(mb_substr(end($parts), 0, 1)) . '.' : $masked;
+        return count($parts) > 1 ? $first . ' ' . mb_strtoupper(mb_substr(end($parts), 0, 1)) . '.' : $first;
     }
 
     public function activity()
