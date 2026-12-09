@@ -17,8 +17,8 @@
 <div x-data="{
         open: false, q: '', i: 0, items: @js($items),
         get list() { const t = this.q.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i'); return t ? this.items.filter(c => c.search.includes(t)) : this.items },
-        show() { this.open = true; this.q = ''; this.i = 0; this.$nextTick(() => this.$refs.q?.focus()); document.documentElement.classList.add('max-sm:overflow-hidden') },
-        hide() { this.open = false; document.documentElement.classList.remove('max-sm:overflow-hidden') },
+        show() { this.open = true; this.q = ''; this.i = 0; this.$nextTick(() => this.$refs.q?.focus()); document.documentElement.classList.add('max-sm:overflow-hidden', 'sheet-open') },
+        hide() { this.open = false; document.documentElement.classList.remove('max-sm:overflow-hidden', 'sheet-open') },
         go(c) { if (!c) return; if (c.current) return this.hide(); @if ($loadingEvent) $dispatch('{{ $loadingEvent }}'); @endif window.location.href = c.url },
     }" @keydown.escape.window="hide()" {{ $attributes->merge(['class' => 'relative w-full max-w-xl']) }}>
     <button type="button" @if ($many) @click="open ? hide() : show()" :aria-expanded="open" @endif
@@ -73,7 +73,7 @@
                 <input x-ref="q" x-model="q" @input="i = 0" @keydown.down.prevent="i = Math.min(i + 1, list.length - 1)" @keydown.up.prevent="i = Math.max(i - 1, 0)" @keydown.enter.prevent="go(list[i])"
                     type="search" placeholder="{{ __('activities-page.search_city') }}" class="min-w-0 flex-1 bg-transparent text-[15px] font-medium outline-none placeholder:font-normal placeholder:text-slate-400 [&::-webkit-search-cancel-button]:hidden">
             </label>
-            <ul class="flex-1 overflow-y-auto px-2 pb-3" role="listbox">
+            <ul class="min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain px-2 pb-3" role="listbox">
                 <template x-for="(c, n) in list" :key="c.url">
                     <li>
                         <template x-if="n === 0 || list[n - 1].country !== c.country">

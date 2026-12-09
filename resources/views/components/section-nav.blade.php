@@ -124,7 +124,7 @@
             },
         }"
         @scroll.window.throttle.120ms="update()" @resize.window.throttle.200ms="update()" @keydown.escape.window="open = false"
-        class="lg:hidden">
+        data-section-nav-root class="lg:hidden">
 
         {{-- arka plan (liste açıkken) --}}
         <div x-show="open" x-cloak x-transition.opacity.duration.200ms @click="open = false" class="fixed inset-0 z-[55] bg-slate-950/30 backdrop-blur-[2px]"></div>

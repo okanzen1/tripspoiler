@@ -254,6 +254,11 @@ html, body {
   animation-play-state: paused;
 }
 
+/* Şehir listesi açıkken telefondaki "Bölümler" düğmesi gizlenir: listenin üstüne binip dokunmayı/kaydırmayı engelliyordu */
+.sheet-open [data-section-nav-root] {
+  display: none !important;
+}
+
 /* Anasayfa hero hareketleri. Animasyon sonunda transform: none — içteki fixed arama penceresi etkilenmesin */
 .hero-zoom {
   animation: heroZoom 14s cubic-bezier(0.22, 1, 0.36, 1) both;
