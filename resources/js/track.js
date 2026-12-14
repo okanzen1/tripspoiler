@@ -34,6 +34,9 @@ function view() {
     if (document.querySelector('meta[name="ts-notrack"]')) return; // hata sayfası (404 vb.) sayılmaz
     page = { key: randomKey(), active: 0, since: document.hidden ? null : performance.now(), scroll: 0, clicks: [], sent: 0, opened: performance.now(), last: null };
     measureScroll();
+    // Gerçek okuyucu: sayfa 5 sn önde kalınca süre hemen yazılır (panel 2 dk içinde süresi gelmeyeni bot sayar)
+    const key = page.key;
+    setTimeout(() => { if (page && page.key === key && !document.hidden) flush(); }, 5000);
     send('/t/view', { url: location.pathname + location.search, ref: document.referrer, wd: navigator.webdriver ? 1 : 0, pv: page.key });
 }
 
