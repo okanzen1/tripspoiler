@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Spatie\Translatable\HasTranslations;
 
 /**
- * Bir aktivitenin ya da blog yazısının SSS'i; ikisi de boşsa genel SSS.
+ * Bir aktivitenin, mağaza ürününün ya da blog yazısının SSS'i; hepsi boşsa genel SSS.
  */
 class Faq extends Model
 {
@@ -36,6 +36,7 @@ class Faq extends Model
 
     public function scopeGeneral(Builder $query): void
     {
-        $query->whereNull('activity_id')->whereNull('blog_id')->whereNull('attraction_id')->whereNull('city_id')->whereNull('page_key');
+        $query->whereNull('activity_id')->whereNull('blog_id')->whereNull('attraction_id')->whereNull('city_id')->whereNull('page_key')
+            ->when(\App\Support\Shop::installed(), fn ($q) => $q->whereNull('shop_product_id'));
     }
 }

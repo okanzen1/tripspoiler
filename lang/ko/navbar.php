@@ -9,4 +9,5 @@ return array (
   'cta' => '액티비티 둘러보기',
   'campaigns' => '캠페인',
   'plan' => '여행 계획',
+  'shop' => '숍',
 );

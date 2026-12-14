@@ -106,7 +106,7 @@ class ReviewController extends Controller
             'email' => ['required', 'string', 'email:rfc,dns', 'max:190'],
             'rating' => ['required', 'integer', 'between:1,5'],
             'comment' => ['required', 'string', 'min:10', 'max:1000'],
-            'source' => ['required', 'string', 'max:50', Rule::in(['home', 'cities', 'blog', 'activity', 'activity-show', 'blog-show', 'activities', 'about', 'contact', 'privacy', 'reviews', 'rates', 'campaigns', 'weather', 'time'])],
+            'source' => ['required', 'string', 'max:50', Rule::in(['home', 'cities', 'blog', 'activity', 'activity-show', 'blog-show', 'activities', 'about', 'contact', 'privacy', 'reviews', 'rates', 'campaigns', 'weather', 'time', 'shop'])],
             'source_id' => ['nullable', 'integer', 'min:1'],
             'website' => ['nullable', 'max:0'],
         ]);
@@ -124,8 +124,14 @@ class ReviewController extends Controller
             ? Activity::whereKey($validated['source_id'])->value('id')
             : null;
 
+        // Mağaza ürününün sayfasından geldiyse o ürüne
+        $shopProductId = $validated['source'] === 'shop' && !empty($validated['source_id']) && \App\Support\Shop::installed()
+            ? \App\Models\ShopProduct::whereKey($validated['source_id'])->value('id')
+            : null;
+
         $exists = Review::where('email_hash', $emailHash)
             ->where('activity_id', $activityId)
+            ->when(\App\Support\Shop::installed(), fn ($q) => $q->where('shop_product_id', $shopProductId))
             ->exists();
 
         if ($exists) {
@@ -140,6 +146,7 @@ class ReviewController extends Controller
             'name' => trim($validated['name']),
             'email' => $normalizedEmail,
             'activity_id' => $activityId,
+            ...($shopProductId ? ['shop_product_id' => $shopProductId] : []),
             'rating' => $validated['rating'],
             'comment' => strip_tags(trim($validated['comment'])),
             'approved' => false,

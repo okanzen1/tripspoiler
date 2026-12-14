@@ -16,4 +16,5 @@ return [
 
   'campaigns' => 'Deals',
     'plan' => 'Plan your trip',
+    'shop' => 'Shop',
 ];

@@ -19,9 +19,9 @@ class Reviews extends Component
 
         $query = Review::approved()
             ->when(
-                $source === 'activity' && $sourceId,
-                fn($q) => $q->where('activity_id', $sourceId),
-                fn($q) => $q->whereNull('activity_id')
+                in_array($source, ['activity', 'shop'], true) && $sourceId,
+                fn($q) => $q->where($source === 'shop' ? 'shop_product_id' : 'activity_id', $sourceId),
+                fn($q) => $q->general()
             );
 
         // Ortalama rating (tüm yorumlardan)

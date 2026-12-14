@@ -14,6 +14,9 @@
          'icon' => '<path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>'],
         ['route' => 'activities.index', 'match' => 'activities.*', 'label' => __('navbar.activities'),
          'icon' => '<path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v1.5a2.5 2.5 0 0 0 0 5V16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1.5a2.5 2.5 0 0 0 0-5z"/>'],
+        // Mağaza: yayında ürün yoksa görünmez (App\Support\Shop)
+        ...(\App\Support\Shop::available() ? [['route' => 'shop.index', 'match' => 'shop.*', 'label' => __('navbar.shop'),
+         'icon' => '<path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/>']] : []),
         ['route' => 'cities.index', 'match' => 'cities.*', 'label' => __('navbar.cities'),
          'icon' => '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'],
         ['route' => 'blog.index', 'match' => 'blog.*', 'label' => __('navbar.blog'),

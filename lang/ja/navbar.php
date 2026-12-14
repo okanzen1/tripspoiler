@@ -9,4 +9,5 @@ return array (
   'cta' => 'アクティビティを探す',
   'campaigns' => 'キャンペーン',
   'plan' => '旅行を計画',
+  'shop' => 'ショップ',
 );

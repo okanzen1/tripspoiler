@@ -9,4 +9,5 @@ return array (
   'cta' => '探索活动',
   'campaigns' => '优惠活动',
   'plan' => '规划行程',
+  'shop' => '商店',
 );

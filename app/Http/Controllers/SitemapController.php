@@ -20,7 +20,7 @@ use Spatie\Sitemap\Tags\Url;
  */
 class SitemapController extends Controller
 {
-    public const TYPES = ['pages', 'cities', 'attractions', 'blog', 'activities'];
+    public const TYPES = ['pages', 'cities', 'attractions', 'blog', 'activities', 'shop'];
 
     /**
      * Dizinde listelenen diller. Google yeni ve az bağlantılı siteye az zaman ayırıyor: 12 dilde 10 bin adres verince
@@ -37,6 +37,10 @@ class SitemapController extends Controller
             $index = SitemapIndex::create();
             foreach (array_intersect(self::INDEX_LOCALES, $this->locales()) as $locale) {
                 foreach (self::TYPES as $type) {
+                    // Mağaza: yayında ürün yoksa haritada da yok
+                    if ($type === 'shop' && !\App\Support\Shop::available()) {
+                        continue;
+                    }
                     $index->add(url("/sitemaps/{$locale}-{$type}.xml"));
                 }
             }
@@ -102,6 +106,7 @@ class SitemapController extends Controller
             'attractions' => $this->attractions($add),
             'blog' => $this->blog($add),
             'activities' => $this->activities($add),
+            'shop' => $this->shop($add),
         };
 
         return $sitemap;
@@ -148,6 +153,18 @@ class SitemapController extends Controller
     {
         foreach (Blog::published()->whereNotNull('slug')->get() as $post) {
             $add(fn ($locale) => route('blog.show', ['slug' => $post->localSlug($locale)], false), 0.6, Url::CHANGE_FREQUENCY_MONTHLY, $post->updated_at ?? $post->published_at, [$post->coverUrl()]);
+        }
+    }
+
+    private function shop(\Closure $add): void
+    {
+        if (!\App\Support\Shop::available()) {
+            return;
+        }
+        $add(route('shop.index', [], false), 0.6, Url::CHANGE_FREQUENCY_WEEKLY);
+        foreach (\App\Models\ShopProduct::visible()->with('images')->get() as $product) {
+            $add(fn ($locale) => route('shop.show', ['slug' => $product->localSlug($locale)], false), 0.6, Url::CHANGE_FREQUENCY_WEEKLY, $product->updated_at,
+                $product->images->take(10)->map(fn ($image) => $image->url())->all());
         }
     }
 

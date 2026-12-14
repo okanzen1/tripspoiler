@@ -77,6 +77,18 @@ Route::group(
 
         /*
     |--------------------------------------------------------------------------
+    | Shop (satış yok: seçtiğimiz ürünleri tanıtırız, ziyaretçi talep gönderir)
+    |--------------------------------------------------------------------------
+    */
+
+        Route::prefix('shop')->name('shop.')->group(function () {
+            Route::get('/', [\App\Http\Controllers\ShopController::class, 'index'])->name('index');
+            Route::get('{slug}', [\App\Http\Controllers\ShopController::class, 'show'])->name('show')->where('slug', '[a-z0-9-]+');
+        });
+
+
+        /*
+    |--------------------------------------------------------------------------
     | Cities
     |--------------------------------------------------------------------------
     */

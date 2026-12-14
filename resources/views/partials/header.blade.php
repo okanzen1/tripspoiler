@@ -36,6 +36,14 @@
                 {{ __('navbar.activities') }}
             </a>
 
+            {{-- Mağaza: yayında ürün yoksa hiç görünmez (App\Support\Shop) --}}
+            @if (\App\Support\Shop::available())
+                <a href="{{ route('shop.index') }}"
+                    class="{{ request()->routeIs('shop.*') ? 'text-[#C62E2E] group-data-[transparent=true]:text-[#FF6B6E]' : 'hover:text-[#C62E2E] group-data-[transparent=true]:hover:text-[#FF6B6E]' }}">
+                    {{ __('navbar.shop') }}
+                </a>
+            @endif
+
             <a href="{{ route('cities.index') }}"
                 class="{{ request()->routeIs('cities.*') ? 'text-[#C62E2E] group-data-[transparent=true]:text-[#FF6B6E]' : 'hover:text-[#C62E2E] group-data-[transparent=true]:hover:text-[#FF6B6E]' }}">
                 {{ __('navbar.cities') }}

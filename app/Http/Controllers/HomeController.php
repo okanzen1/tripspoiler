@@ -28,7 +28,7 @@ class HomeController extends Controller
     {
         $picks = Setting::many(['hero_featured']);
 
-        $reviews = Review::approved()->whereNull('activity_id');
+        $reviews = Review::approved()->general();
 
         return [
             'banner' => $this->banner(),

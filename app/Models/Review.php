@@ -6,12 +6,13 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Ziyaretçi yorumu. activity_id boşsa sitenin geneli hakkında. E-posta şifreli tutulur.
+ * Ziyaretçi yorumu. activity_id ve shop_product_id boşsa sitenin geneli hakkında. E-posta şifreli tutulur.
  */
 class Review extends Model
 {
     protected $fillable = [
         'activity_id',
+        'shop_product_id',
         'name',
         'email',
         'rating',
@@ -51,6 +52,12 @@ class Review extends Model
     public function activity()
     {
         return $this->belongsTo(Activity::class);
+    }
+
+    /** Sitenin geneli hakkında: bir aktiviteye ya da mağaza ürününe ait değil */
+    public function scopeGeneral(Builder $query): void
+    {
+        $query->whereNull('activity_id')->when(\App\Support\Shop::installed(), fn ($q) => $q->whereNull('shop_product_id'));
     }
 
     public function scopeApproved(Builder $query): void

@@ -4,6 +4,7 @@
         __('footer.explore') => [
             [__('footer.home'), route('home'), 'home'],
             [__('footer.activities'), route('activities.index'), 'activities.*'],
+            ...(\App\Support\Shop::available() ? [[__('navbar.shop'), route('shop.index'), 'shop.*']] : []),
             [__('footer.cities'), route('cities.index'), 'cities.*'],
             [__('footer.blog'), route('blog.index'), 'blog.*'],
             ...(\App\Support\PlanTrip::available() ? [[__('footer.plan'), route('plan'), 'plan']] : []),

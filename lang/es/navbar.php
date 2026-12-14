@@ -9,4 +9,5 @@ return array (
   'cta' => 'Explorar actividades',
   'campaigns' => 'Ofertas',
   'plan' => 'Planifica tu viaje',
+  'shop' => 'Tienda',
 );

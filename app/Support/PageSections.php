@@ -17,7 +17,7 @@ class PageSections
     public const CONTENT = ['popular', 'blog', 'city_entry', 'faq', 'weather', 'time', 'reviews', 'social', 'steps', 'intro'];
 
     /** Sayfanın ana içeriği de sıralamaya girer (her zaman açık): sayfa => anahtar "main" */
-    public const MAIN = ['activities', 'activity', 'reviews', 'post'];
+    public const MAIN = ['activities', 'activity', 'reviews', 'post', 'shop'];
 
     /** Yeri sabit, sadece aç/kapa */
     public const FIXED = ['announcements', 'partners'];
@@ -40,6 +40,8 @@ class PageSections
         'weather' => ['faq'],
         'time' => ['faq'],
         'plan' => ['faq', 'reviews'],
+        // Mağaza: ürün listesi + sayfanın SSS'i ve yorumlar
+        'shop' => ['faq', 'reviews'],
     ];
 
     /** Route adı → sayfa anahtarı */
@@ -58,6 +60,7 @@ class PageSections
         'weather' => 'weather',
         'time' => 'time',
         'plan' => 'plan',
+        'shop.index' => 'shop',
     ];
 
     private static array $cache = [];
