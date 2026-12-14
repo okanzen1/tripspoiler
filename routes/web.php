@@ -83,7 +83,10 @@ Route::group(
 
         Route::prefix('shop')->name('shop.')->group(function () {
             Route::get('/', [\App\Http\Controllers\ShopController::class, 'index'])->name('index');
+            // Talep: sayfa yenilenmeden (JSON); "Talebimi sorgula" numara + e-posta
+            Route::post('status', [\App\Http\Controllers\ShopRequestController::class, 'status'])->name('status')->middleware('throttle:10,1');
             Route::get('{slug}', [\App\Http\Controllers\ShopController::class, 'show'])->name('show')->where('slug', '[a-z0-9-]+');
+            Route::post('{slug}/request', [\App\Http\Controllers\ShopRequestController::class, 'store'])->name('request')->where('slug', '[a-z0-9-]+')->middleware('throttle:5,1');
         });
 
 
