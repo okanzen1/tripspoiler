@@ -133,6 +133,9 @@
                                 @csrf
                                 {{-- bot tuzağı --}}
                                 <div class="hidden" aria-hidden="true"><input type="text" name="website" value="" tabindex="-1" autocomplete="off"></div>
+                                {{-- bot kontrolü: sayfa açılış zamanı + sadece tarayıcıda dolan alan --}}
+                                <input type="hidden" name="ts" value="{{ encrypt(now()->timestamp) }}">
+                                <input type="hidden" name="human" :value="'1'">
                                 <input type="hidden" name="topic" :value="topic">
 
                                 {{-- konu --}}

@@ -10,9 +10,9 @@ class ContactController extends Controller
 {
     public function submit(Request $request)
     {
-        // Honeypot — botlar doldurur
-        if ($request->filled('website')) {
-            abort(403);
+        // Bot ise sessizce at: bot "gönderildi" sanır, mail gelmez
+        if ($this->isSpam($request)) {
+            return $request->expectsJson() ? response()->json(['ok' => true]) : back()->with('contact_sent', true);
         }
 
         // Validation
@@ -42,5 +42,39 @@ class ContactController extends Controller
 
         // Sayfa yenilenmeden gönderim (fetch) JSON alır; JS kapalıysa eski yöntem
         return $request->expectsJson() ? response()->json(['ok' => true]) : back()->with('contact_sent', true);
+    }
+
+    private function isSpam(Request $request): bool
+    {
+        // gizli tuzak alanı doldurulmuş
+        if ($request->filled('website')) {
+            return true;
+        }
+
+        // sayfadaki program çalışmamış (gerçek tarayıcı bu alanı doldurur)
+        if ($request->input('human') !== '1') {
+            return true;
+        }
+
+        // sayfa açılış zamanı yok/bozuk ya da 3 saniyeden kısa sürede gönderilmiş
+        try {
+            $opened = (int) decrypt((string) $request->input('ts'));
+        } catch (\Throwable) {
+            return true;
+        }
+        if (now()->timestamp - $opened < 3) {
+            return true;
+        }
+
+        // bilinen spam içerikleri / çok link
+        $text = mb_strtolower($request->input('name', '') . ' ' . $request->input('message', ''));
+        if (preg_match('/telegra\.ph|\bcrypto|bitcoin|casino|viagra|\$\s?\d{1,3}(,\d{3}){2,}/', $text)) {
+            return true;
+        }
+        if (preg_match_all('#https?://#', $text) > 2) {
+            return true;
+        }
+
+        return false;
     }
 }
