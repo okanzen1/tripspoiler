@@ -25,6 +25,7 @@ class TrackLeaveController extends Controller
         $data = $request->validate([
             'pv' => ['required', 'string', 'regex:/^[A-Za-z0-9]{16,24}$/'],
             'd' => ['nullable', 'integer', 'min:0'],
+            'i' => ['nullable', 'in:0,1'],
             's' => ['nullable', 'integer', 'min:0', 'max:100'],
             'h' => ['nullable', 'integer', 'min:0', 'max:10000'],
             'c' => ['nullable', 'string', 'max:20000'],
@@ -33,7 +34,7 @@ class TrackLeaveController extends Controller
         // yalnızca son bir gündeki açılış (eski / uydurma kimlik bir şey değiştirmez)
         $visit = Visit::query()->where('view_key', $data['pv'])
             ->where('created_at', '>=', now(Tracker::TIMEZONE)->subDay()->format('Y-m-d H:i:s'))
-            ->first(['id', 'path', 'device', 'duration', 'scroll']);
+            ->first(['id', 'path', 'device', 'duration', 'scroll', ...(Tracker::interactionReady() ? ['interacted'] : [])]);
         if (!$visit) {
             return response()->noContent();
         }
@@ -43,6 +44,8 @@ class TrackLeaveController extends Controller
             'duration' => isset($data['d']) ? max((int) $visit->duration, min((int) $data['d'], 10800)) : null,
             'scroll' => isset($data['s']) ? max((int) $visit->scroll, (int) $data['s']) : null,
             'viewport_h' => !empty($data['h']) ? (int) $data['h'] : null,
+            // el hareketi (fare/dokunma/tuş) bir kez oldu mu hep 1 kalır; panel bilgisayardan "Doğrudan" geleni buna göre ayırır
+            'interacted' => Tracker::interactionReady() && isset($data['i']) ? (int) ($visit->interacted || $data['i'] === '1') : null,
         ], fn ($value) => $value !== null);
         if ($updates) {
             Visit::query()->whereKey($visit->id)->update($updates);

@@ -32,7 +32,7 @@ let page = null;
 function view() {
     if (navigator.webdriver || heatmap || framed) return;
     if (document.querySelector('meta[name="ts-notrack"]')) return; // hata sayfası (404 vb.) sayılmaz
-    page = { key: randomKey(), active: 0, since: document.hidden ? null : performance.now(), scroll: 0, clicks: [], sent: 0, opened: performance.now(), last: null };
+    page = { key: randomKey(), active: 0, since: document.hidden ? null : performance.now(), scroll: 0, clicks: [], sent: 0, opened: performance.now(), last: null, moved: 0 };
     measureScroll();
     // Gerçek okuyucu: sayfa 5 sn önde kalınca süre hemen yazılır (panel 2 dk içinde süresi gelmeyeni bot sayar)
     const key = page.key;
@@ -71,6 +71,11 @@ function measureScroll() {
     const reached = Math.round(((window.scrollY + window.innerHeight) / Math.max(1, docHeight())) * 100);
     page.scroll = Math.max(page.scroll, Math.min(100, reached));
 }
+
+// Gerçek el hareketi (fare, tekerlek, dokunma, tuş): sayfayı açıp bekleyen botlarda olmaz (panel bunu arar)
+['mousemove', 'wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((type) => {
+    window.addEventListener(type, (event) => { if (page && event.isTrusted) page.moved = 1; }, { passive: true, capture: true });
+});
 
 let scrollTimer;
 window.addEventListener('scroll', () => {
@@ -152,7 +157,7 @@ function flush() {
     measureScroll();
     const clicks = page.clicks.slice(page.sent);
     page.sent = page.clicks.length;
-    send('/t/leave', { pv: page.key, d: activeSeconds(), s: page.scroll, h: window.innerHeight, c: clicks.length ? JSON.stringify(clicks) : '' });
+    send('/t/leave', { pv: page.key, d: activeSeconds(), i: page.moved, s: page.scroll, h: window.innerHeight, c: clicks.length ? JSON.stringify(clicks) : '' });
 }
 
 document.addEventListener('visibilitychange', () => {

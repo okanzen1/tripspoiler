@@ -29,6 +29,15 @@ class Tracker
             fn () => \Illuminate\Support\Facades\Schema::hasTable('page_clicks') ? 1 : 0));
     }
 
+    /**
+     * visits.interacted sütunu var mı (panelde migrate yapılınca gelir). Yoksa el hareketi bilgisi yazılmaz.
+     */
+    public static function interactionReady(): bool
+    {
+        return once(fn () => (bool) \Illuminate\Support\Facades\Cache::remember('track:interaction-ready', 600,
+            fn () => \Illuminate\Support\Facades\Schema::hasColumn('visits', 'interacted') ? 1 : 0));
+    }
+
     public static function now(): string
     {
         return now(self::TIMEZONE)->format('Y-m-d H:i:s');
