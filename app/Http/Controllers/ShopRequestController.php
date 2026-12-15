@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Mağaza talebi: misafir ürün sayfasındaki formu doldurur, talep şifreli kaydedilir ve numara (SR-12345) döner.
+ * Mağaza talebi: misafir ürün sayfasındaki formu doldurur, talep şifreli kaydedilir ve numara (MG-12345) döner.
  * Satış yapmayız; talep satıcıya TripSpoiler'ın aracı adresinden iletilir, misafirin e-postası ve telefonu
  * satıcıya verilmez. "Talebimi sorgula": numara + e-posta birlikte doğruysa yalnızca durum ve tarih görünür.
  */
@@ -23,7 +23,7 @@ class ShopRequestController extends Controller
 
         // Bot ise sessizce at (bot "gönderildi" sanır, kayıt olmaz)
         if ($this->isSpam($request)) {
-            return response()->json(['ok' => true, 'reference' => 'SR-' . random_int(10000, 99999)]);
+            return response()->json(['ok' => true, 'reference' => 'MG-' . random_int(10000, 99999)]);
         }
 
         $fields = $product->requestFields();
@@ -61,7 +61,13 @@ class ShopRequestController extends Controller
             'consented_at' => now(),
         ]);
 
-        // E-postalar (satıcıya, bize, misafire) aracı mail sistemiyle gönderilir (panel, dakikada bir)
+        // Misafire onay (kendi dilinde). Satıcıya ve bize panelin aracı mail sistemi gönderir (dakikada bir).
+        // E-posta talebi düşürmesin: kayıt zaten panelde
+        try {
+            \Illuminate\Support\Facades\Mail::to($item->email)->locale(app()->getLocale())->send(new \App\Mail\ShopRequestReceived($item, $product));
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Mağaza talebi onay e-postası gönderilemedi.', ['id' => $item->id, 'error' => $e->getMessage()]);
+        }
 
         return response()->json(['ok' => true, 'reference' => $item->reference]);
     }

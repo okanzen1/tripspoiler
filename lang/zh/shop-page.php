@@ -73,7 +73,7 @@ return [
     'status_title' => '查询请求',
     'status_desc' => '请输入请求编号和邮箱。',
     'status_ref' => '请求编号',
-    'status_ref_ph' => 'SR-48217',
+    'status_ref_ph' => 'MG-48217',
     'status_email' => '您的邮箱',
     'status_btn' => '查询',
     'status_checking' => '查询中……',
@@ -87,4 +87,13 @@ return [
     'status_talking_d' => '您正在通过邮件与卖家沟通。',
     'status_closed' => '已关闭',
     'status_closed_d' => '此请求已关闭。您可随时发送新的请求。',
+
+    // misafire giden onay e-postası
+    'mail_subject' => '您的请求：:product',
+    'mail_hi' => '您好，:name！',
+    'mail_intro' => '我们已将您关于 :product 的请求转达给 :seller。卖家将通过 TripSpoiler 以邮件回复您。',
+    'mail_ref_keep' => '如有疑问，请保留此编号。',
+    'mail_summary' => '您的请求',
+    'mail_reply_hint' => '想补充什么（尺寸、照片、问题）？直接回复此邮件即可，我们会转达给卖家。您的邮箱和电话将继续保密。',
+    'mail_footer' => 'TripSpoiler 介绍独立卖家的商品，自身不进行销售。您收到此邮件是因为您在 tripspoiler.com 提交了请求。',
 ];

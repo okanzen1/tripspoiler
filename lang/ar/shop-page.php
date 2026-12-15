@@ -73,7 +73,7 @@ return [
     'status_title' => 'تحقق من طلبك',
     'status_desc' => 'أدخل رقم الطلب وبريدك الإلكتروني.',
     'status_ref' => 'رقم الطلب',
-    'status_ref_ph' => 'SR-48217',
+    'status_ref_ph' => 'MG-48217',
     'status_email' => 'بريدك الإلكتروني',
     'status_btn' => 'تحقق',
     'status_checking' => 'جارٍ التحقق…',
@@ -87,4 +87,13 @@ return [
     'status_talking_d' => 'أنت والبائع تتحدثان عبر البريد الإلكتروني.',
     'status_closed' => 'مغلق',
     'status_closed_d' => 'هذا الطلب مغلق. يمكنك إرسال طلب جديد في أي وقت.',
+
+    // misafire giden onay e-postası
+    'mail_subject' => 'طلبك: :product',
+    'mail_hi' => 'مرحبًا :name!',
+    'mail_intro' => 'نقلنا طلبك بخصوص :product إلى :seller. سيرد عليك البائع عبر البريد الإلكتروني من خلال TripSpoiler.',
+    'mail_ref_keep' => 'احتفظ بهذا الرقم لأي استفسار.',
+    'mail_summary' => 'طلبك',
+    'mail_reply_hint' => 'هل تريد إضافة شيء (قياسات، صورة، سؤال)؟ ما عليك سوى الرد على هذا البريد: سننقله إلى البائع. يبقى بريدك الإلكتروني وهاتفك خاصين.',
+    'mail_footer' => 'يعرّف TripSpoiler بمنتجات بائعين مستقلين ولا يبيعها بنفسه. تلقيت هذا البريد لأنك أرسلت طلبًا على tripspoiler.com.',
 ];

@@ -73,7 +73,7 @@ return [
     'status_title' => '요청 확인',
     'status_desc' => '요청 번호와 이메일을 입력하세요.',
     'status_ref' => '요청 번호',
-    'status_ref_ph' => 'SR-48217',
+    'status_ref_ph' => 'MG-48217',
     'status_email' => '이메일',
     'status_btn' => '확인',
     'status_checking' => '확인 중…',
@@ -87,4 +87,13 @@ return [
     'status_talking_d' => '판매자와 이메일로 이야기하고 있습니다.',
     'status_closed' => '종료',
     'status_closed_d' => '이 요청은 종료되었습니다. 언제든 새 요청을 보낼 수 있습니다.',
+
+    // misafire giden onay e-postası
+    'mail_subject' => '요청: :product',
+    'mail_hi' => ':name님, 안녕하세요!',
+    'mail_intro' => ':product에 대한 요청을 :seller에 전달했습니다. 판매자가 TripSpoiler를 통해 이메일로 답장합니다.',
+    'mail_ref_keep' => '문의 시 이 번호를 보관해 주세요.',
+    'mail_summary' => '요청 내용',
+    'mail_reply_hint' => '추가할 내용(치수, 사진, 질문)이 있나요? 이 이메일에 회신하시면 판매자에게 전달해 드립니다. 이메일과 전화번호는 비공개로 유지됩니다.',
+    'mail_footer' => 'TripSpoiler는 독립 판매자의 제품을 소개하며 직접 판매하지 않습니다. tripspoiler.com에서 요청을 보내셨기 때문에 이 이메일을 받으셨습니다.',
 ];

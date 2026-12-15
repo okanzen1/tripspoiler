@@ -73,7 +73,7 @@ return [
     'status_title' => 'Suivre ma demande',
     'status_desc' => 'Saisissez votre numéro de demande et votre e-mail.',
     'status_ref' => 'Numéro de demande',
-    'status_ref_ph' => 'SR-48217',
+    'status_ref_ph' => 'MG-48217',
     'status_email' => 'Votre e-mail',
     'status_btn' => 'Vérifier',
     'status_checking' => 'Vérification…',
@@ -87,4 +87,13 @@ return [
     'status_talking_d' => 'Vous échangez avec le vendeur par e-mail.',
     'status_closed' => 'Clôturée',
     'status_closed_d' => 'Cette demande est clôturée. Vous pouvez en envoyer une nouvelle à tout moment.',
+
+    // misafire giden onay e-postası
+    'mail_subject' => 'Votre demande : :product',
+    'mail_hi' => 'Bonjour :name !',
+    'mail_intro' => 'Nous avons transmis votre demande pour :product à :seller. Le vendeur vous répondra par e-mail via TripSpoiler.',
+    'mail_ref_keep' => 'Conservez ce numéro pour toute question.',
+    'mail_summary' => 'Votre demande',
+    'mail_reply_hint' => 'Vous souhaitez ajouter quelque chose (mesures, photo, question) ? Répondez simplement à cet e-mail : nous le transmettons au vendeur. Votre e-mail et votre téléphone restent privés.',
+    'mail_footer' => 'TripSpoiler présente des produits de vendeurs indépendants et ne les vend pas lui-même. Vous recevez cet e-mail car vous avez envoyé une demande sur tripspoiler.com.',
 ];

@@ -73,7 +73,7 @@ return [
     'status_title' => 'Consultar meu pedido',
     'status_desc' => 'Digite o número do pedido e seu e-mail.',
     'status_ref' => 'Número do pedido',
-    'status_ref_ph' => 'SR-48217',
+    'status_ref_ph' => 'MG-48217',
     'status_email' => 'Seu e-mail',
     'status_btn' => 'Consultar',
     'status_checking' => 'Consultando…',
@@ -87,4 +87,13 @@ return [
     'status_talking_d' => 'Você e o vendedor estão conversando por e-mail.',
     'status_closed' => 'Encerrado',
     'status_closed_d' => 'Este pedido foi encerrado. Você pode enviar um novo quando quiser.',
+
+    // misafire giden onay e-postası
+    'mail_subject' => 'Seu pedido: :product',
+    'mail_hi' => 'Olá, :name!',
+    'mail_intro' => 'Encaminhamos seu pedido de :product para :seller. O vendedor vai responder por e-mail pela TripSpoiler.',
+    'mail_ref_keep' => 'Guarde este número para qualquer dúvida.',
+    'mail_summary' => 'Seu pedido',
+    'mail_reply_hint' => 'Quer acrescentar algo (medidas, uma foto, uma pergunta)? Basta responder a este e-mail: nós encaminhamos ao vendedor. Seu e-mail e telefone continuam privados.',
+    'mail_footer' => 'A TripSpoiler apresenta produtos de vendedores independentes e não os vende. Você recebeu este e-mail porque enviou um pedido em tripspoiler.com.',
 ];

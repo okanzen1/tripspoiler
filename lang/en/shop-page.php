@@ -73,7 +73,7 @@ return [
     'status_title' => 'Check your request',
     'status_desc' => 'Enter your request number and email.',
     'status_ref' => 'Request number',
-    'status_ref_ph' => 'SR-48217',
+    'status_ref_ph' => 'MG-48217',
     'status_email' => 'Your email',
     'status_btn' => 'Check',
     'status_checking' => 'Checking…',
@@ -87,4 +87,13 @@ return [
     'status_talking_d' => 'You and the seller are talking it through by email.',
     'status_closed' => 'Closed',
     'status_closed_d' => 'This request is closed. Feel free to send a new one anytime.',
+
+    // misafire giden onay e-postası
+    'mail_subject' => 'Your request: :product',
+    'mail_hi' => 'Hi :name!',
+    'mail_intro' => 'We have passed your request for :product on to :seller. The seller will reply to you by email through TripSpoiler.',
+    'mail_ref_keep' => 'Keep this number for any questions.',
+    'mail_summary' => 'Your request',
+    'mail_reply_hint' => 'Want to add something (measurements, a photo, a question)? Simply reply to this email: we pass it on to the seller. Your email address and phone number stay private.',
+    'mail_footer' => 'TripSpoiler introduces products from independent sellers and does not sell them itself. You received this email because you sent a request on tripspoiler.com.',
 ];

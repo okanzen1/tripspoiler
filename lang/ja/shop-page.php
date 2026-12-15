@@ -73,7 +73,7 @@ return [
     'status_title' => 'リクエストを確認',
     'status_desc' => 'リクエスト番号とメールアドレスを入力してください。',
     'status_ref' => 'リクエスト番号',
-    'status_ref_ph' => 'SR-48217',
+    'status_ref_ph' => 'MG-48217',
     'status_email' => 'メールアドレス',
     'status_btn' => '確認する',
     'status_checking' => '確認中…',
@@ -87,4 +87,13 @@ return [
     'status_talking_d' => '販売者とメールでやり取りしています。',
     'status_closed' => '終了',
     'status_closed_d' => 'このリクエストは終了しました。いつでも新しいリクエストを送れます。',
+
+    // misafire giden onay e-postası
+    'mail_subject' => 'リクエスト：:product',
+    'mail_hi' => ':nameさん、こんにちは！',
+    'mail_intro' => ':productについてのリクエストを:sellerにお伝えしました。販売者がTripSpoiler経由でメールにてご返信します。',
+    'mail_ref_keep' => 'お問い合わせの際はこの番号をお控えください。',
+    'mail_summary' => 'リクエスト内容',
+    'mail_reply_hint' => '追加したいこと（採寸、写真、質問など）がありますか？このメールに返信するだけで販売者にお伝えします。メールアドレスと電話番号は非公開のままです。',
+    'mail_footer' => 'TripSpoilerは独立した販売者の商品をご紹介しており、販売は行っていません。tripspoiler.comでリクエストを送信されたため、このメールをお送りしています。',
 ];

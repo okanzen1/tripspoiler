@@ -30,19 +30,19 @@ class ShopRequest extends Model
         });
     }
 
-    /** Tekil talep numarası: SR- + 5 rakam (panelde de aynı biçim) */
+    /** Tekil talep numarası: MG- + 5 rakam (panelde de aynı biçim) */
     public static function newReference(): string
     {
         do {
-            $ref = 'SR-' . random_int(10000, 99999);
+            $ref = 'MG-' . random_int(10000, 99999);
         } while (static::where('reference', $ref)->exists());
 
         return $ref;
     }
 
-    /** "SR-48217", "sr48217", "48217" → "SR-48217" */
+    /** "MG-48217", "mg48217", "48217" → "MG-48217" */
     public static function normalizeReference(string $value): string
     {
-        return 'SR-' . preg_replace('/\D/', '', $value);
+        return 'MG-' . preg_replace('/\D/', '', $value);
     }
 }

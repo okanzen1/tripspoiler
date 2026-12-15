@@ -73,7 +73,7 @@ return [
     'status_title' => 'Talebini sorgula',
     'status_desc' => 'Talep numaranızı ve e-postanızı yazın.',
     'status_ref' => 'Talep numarası',
-    'status_ref_ph' => 'SR-48217',
+    'status_ref_ph' => 'MG-48217',
     'status_email' => 'E-postanız',
     'status_btn' => 'Sorgula',
     'status_checking' => 'Sorgulanıyor…',
@@ -87,4 +87,13 @@ return [
     'status_talking_d' => 'Satıcıyla e-postayla konuşuyorsunuz.',
     'status_closed' => 'Kapandı',
     'status_closed_d' => 'Bu talep kapandı. İstediğiniz zaman yeni talep gönderebilirsiniz.',
+
+    // misafire giden onay e-postası
+    'mail_subject' => 'Talebiniz: :product',
+    'mail_hi' => 'Merhaba :name!',
+    'mail_intro' => ':product için talebinizi :seller satıcısına ilettik. Satıcı size TripSpoiler üzerinden e-postayla cevap verecek.',
+    'mail_ref_keep' => 'Sorularınız için bu numarayı saklayın.',
+    'mail_summary' => 'Talebiniz',
+    'mail_reply_hint' => 'Eklemek istediğiniz bir şey mi var (ölçü, fotoğraf, soru)? Bu e-postayı yanıtlamanız yeterli: satıcıya biz iletiriz. E-posta adresiniz ve telefonunuz gizli kalır.',
+    'mail_footer' => 'TripSpoiler bağımsız satıcıların ürünlerini tanıtır, kendisi satış yapmaz. Bu e-postayı tripspoiler.com üzerinden talep gönderdiğiniz için aldınız.',
 ];

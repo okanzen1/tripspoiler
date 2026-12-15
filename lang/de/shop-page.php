@@ -73,7 +73,7 @@ return [
     'status_title' => 'Anfrage prüfen',
     'status_desc' => 'Geben Sie Ihre Anfragenummer und E-Mail ein.',
     'status_ref' => 'Anfragenummer',
-    'status_ref_ph' => 'SR-48217',
+    'status_ref_ph' => 'MG-48217',
     'status_email' => 'Ihre E-Mail',
     'status_btn' => 'Prüfen',
     'status_checking' => 'Wird geprüft…',
@@ -87,4 +87,13 @@ return [
     'status_talking_d' => 'Sie und der Verkäufer klären alles per E-Mail.',
     'status_closed' => 'Geschlossen',
     'status_closed_d' => 'Diese Anfrage ist geschlossen. Sie können jederzeit eine neue senden.',
+
+    // misafire giden onay e-postası
+    'mail_subject' => 'Ihre Anfrage: :product',
+    'mail_hi' => 'Hallo :name!',
+    'mail_intro' => 'Wir haben Ihre Anfrage zu :product an :seller weitergeleitet. Der Verkäufer antwortet Ihnen per E-Mail über TripSpoiler.',
+    'mail_ref_keep' => 'Bewahren Sie diese Nummer für Rückfragen auf.',
+    'mail_summary' => 'Ihre Anfrage',
+    'mail_reply_hint' => 'Möchten Sie etwas ergänzen (Maße, ein Foto, eine Frage)? Antworten Sie einfach auf diese E-Mail: Wir leiten es an den Verkäufer weiter. Ihre E-Mail-Adresse und Telefonnummer bleiben privat.',
+    'mail_footer' => 'TripSpoiler stellt Produkte unabhängiger Verkäufer vor und verkauft sie nicht selbst. Sie erhalten diese E-Mail, weil Sie auf tripspoiler.com eine Anfrage gesendet haben.',
 ];

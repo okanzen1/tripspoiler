@@ -73,7 +73,7 @@ return [
     'status_title' => 'Проверить запрос',
     'status_desc' => 'Введите номер запроса и e-mail.',
     'status_ref' => 'Номер запроса',
-    'status_ref_ph' => 'SR-48217',
+    'status_ref_ph' => 'MG-48217',
     'status_email' => 'Ваш e-mail',
     'status_btn' => 'Проверить',
     'status_checking' => 'Проверяем…',
@@ -87,4 +87,13 @@ return [
     'status_talking_d' => 'Вы общаетесь с продавцом по e-mail.',
     'status_closed' => 'Закрыт',
     'status_closed_d' => 'Этот запрос закрыт. Вы можете отправить новый в любое время.',
+
+    // misafire giden onay e-postası
+    'mail_subject' => 'Ваш запрос: :product',
+    'mail_hi' => 'Здравствуйте, :name!',
+    'mail_intro' => 'Мы передали ваш запрос на :product продавцу :seller. Продавец ответит вам по e-mail через TripSpoiler.',
+    'mail_ref_keep' => 'Сохраните этот номер на случай вопросов.',
+    'mail_summary' => 'Ваш запрос',
+    'mail_reply_hint' => 'Хотите что-то добавить (мерки, фото, вопрос)? Просто ответьте на это письмо — мы передадим продавцу. Ваш e-mail и телефон остаются скрытыми.',
+    'mail_footer' => 'TripSpoiler рассказывает о товарах независимых продавцов и сам их не продаёт. Вы получили это письмо, потому что отправили запрос на tripspoiler.com.',
 ];
