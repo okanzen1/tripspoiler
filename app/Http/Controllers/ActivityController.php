@@ -35,7 +35,7 @@ class ActivityController extends Controller
         }
 
         $activities = $city
-            ? Activity::visible()->where('city_id', $city->id)->with(['cover', 'city'])->orderBy('sort_order')->orderBy('id')->get()
+            ? \App\Support\Popularity::cityOrder(Activity::visible()->where('city_id', $city->id)->with(['cover', 'city']))->get()
             : collect();
 
         // Banner resmi (panel: Sayfalar › Aktiviteler › Banner resimleri)
@@ -79,9 +79,8 @@ class ActivityController extends Controller
         $metaDescription = $activity->getTranslation('meta_description', $locale) ?: 'Learn about ' . $name . '. What it includes, how it works, and whether it makes sense for your trip.';
 
         // Aynı şehirdeki diğer deneyimler ("Bunlar da ilgini çekebilir")
-        $related = Activity::visible()->with(['images', 'city'])
-            ->where('city_id', $activity->city_id)->whereKeyNot($activity->id)
-            ->orderBy('sort_order')->orderBy('id')->limit(4)->get();
+        $related = \App\Support\Popularity::cityOrder(Activity::visible()->with(['images', 'city'])
+            ->where('city_id', $activity->city_id)->whereKeyNot($activity->id))->limit(4)->get();
 
         // Altta "… gezi rehberleri": bu aktiviteye bağlı ve aynı şehrin yazıları
         $relatedPosts = \App\Support\RelatedPosts::for($activity->city_id, [$activity->id]);

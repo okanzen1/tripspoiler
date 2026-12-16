@@ -18,9 +18,8 @@ class AttractionController extends Controller
         $attraction = Attraction::visible()->with('city.country')->where('slug', $slug)->firstOrFail();
         \App\Support\LocalUrl::current('attractions.show', $attraction);
 
-        $order = ['pass' => 0, 'package' => 1, 'product' => 2];
-        $tickets = $attraction->activities()->visible()->with(['images', 'partner'])->get()
-            ->sortBy([fn ($a, $b) => ($order[$a->type] ?? 3) <=> ($order[$b->type] ?? 3), fn ($a, $b) => $a->sort_order <=> $b->sort_order])->values();
+        // passler başta, sonra en çok talep gören (Popularity::cityOrder)
+        $tickets = \App\Support\Popularity::cityOrder($attraction->activities()->visible()->with(['images', 'partner']))->get();
 
         $others = Attraction::visible()->where('city_id', $attraction->city_id)->whereKeyNot($attraction->id)
             ->orderBy('sort_order')->orderBy('id')->limit(6)->get();
