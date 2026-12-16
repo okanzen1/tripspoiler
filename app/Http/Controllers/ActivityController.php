@@ -35,7 +35,7 @@ class ActivityController extends Controller
         }
 
         $activities = $city
-            ? \App\Support\Popularity::cityOrder(Activity::visible()->where('city_id', $city->id)->with(['cover', 'city']))->get()
+            ? \App\Support\Popularity::cityOrder(Activity::visible()->where('city_id', $city->id)->with(['cover', 'city', 'partner']))->get()
             : collect();
 
         // Banner resmi (panel: Sayfalar › Aktiviteler › Banner resimleri)

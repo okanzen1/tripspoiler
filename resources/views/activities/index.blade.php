@@ -254,7 +254,7 @@
                                                 </span>
                                             @endif
                                         </div>
-                                        <p class="mt-2.5 text-xs font-medium text-slate-400">{{ $activity->city?->name }}</p>
+                                        <p class="mt-2.5 truncate text-xs font-medium text-slate-400">{{ $activity->city?->name }}@if ($activity->partner) <span class="text-slate-300">·</span> via {{ $activity->partner->name }}@endif</p>
                                         <h3 class="mt-0.5 line-clamp-3 text-sm font-bold leading-snug text-slate-900">{{ $activity->name }}</h3>
                                     </div>
 
@@ -283,7 +283,7 @@
                                                         {{ __('activities-page.audio') }}
                                                     </span>
                                                 @endif
-                                                <span class="ml-auto text-xs font-medium text-slate-400 rtl:ml-0 rtl:mr-auto">{{ $activity->city?->name }}</span>
+                                                <span class="ml-auto truncate text-xs font-medium text-slate-400 rtl:ml-0 rtl:mr-auto">{{ $activity->city?->name }}@if ($activity->partner) <span class="text-slate-300">·</span> via {{ $activity->partner->name }}@endif</span>
                                             </div>
                                             <h3 class="mt-3 text-base font-bold leading-snug text-slate-900 line-clamp-2">{{ $activity->name }}</h3>
                                             <span class="mt-auto flex items-center justify-between border-t border-slate-100 pt-4 text-sm font-semibold">
