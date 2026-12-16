@@ -29,32 +29,19 @@ class Popularity
     /**
      * Şehir içi aktivite listesi sırası (aktiviteler sayfası, yer sayfası, "bunlar da ilgini çekebilir"):
      *  1. passler her zaman en başta,
-     *  2. sonra en çok talep görenler: son 90 günde partner linkine tıklanma sayısı,
-     *  3. eşitse yıldızlı (is_popular), Wikipedia ilgisi, paneldeki sıra.
-     * Hesap her açılışta yapılır: yeni eklenen ürün de kendiliğinden bu kurala göre yerini alır.
+     *  2. sonra en çok aranan/ilgi görenler: ürünün Wikipedia sayfasının son 30 gün okunma sayısı (panel her gece günceller),
+     *  3. eşitse yıldızlı (is_popular), sonra paneldeki sıra.
+     * Hesap her açılışta yapılır: yeni eklenen ürün de sayısı gelince kendiliğinden yerini alır.
      */
     public static function cityOrder(Builder|\Illuminate\Database\Eloquent\Relations\Relation $query): Builder|\Illuminate\Database\Eloquent\Relations\Relation
     {
         $query->orderByRaw("CASE WHEN activities.type = 'pass' THEN 0 ELSE 1 END");
-        if (self::hasTable('affiliate_clicks')) {
-            $query->orderByDesc(\App\Models\AffiliateClick::query()->selectRaw('COUNT(*)')
-                ->whereColumn('affiliate_clicks.activity_id', 'activities.id')
-                ->where('affiliate_clicks.created_at', '>=', now()->subDays(90)));
-        }
-
-        $query->orderByDesc('activities.is_popular');
         if (self::hasWikiViews()) {
             $query->orderByRaw('COALESCE(activities.wiki_views, 0) DESC');
         }
+        $query->orderByDesc('activities.is_popular');
 
         return $query->orderBy('activities.sort_order')->orderBy('activities.id');
-    }
-
-    private static function hasTable(string $table): bool
-    {
-        static $has = [];
-
-        return $has[$table] ??= (bool) Cache::remember("schema:table.$table", now()->addHour(), fn () => Schema::hasTable($table));
     }
 
     /**
