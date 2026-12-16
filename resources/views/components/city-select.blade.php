@@ -16,12 +16,37 @@
 @endphp
 <div x-data="{
         open: false, q: '', i: 0, items: @js($items),
-        get list() { const t = this.q.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i'); return t ? this.items.filter(c => c.search.includes(t)) : this.items },
-        show() { this.open = true; this.q = ''; this.i = 0; this.$nextTick(() => this.$refs.q?.focus()); document.documentElement.classList.add('max-sm:overflow-hidden', 'sheet-open') },
-        hide() { this.open = false; document.documentElement.classList.remove('max-sm:overflow-hidden', 'sheet-open') },
+        get list() { const t = this.q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i'); return t ? this.items.filter(c => c.search.includes(t)) : this.items },
+        init() {
+            const vv = window.visualViewport;
+            if (!vv) return;
+            const sync = () => {
+                if (!this.open || !this.$refs.mobileOverlay) return;
+                this.$refs.mobileOverlay.style.setProperty('--vvh', vv.height + 'px');
+                this.$refs.mobileOverlay.style.setProperty('--vvt', vv.offsetTop + 'px');
+            };
+            vv.addEventListener('resize', sync);
+            vv.addEventListener('scroll', sync);
+            this.$watch('open', (value) => value && this.$nextTick(sync));
+        },
+        show() {
+            this.open = true; this.q = ''; this.i = 0;
+            if ('picker' in $data) picker = true;
+            document.body.classList.add('max-sm:overflow-hidden');
+            document.documentElement.classList.add('sheet-open', 'overlay-open');
+            this.$nextTick(() => {
+                if (matchMedia('(min-width: 640px)').matches) this.$refs.dq?.focus({ preventScroll: true });
+            });
+        },
+        hide() {
+            this.open = false;
+            if ('picker' in $data) picker = false;
+            document.body.classList.remove('max-sm:overflow-hidden');
+            document.documentElement.classList.remove('sheet-open', 'overlay-open');
+        },
         go(c) { if (!c) return; if (c.current) return this.hide(); @if ($loadingEvent) $dispatch('{{ $loadingEvent }}'); @endif window.location.href = c.url },
     }" @keydown.escape.window="hide()" {{ $attributes->merge(['class' => 'relative w-full max-w-xl']) }}>
-    <button type="button" @if ($many) @click="open ? hide() : show()" :aria-expanded="open" @endif
+    <button type="button" x-ref="trigger" @if ($many) @click="open ? hide() : show()" :aria-expanded="open" @endif
         @class(['group relative flex w-full items-center gap-4 overflow-hidden rounded-[24px] bg-white/10 p-2.5 text-start ring-1 ring-white/25 backdrop-blur-md transition', 'social-sweep hover:bg-white/15 hover:ring-white/45' => $many, 'cursor-default' => !$many])>
         @if ($currentFlag = $flagUrl($current))
             {{-- bayrak kendi oranında (4:3), kesilmeden; cam görünümlü kutunun ortasında --}}
@@ -55,25 +80,38 @@
     </button>
 
     @if ($many)
-        {{-- telefonda arka plan karartması --}}
-        <div x-show="open" x-cloak x-transition.opacity @click="hide()" class="fixed inset-0 z-[60] bg-slate-950/60 backdrop-blur-sm sm:hidden"></div>
-        <div x-show="open" x-cloak @click.outside="hide()"
-            x-transition:enter="transition duration-200 ease-out" x-transition:enter-start="opacity-0 translate-y-4 sm:-translate-y-2" x-transition:enter-end="opacity-100 translate-y-0"
-            x-transition:leave="transition duration-150 ease-in" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0 translate-y-4 sm:-translate-y-1"
-            class="fixed inset-x-0 bottom-0 z-[70] flex max-h-[85vh] flex-col overflow-hidden rounded-t-[28px] bg-white text-slate-900 shadow-[0_-20px_60px_-20px_rgba(2,6,23,0.6)] sm:absolute sm:inset-x-0 sm:bottom-auto sm:top-full sm:z-50 sm:mt-2 sm:max-h-[26rem] sm:rounded-3xl sm:shadow-[0_30px_70px_-20px_rgba(2,6,23,0.6)] sm:ring-1 sm:ring-slate-200">
-            <div class="mx-auto mt-2.5 h-1.5 w-12 rounded-full bg-slate-200 sm:hidden"></div>
-            <div class="flex items-center justify-between px-5 pb-2 pt-3 sm:hidden">
-                <p class="text-base font-extrabold">{{ __('activities-page.choose_city') }}</p>
-                <button type="button" @click="hide()" class="grid size-9 place-items-center rounded-full bg-slate-100 text-slate-600" aria-label="✕">
-                    <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-                </button>
-            </div>
-            <label class="m-3 mb-2 flex items-center gap-3 rounded-2xl bg-slate-100 px-4 py-3 ring-1 ring-transparent focus-within:bg-white focus-within:ring-[#C62E2E]/40">
+        @foreach (['desktop', 'mobile'] as $mode)
+            @if ($mode === 'mobile')
+                {{-- Telefonda body'ye taşınır: banner'daki z-20/isolate içine hapsolmasın, header'ın üstünde kalsın; visualViewport ile klavye açılınca da kayar --}}
+                <template x-teleport="body">
+                    <div x-show="open" x-cloak x-ref="mobileOverlay"
+                        class="fixed inset-x-0 top-[var(--vvt,0px)] z-[95] flex h-[var(--vvh,100dvh)] flex-col justify-end sm:hidden"
+                        role="dialog" aria-modal="true" aria-label="{{ __('activities-page.choose_city') }}">
+                        <div x-show="open" x-transition.opacity.duration.200ms @click="hide()"
+                            class="absolute inset-0 touch-none bg-slate-950/60 backdrop-blur-sm"></div>
+                        <div x-show="open"
+                            x-transition:enter="transition duration-200 ease-out" x-transition:enter-start="opacity-0 translate-y-4" x-transition:enter-end="opacity-100 translate-y-0"
+                            x-transition:leave="transition duration-150 ease-in" x-transition:leave-start="opacity-100 translate-y-0" x-transition:leave-end="opacity-0 translate-y-4"
+                            class="relative z-10 flex max-h-[85%] w-full flex-col overflow-hidden rounded-t-[28px] bg-white text-slate-900 shadow-[0_-20px_60px_-20px_rgba(2,6,23,0.6)]">
+                            <div class="mx-auto mt-2.5 h-1.5 w-12 shrink-0 touch-none rounded-full bg-slate-200"></div>
+                            <div class="flex shrink-0 touch-none items-center justify-between px-5 pb-2 pt-3">
+                                <p class="text-base font-extrabold">{{ __('activities-page.choose_city') }}</p>
+                                <button type="button" @click="hide()" class="grid size-9 place-items-center rounded-full bg-slate-100 text-slate-600" aria-label="✕">
+                                    <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                                </button>
+                            </div>
+            @else
+                <div x-show="open" x-cloak @click.outside="if (matchMedia('(min-width: 640px)').matches && !$refs.trigger?.contains($event.target)) hide()"
+                    x-transition:enter="transition duration-200 ease-out" x-transition:enter-start="opacity-0 -translate-y-2" x-transition:enter-end="opacity-100 translate-y-0"
+                    x-transition:leave="transition duration-150 ease-in" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0 -translate-y-1"
+                    class="hidden sm:absolute sm:inset-x-0 sm:top-full sm:z-50 sm:mt-2 sm:flex sm:max-h-[26rem] sm:flex-col sm:overflow-hidden sm:rounded-3xl sm:bg-white sm:text-slate-900 sm:shadow-[0_30px_70px_-20px_rgba(2,6,23,0.6)] sm:ring-1 sm:ring-slate-200">
+            @endif
+            <label class="m-3 mb-2 flex shrink-0 items-center gap-3 rounded-2xl bg-slate-100 px-4 py-3 ring-1 ring-transparent focus-within:bg-white focus-within:ring-[#C62E2E]/40">
                 <svg class="size-5 shrink-0 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="m19.5 19.5-4.2-4.2"/></svg>
-                <input x-ref="q" x-model="q" @input="i = 0" @keydown.down.prevent="i = Math.min(i + 1, list.length - 1)" @keydown.up.prevent="i = Math.max(i - 1, 0)" @keydown.enter.prevent="go(list[i])"
+                <input x-ref="{{ $mode === 'mobile' ? 'mq' : 'dq' }}" x-model="q" @input="i = 0" @keydown.down.prevent="i = Math.min(i + 1, list.length - 1)" @keydown.up.prevent="i = Math.max(i - 1, 0)" @keydown.enter.prevent="go(list[i])"
                     type="search" placeholder="{{ __('activities-page.search_city') }}" class="min-w-0 flex-1 bg-transparent text-[15px] font-medium outline-none placeholder:font-normal placeholder:text-slate-400 [&::-webkit-search-cancel-button]:hidden">
             </label>
-            <ul class="min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain px-2 pb-3" role="listbox">
+            <ul @class(['min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain px-2', 'pb-[max(0.75rem,env(safe-area-inset-bottom))]' => $mode === 'mobile', 'pb-3' => $mode === 'desktop']) role="listbox">
                 <template x-for="(c, n) in list" :key="c.url">
                     <li>
                         <template x-if="n === 0 || list[n - 1].country !== c.country">
@@ -97,6 +135,13 @@
                 </template>
                 <li x-show="!list.length" class="px-4 py-8 text-center text-sm text-slate-500">{{ __('activities-page.no_city') }}</li>
             </ul>
-        </div>
+            @if ($mode === 'mobile')
+                        </div>
+                    </div>
+                </template>
+            @else
+                </div>
+            @endif
+        @endforeach
     @endif
 </div>
