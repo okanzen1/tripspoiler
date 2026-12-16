@@ -257,7 +257,7 @@
                 <ul x-ref="grid" x-show="!loading" class="mt-8 grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-5 sm:gap-y-9 lg:grid-cols-3 xl:grid-cols-4">
                     @foreach ($blogs as $blog)
                         <li x-show="match($el)" data-tags="{{ implode('|', array_map([\App\Http\Controllers\BlogController::class, 'tagKey'], array_filter((array) $blog->tags))) }}"
-                            data-search="{{ $norm($blog->title . ' ' . $blog->excerpt . ' ' . implode(' ', (array) $blog->tags)) }}" x-init="$el.dataset.search = norm($el.dataset.search)">
+                            data-search="{{ $norm($blog->title . ' ' . $blog->excerpt . ' ' . implode(' ', (array) $blog->tags)) }} {{ mb_strtolower(implode(' ', array_filter((array) $blog->getTranslations('title')))) }}" x-init="$el.dataset.search = norm($el.dataset.search)">
                             <a href="{{ route('blog.show', $blog->localSlug()) }}" class="group block">
                                 <div class="relative aspect-[4/3] overflow-hidden rounded-2xl bg-slate-200 sm:rounded-[22px] ring-1 ring-slate-900/5">
                                     @if ($blog->cover_path)

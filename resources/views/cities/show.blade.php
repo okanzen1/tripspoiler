@@ -93,7 +93,7 @@
                                 </label>
                                 <div x-ref="items" class="max-h-80 touch-pan-y overflow-y-auto overscroll-contain p-2">
                                     @foreach ($cities as $c)
-                                        <a href="{{ route('cities.show', $c->slug) }}" data-search="{{ \Illuminate\Support\Str::lower(\Illuminate\Support\Str::ascii($c->name . ' ' . $c->country?->name)) }}" x-show="match($el.dataset.search)"
+                                        <a href="{{ route('cities.show', $c->slug) }}" data-search="{{ $c->searchText() }}" x-show="match($el.dataset.search)"
                                             @class(['group flex items-center gap-3.5 rounded-2xl p-2.5 transition', 'bg-slate-50 ring-1 ring-slate-200' => $c->is($city), 'hover:bg-slate-50' => !$c->is($city)])>
                                             <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-slate-100 text-2xl leading-none">{{ $flag($c->country?->code) ?: '📍' }}</span>
                                             <span class="min-w-0 flex-1">

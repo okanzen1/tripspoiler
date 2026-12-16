@@ -22,8 +22,8 @@ class SearchModal extends Component
     private function suggestions(): array
     {
         return [
-            // sadece rehberi olan şehirler (boş şehir sayfasına götürmesin)
-            'cities' => City::visible()->whereIn('id', \App\Http\Controllers\CityController::guideCityIds())->with('country')->orderByDesc('population')->limit(6)->get()
+            // sadece rehberi olan şehirler (boş şehir sayfasına götürmesin); ilk 6'sı görünür, gerisi "Tüm şehirler" ile açılır
+            'cities' => City::visible()->whereIn('id', \App\Http\Controllers\CityController::guideCityIds())->with('country')->orderByDesc('population')->get()
                 ->map(fn ($city) => ['name' => $city->name, 'url' => route('cities.show', $city->slug)])->all(),
             'activities' => Activity::visible()->where('is_popular', true)->with(['cover', 'city'])
                 ->orderBy('sort_order')->orderBy('id')->limit(3)->get()

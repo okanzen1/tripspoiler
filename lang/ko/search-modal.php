@@ -16,4 +16,5 @@ return array (
   'hint_navigate' => '이동',
   'hint_open' => '열기',
   'hint_close' => '닫기',
+  'all_cities' => '모든 도시 (:count)',
 );

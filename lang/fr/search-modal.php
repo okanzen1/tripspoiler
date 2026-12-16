@@ -16,4 +16,5 @@ return array (
   'hint_navigate' => 'naviguer',
   'hint_open' => 'ouvrir',
   'hint_close' => 'fermer',
+  'all_cities' => 'Toutes les villes (:count)',
 );

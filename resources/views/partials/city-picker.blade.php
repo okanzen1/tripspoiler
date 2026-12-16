@@ -42,7 +42,7 @@
                     <p x-show="!q" @class(['px-3 pb-1.5 pt-2 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400', 'mt-1 border-t border-slate-100 pt-3' => $lastGroup !== null])>{{ $g }}</p>
                     @php $lastGroup = $g; @endphp
                 @endif
-                <a href="{{ $url($c) }}" data-search="{{ \Illuminate\Support\Str::lower(\Illuminate\Support\Str::ascii($c->name . ' ' . $c->country?->name)) }}" x-show="match($el.dataset.search)"
+                <a href="{{ $url($c) }}" data-search="{{ $c->searchText() }}" x-show="match($el.dataset.search)"
                     @class(['group flex items-center gap-3.5 rounded-2xl p-2.5 transition', 'bg-slate-50 ring-1 ring-slate-200' => $c->is($current), 'hover:bg-slate-50' => !$c->is($current)])>
                     <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-slate-100 text-2xl leading-none">{{ $flagOf($c) ?: '📍' }}</span>
                     <span class="min-w-0 flex-1">

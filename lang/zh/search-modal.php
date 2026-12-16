@@ -16,4 +16,5 @@ return array (
   'hint_navigate' => '切换',
   'hint_open' => '打开',
   'hint_close' => '关闭',
+  'all_cities' => '所有城市 (:count)',
 );

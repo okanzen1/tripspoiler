@@ -16,4 +16,5 @@ return array (
   'hint_navigate' => '移動',
   'hint_open' => '開く',
   'hint_close' => '閉じる',
+  'all_cities' => 'すべての都市 (:count)',
 );

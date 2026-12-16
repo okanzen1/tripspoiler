@@ -16,4 +16,5 @@ return array (
   'hint_navigate' => 'للتنقل',
   'hint_open' => 'للفتح',
   'hint_close' => 'للإغلاق',
+  'all_cities' => 'كل المدن (:count)',
 );

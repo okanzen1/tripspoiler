@@ -32,6 +32,39 @@ class City extends Model
         return Attribute::get(fn ($value) => \App\Support\WorldCities::localized($this->attributes['slug'] ?? null) ?? $value);
     }
 
+    /**
+     * Aramada kullanılan metin: şehrin ve ülkesinin sitenin TÜM dillerindeki adları (Türk "Kapadokya", Arap "كابادوكيا"
+     * yazsa da İngilizce sayfada bulunsun). Küçük harf, aksansız (Search::norm, JS norm ile aynı kural).
+     */
+    public function searchText(): string
+    {
+        static $memo = [];
+        $key = $this->id . ':' . app()->getLocale();
+        if (isset($memo[$key])) {
+            return $memo[$key];
+        }
+
+        $names = [$this->getRawOriginal('name'), $this->name];
+        $all = \App\Support\WorldCities::NAMES[$this->slug] ?? \App\Support\WorldCities::SITE_NAMES[$this->slug] ?? [];
+        array_push($names, ...array_values($all));
+
+        if ($country = $this->country) {
+            $names[] = $country->getRawOriginal('name');
+            $names[] = $country->name;
+            $code = $country->code;
+            if ($code && class_exists(\Locale::class)) {
+                foreach (array_keys(config('laravellocalization.supportedLocales', [])) as $locale) {
+                    $local = \Locale::getDisplayRegion('-' . $code, $locale);
+                    if ($local && $local !== $code) {
+                        $names[] = $local;
+                    }
+                }
+            }
+        }
+
+        return $memo[$key] = \App\Support\Search::norm(implode(' ', array_unique(array_filter($names))), true);
+    }
+
     public function country()
     {
         return $this->belongsTo(Country::class);

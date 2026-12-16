@@ -10,7 +10,7 @@
         'flag' => $flagUrl($c),
         'url' => $url($c),
         'current' => $current && $c->is($current),
-        'search' => \Illuminate\Support\Str::lower(\Illuminate\Support\Str::ascii($c->name . ' ' . $c->country?->name)),
+        'search' => $c->searchText(),
     ])->sortBy([['country', 'asc'], ['name', 'asc']])->values();
     $many = $cities->count() > 1;
 @endphp

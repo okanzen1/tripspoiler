@@ -21,4 +21,5 @@ return [
   'hint_navigate' => 'to navigate',
   'hint_open' => 'to open',
   'hint_close' => 'to close',
+  'all_cities' => 'All cities (:count)',
 ];

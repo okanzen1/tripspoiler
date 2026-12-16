@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Activity;
 use App\Models\Blog;
 use App\Models\City;
+use App\Support\Search;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
@@ -26,20 +27,31 @@ class SearchController extends Controller
         |--------------------------------------------------------------------------
         */
 
+        // Şehir adları her dilde aranır (Türk "kapadokya", Arap "كابادوكيا" yazsa da Cappadocia bulunur).
+        // Yayındaki şehirler az: hepsi alınıp PHP'de süzülür.
+        $allCities = City::with('country')->visible()->get();
+        $hit = fn (City $c, string $w) => str_contains($c->searchText(), Search::norm($w));
+
+        // Bir kelime bir şehrin (başka dildeki) adıysa, aktivite/blog aramasında o şehrin İngilizce ve bu dildeki adı da denenir
+        $alternatives = array_map(fn ($w) => array_values(array_unique(array_merge([$w], $allCities
+            ->filter(fn ($c) => (mb_strlen($w) >= 3 || !preg_match('/\p{Latin}/u', $w)) && $hit($c, $w))
+            ->flatMap(fn ($c) => [Search::norm($c->getRawOriginal('name')), Search::norm($c->name)])
+            ->map(fn ($n) => explode(' ', $n)[0])
+            ->all()))), $words);
+
         // Sadece rehberi olan şehirler (boş şehir sayfasına götürmesin)
-        $cities = City::with('country')
-            ->visible()
-            ->whereIn('id', CityController::guideCityIds())
-            ->where(fn ($q) => $this->matchAll($q, 'name', null, $words))
-            ->limit(10)
-            ->get()
+        $guideIds = CityController::guideCityIds();
+        $cities = $allCities
+            ->filter(fn ($c) => in_array($c->id, $guideIds) && collect($words)->every(fn ($w) => $hit($c, $w)))
+            ->take(10)
             ->map(fn ($city) => [
                 'type' => 'city',
                 'name' => $city->name,
                 'subtitle' => $city->country?->name,
                 'image' => null,
                 'url' => route('cities.show', ['slug' => $city->slug]),
-            ]);
+            ])
+            ->values();
 
         /*
         |--------------------------------------------------------------------------
@@ -49,7 +61,7 @@ class SearchController extends Controller
 
         $activities = Activity::with(['city.country', 'cover'])
             ->visible()
-            ->where(fn ($q) => $this->matchAll($q, 'name', $locale, $words))
+            ->where(fn ($q) => $this->matchAll($q, 'name', $locale, $alternatives))
             ->orderByDesc('is_popular')
             ->orderBy('sort_order')
             ->limit(10)
@@ -70,7 +82,7 @@ class SearchController extends Controller
 
         $blogs = Blog::with('city.country')
             ->published()
-            ->where(fn ($q) => $this->matchAll($q, 'title', $locale, $words))
+            ->where(fn ($q) => $this->matchAll($q, 'title', $locale, $alternatives))
             ->latest('published_at')
             ->limit(10)
             ->get()
@@ -109,10 +121,10 @@ class SearchController extends Controller
     }
 
     /**
-     * Her kelime alanda geçmeli. Büyük/küçük harf ve aksan duyarsız (Boğaz = bogaz, Dolmabahçe = dolmabahce).
+     * Her kelime (ya da o kelimenin şehir adı karşılıklarından biri) alanda geçmeli. Büyük/küçük harf ve aksan duyarsız (Boğaz = bogaz, Dolmabahçe = dolmabahce).
      * $locale verilirse JSON alanın o dildeki ve İngilizce hali aranır; null ise düz sütun.
      */
-    private function matchAll(Builder $query, string $column, ?string $locale, array $words): void
+    private function matchAll(Builder $query, string $column, ?string $locale, array $alternatives): void
     {
         $fields = $locale === null
             ? [$column]
@@ -121,13 +133,15 @@ class SearchController extends Controller
                 "JSON_UNQUOTE(JSON_EXTRACT({$column}, '$.\"en\"'))",
             ]);
 
-        foreach ($words as $word) {
-            $query->where(function ($sub) use ($fields, $word) {
-                foreach ($fields as $field) {
-                    $sub->orWhereRaw(
-                        "REPLACE(LOWER({$field}), 'ı', 'i') COLLATE utf8mb4_0900_ai_ci LIKE ?",
-                        ["%{$word}%"]
-                    );
+        foreach ($alternatives as $options) {
+            $query->where(function ($sub) use ($fields, $options) {
+                foreach ((array) $options as $word) {
+                    foreach ($fields as $field) {
+                        $sub->orWhereRaw(
+                            "REPLACE(LOWER({$field}), 'ı', 'i') COLLATE utf8mb4_0900_ai_ci LIKE ?",
+                            ["%{$word}%"]
+                        );
+                    }
                 }
             });
         }

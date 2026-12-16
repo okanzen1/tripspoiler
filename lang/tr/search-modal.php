@@ -16,4 +16,5 @@ return array (
   'hint_navigate' => 'gezin',
   'hint_open' => 'aç',
   'hint_close' => 'kapat',
+  'all_cities' => 'Tüm şehirler (:count)',
 );
