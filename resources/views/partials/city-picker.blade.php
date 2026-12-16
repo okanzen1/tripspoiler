@@ -32,7 +32,7 @@
         @if ($cities->count() > 5)
             <label class="mx-3 mt-3 flex items-center gap-3 rounded-2xl bg-slate-100 px-4 py-2.5 ring-1 ring-transparent focus-within:bg-white focus-within:ring-[#C62E2E]/40">
                 <svg class="size-5 shrink-0 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="m19.5 19.5-4.2-4.2"/></svg>
-                <input x-ref="q" x-model="q" type="search" placeholder="{{ __('activities-page.search_city') }}" class="min-w-0 flex-1 bg-transparent text-[15px] font-medium outline-none placeholder:font-normal placeholder:text-slate-400 [&::-webkit-search-cancel-button]:hidden">
+                <input x-ref="q" x-model="q" type="search" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" placeholder="{{ __('activities-page.search_city') }}" class="min-w-0 flex-1 bg-transparent text-base sm:text-[15px] font-medium outline-none placeholder:font-normal placeholder:text-slate-400 [&::-webkit-search-cancel-button]:hidden">
             </label>
         @endif
         <div x-ref="items" class="max-h-80 touch-pan-y overflow-y-auto overscroll-contain p-2">

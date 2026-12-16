@@ -89,6 +89,8 @@
                         role="dialog" aria-modal="true" aria-label="{{ __('activities-page.choose_city') }}">
                         <div x-show="open" x-transition.opacity.duration.200ms @click="hide()"
                             class="absolute inset-0 touch-none bg-slate-950/60 backdrop-blur-sm"></div>
+                        {{-- iPhone klavyesinin üstündeki şerit yarı saydam: listenin altıyla klavye arasında arkadaki sayfa görünmesin --}}
+                        <div class="pointer-events-none absolute inset-x-0 top-full h-[50vh] bg-white"></div>
                         <div x-show="open"
                             x-transition:enter="transition duration-200 ease-out" x-transition:enter-start="opacity-0 translate-y-4" x-transition:enter-end="opacity-100 translate-y-0"
                             x-transition:leave="transition duration-150 ease-in" x-transition:leave-start="opacity-100 translate-y-0" x-transition:leave-end="opacity-0 translate-y-4"
@@ -109,7 +111,7 @@
             <label class="m-3 mb-2 flex shrink-0 items-center gap-3 rounded-2xl bg-slate-100 px-4 py-3 ring-1 ring-transparent focus-within:bg-white focus-within:ring-[#C62E2E]/40">
                 <svg class="size-5 shrink-0 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="m19.5 19.5-4.2-4.2"/></svg>
                 <input x-ref="{{ $mode === 'mobile' ? 'mq' : 'dq' }}" x-model="q" @input="i = 0" @keydown.down.prevent="i = Math.min(i + 1, list.length - 1)" @keydown.up.prevent="i = Math.max(i - 1, 0)" @keydown.enter.prevent="go(list[i])"
-                    type="search" placeholder="{{ __('activities-page.search_city') }}" class="min-w-0 flex-1 bg-transparent text-[15px] font-medium outline-none placeholder:font-normal placeholder:text-slate-400 [&::-webkit-search-cancel-button]:hidden">
+                    type="search" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" placeholder="{{ __('activities-page.search_city') }}" class="min-w-0 flex-1 bg-transparent text-base sm:text-[15px] font-medium outline-none placeholder:font-normal placeholder:text-slate-400 [&::-webkit-search-cancel-button]:hidden">
             </label>
             <ul @class(['min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain px-2', 'pb-[max(0.75rem,env(safe-area-inset-bottom))]' => $mode === 'mobile', 'pb-3' => $mode === 'desktop']) role="listbox">
                 <template x-for="(c, n) in list" :key="c.url">
