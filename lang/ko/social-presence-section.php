@@ -10,4 +10,10 @@ return [
     'tiktok_cta' => '여행지에서 보내는 짧은 영상',
     'follow' => '팔로우',
 
+    'posts' => '게시물',
+    'followers' => '팔로워',
+    'following' => '팔로잉',
+    'prev' => '이전',
+    'next' => '다음',
+
 ];

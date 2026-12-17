@@ -10,4 +10,10 @@ return [
     'tiktok_cta' => 'Kurze Videos von unterwegs',
     'follow' => 'Folgen',
 
+    'posts' => 'Beiträge',
+    'followers' => 'Follower',
+    'following' => 'Gefolgt',
+    'prev' => 'Zurück',
+    'next' => 'Weiter',
+
 ];

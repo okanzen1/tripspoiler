@@ -10,4 +10,10 @@ return [
     'tiktok_cta' => 'Vídeos cortos desde el camino',
     'follow' => 'Seguir',
 
+    'posts' => 'Publicaciones',
+    'followers' => 'Seguidores',
+    'following' => 'Seguidos',
+    'prev' => 'Anterior',
+    'next' => 'Siguiente',
+
 ];

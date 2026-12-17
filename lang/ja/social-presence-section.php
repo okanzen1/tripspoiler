@@ -10,4 +10,10 @@ return [
     'tiktok_cta' => '旅先からの短い動画',
     'follow' => 'フォロー',
 
+    'posts' => '投稿',
+    'followers' => 'フォロワー',
+    'following' => 'フォロー中',
+    'prev' => '前へ',
+    'next' => '次へ',
+
 ];

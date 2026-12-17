@@ -10,4 +10,10 @@ return [
     'tiktok_cta' => 'Yoldan kısa videolar',
     'follow' => 'Takip et',
 
+    'posts' => 'Gönderi',
+    'followers' => 'Takipçi',
+    'following' => 'Takip',
+    'prev' => 'Önceki',
+    'next' => 'Sonraki',
+
 ];

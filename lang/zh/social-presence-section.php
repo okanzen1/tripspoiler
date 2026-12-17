@@ -10,4 +10,10 @@ return [
     'tiktok_cta' => '旅途中的短视频',
     'follow' => '关注',
 
+    'posts' => '帖子',
+    'followers' => '粉丝',
+    'following' => '关注',
+    'prev' => '上一个',
+    'next' => '下一个',
+
 ];

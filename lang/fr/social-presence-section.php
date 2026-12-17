@@ -10,4 +10,10 @@ return [
     'tiktok_cta' => 'Vidéos courtes en route',
     'follow' => 'Suivre',
 
+    'posts' => 'Publications',
+    'followers' => 'Abonnés',
+    'following' => 'Abonnements',
+    'prev' => 'Précédent',
+    'next' => 'Suivant',
+
 ];
