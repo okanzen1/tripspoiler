@@ -121,15 +121,15 @@
             </div>
 
             {{-- SOSYAL --}}
-            <div class="mt-auto flex items-center gap-3 px-5 pt-8 pb-6">
+            <div class="mt-auto flex flex-wrap items-center gap-2.5 px-5 pt-8 pb-6">
                 {{-- markaların kendi renkleri (App\Support\Socials) --}}
                 @foreach (\App\Support\Socials::all() as [$name, $url, , $icon, $tone])
                     <a href="{{ $url }}" target="_blank" rel="noopener" aria-label="{{ $name }}" title="{{ $name }}"
-                        class="grid size-10 place-items-center rounded-full text-white ring-1 ring-white/20 transition duration-300 hover:scale-110 {{ $tone }}">
-                        <svg class="size-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">{!! $icon !!}</svg>
+                        class="grid size-9 place-items-center rounded-full text-white ring-1 ring-white/20 transition duration-300 hover:scale-110 {{ $tone }}">
+                        <svg class="size-[18px]" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">{!! $icon !!}</svg>
                     </a>
                 @endforeach
-                <span class="ml-auto text-xs text-white/50">© {{ date('Y') }} TripSpoiler</span>
+                <span class="mt-2 w-full text-xs text-white/50">© {{ date('Y') }} TripSpoiler</span>
             </div>
             </div>
         </aside>

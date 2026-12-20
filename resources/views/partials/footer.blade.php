@@ -39,13 +39,17 @@
                 <p class="mt-4 max-w-sm text-sm leading-relaxed">{{ __('footer.tagline') }}</p>
 
                 <p class="mt-6 text-[11px] font-bold uppercase tracking-[0.18em] text-white/45">{{ __('footer.follow') }}</p>
-                <div class="mt-3 flex gap-2.5">
+                <div class="mt-3 flex flex-wrap gap-2">
                     @foreach ($socials as [$name, $url, , $icon, $tone])
-                        {{-- markaların kendi renkleri (App\Support\Socials) --}}
-                        <a href="{{ $url }}" target="_blank" rel="noopener" aria-label="{{ $name }}" title="{{ $name }}"
-                            class="grid size-10 place-items-center rounded-full text-white ring-1 ring-white/20 transition duration-300 hover:scale-110 {{ $tone }}">
-                            <svg class="size-[18px]" fill="currentColor" viewBox="0 0 24 24">{!! $icon !!}</svg>
-                        </a>
+                        {{-- markaların kendi renkleri (App\Support\Socials); banner'daki gibi sırayla zıplar, arkasında halka atar --}}
+                        <span class="relative" style="--d: {{ $loop->index * 0.45 }}s">
+                            <span class="social-ring absolute inset-0 rounded-full ring-2 ring-white/50" aria-hidden="true"></span>
+                            {{-- Mastodon: rel="me" profildeki site bağlantısını doğrular (yeşil tik) --}}
+                            <a href="{{ $url }}" target="_blank" rel="{{ $name === 'Mastodon' ? 'me noopener' : 'noopener' }}" aria-label="{{ $name }}" title="{{ $name }}"
+                                class="social-bob relative grid size-10 place-items-center rounded-full text-white ring-1 ring-white/20 transition duration-300 hover:scale-110 hover:[animation:none] {{ $tone }}">
+                                <svg class="size-[18px]" fill="currentColor" viewBox="0 0 24 24">{!! $icon !!}</svg>
+                            </a>
+                        </span>
                     @endforeach
                 </div>
             </div>
