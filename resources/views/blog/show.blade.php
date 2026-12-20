@@ -11,6 +11,48 @@
     <meta property="article:modified_time" content="{{ $blog->updated_at?->toIso8601String() }}" />
 @endpush
 
+@push('scripts')
+    <script>
+        // Blog üstündeki slider: oklar, noktalar, kaydırma (telefon) ve 6 sn'de bir kendiliğinden geçiş (üstüne gelince durur)
+        document.querySelectorAll('[data-hero-slider]').forEach((slider) => {
+            const slides = [...slider.querySelectorAll('[data-slide]')];
+            const dots = [...slider.querySelectorAll('[data-slide-dot]')];
+            let index = 0, timer = null;
+            const go = (next) => {
+                index = (next + slides.length) % slides.length;
+                slides.forEach((slide, i) => {
+                    slide.classList.toggle('opacity-0', i !== index);
+                    i === index ? slide.removeAttribute('aria-hidden') : slide.setAttribute('aria-hidden', 'true');
+                });
+                dots.forEach((dot, i) => {
+                    dot.classList.toggle('w-6', i === index);
+                    dot.classList.toggle('w-2', i !== index);
+                    dot.classList.toggle('opacity-60', i !== index);
+                });
+            };
+            const auto = () => {
+                clearInterval(timer);
+                if (!matchMedia('(prefers-reduced-motion: reduce)').matches) timer = setInterval(() => go(index + 1), 6000);
+            };
+            slider.querySelector('[data-slide-prev]').addEventListener('click', () => { go(index - 1); auto(); });
+            slider.querySelector('[data-slide-next]').addEventListener('click', () => { go(index + 1); auto(); });
+            dots.forEach((dot, i) => dot.addEventListener('click', () => { go(i); auto(); }));
+            const hero = slider.parentElement;
+            hero.addEventListener('mouseenter', () => clearInterval(timer));
+            hero.addEventListener('mouseleave', auto);
+            let startX = null;
+            hero.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; }, { passive: true });
+            hero.addEventListener('touchend', (e) => {
+                if (startX === null) return;
+                const dx = e.changedTouches[0].clientX - startX;
+                if (Math.abs(dx) > 40) { go(index + (dx < 0 ? 1 : -1)); auto(); }
+                startX = null;
+            });
+            auto();
+        });
+    </script>
+@endpush
+
 @push('styles')
     <style>
         @media (prefers-reduced-motion: no-preference) {
@@ -119,7 +161,37 @@
     @endphp
     <section class="relative bg-white">
         <div class="relative h-[280px] overflow-hidden bg-[#0F1420] text-white sm:h-[340px] lg:h-[390px] xl:h-[410px]">
-            @if ($coverImage && $blog->cover_contain)
+            @php
+                // Ek resimler varsa üst alan slider olur: ilk resim kapak, sonra ek resimler (hepsinin tamamı görünür, yanlar bulanık)
+                $gallery = $coverImage && \App\Models\Blog::hasGallery() ? $blog->images : collect();
+            @endphp
+            @if ($gallery->isNotEmpty())
+                <div class="absolute inset-0 overflow-clip" data-hero-slider>
+                    @foreach ([['url' => $coverImage, 'contain' => (bool) $blog->cover_contain], ...$gallery->map(fn ($image) => ['url' => $image->url(), 'contain' => true])] as $i => $slide)
+                        <div @class(['absolute inset-0 overflow-clip transition-opacity duration-700', 'opacity-0' => $i > 0]) data-slide @if ($i > 0) aria-hidden="true" @endif>
+                            @if ($slide['contain'])
+                                <img src="{{ $slide['url'] }}" alt="" aria-hidden="true" @if ($i > 0) loading="lazy" @endif class="absolute inset-0 h-full w-full scale-110 object-cover blur-2xl brightness-90">
+                                <img src="{{ $slide['url'] }}" alt="{{ $i === 0 ? $blog->title : '' }}" @if ($i === 0) fetchpriority="high" @else loading="lazy" @endif
+                                    class="absolute inset-x-0 top-0 bottom-14 mx-auto h-[calc(100%-3.5rem)] w-full object-contain sm:bottom-16 sm:h-[calc(100%-4rem)] md:bottom-20 md:h-[calc(100%-5rem)]">
+                            @else
+                                <img src="{{ $slide['url'] }}" alt="{{ $blog->title }}" fetchpriority="high" class="absolute inset-0 h-full w-full object-cover object-center">
+                            @endif
+                        </div>
+                    @endforeach
+                    {{-- oklar ve noktalar: beyaz künyenin üstünde kalır --}}
+                    <button type="button" data-slide-prev aria-label="{{ __('most-popular-activities.prev') }}" class="absolute left-3 top-[42%] z-20 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-white/85 text-slate-900 shadow-lg backdrop-blur transition hover:bg-white md:left-6">
+                        <svg class="size-5 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                    </button>
+                    <button type="button" data-slide-next aria-label="{{ __('most-popular-activities.next') }}" class="absolute right-3 top-[42%] z-20 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-white/85 text-slate-900 shadow-lg backdrop-blur transition hover:bg-white md:right-6">
+                        <svg class="size-5 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                    </button>
+                    <div class="absolute inset-x-0 bottom-[4.5rem] z-20 flex justify-center gap-1.5 sm:bottom-[5rem] md:bottom-[6rem]">
+                        @foreach (range(0, $gallery->count()) as $i)
+                            <button type="button" data-slide-dot aria-label="{{ $i + 1 }}" @class(['h-2 rounded-full bg-white shadow transition-all', 'w-6' => $i === 0, 'w-2 opacity-60' => $i > 0])></button>
+                        @endforeach
+                    </div>
+                </div>
+            @elseif ($coverImage && $blog->cover_contain)
                 {{-- dik resimden yapılan kapak (panelde cover_contain): basık alanda kesilmesin, tamamı görünsün; yanlar aynı resmin bulanık hali.
                      Alt boşluk, üstüne binen beyaz künyenin kapattığı kadar --}}
                 <img src="{{ $coverImage }}" alt="" aria-hidden="true" class="absolute inset-0 h-full w-full scale-110 object-cover blur-2xl brightness-90">

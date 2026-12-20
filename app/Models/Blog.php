@@ -97,6 +97,19 @@ class Blog extends Model
         return self::hasKind() ? $this->kind === 'news' : ($this->city_id === null && !$this->cities()->exists());
     }
 
+    /** Kapak dışındaki resimler (slider) */
+    public function images()
+    {
+        return $this->hasMany(BlogImage::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    /** blog_images tablosu var mı (panel güncellenip migrate edilmeden site çökmesin). 10 dk önbellekte. */
+    public static function hasGallery(): bool
+    {
+        return once(fn () => (bool) \Illuminate\Support\Facades\Cache::remember('blogs:has-gallery', 600,
+            fn () => \Illuminate\Support\Facades\Schema::hasTable('blog_images') ? 1 : 0));
+    }
+
     public function activities()
     {
         return $this->belongsToMany(Activity::class)->withPivot('sort_order')->orderByPivot('sort_order');
