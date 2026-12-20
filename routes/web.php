@@ -162,6 +162,9 @@ Route::group(
 
         Route::view('/privacy', 'other.privacy')->name('privacy');
 
+        // Kullanım koşulları: menüde ve site haritasında yok; TikTok uygulama başvurusu için adres (tripspoiler.com/en/terms)
+        Route::view('/terms', 'other.terms')->name('terms');
+
         Route::view('/exchange-rates', 'other.rates')->name('rates');
 
         Route::get('/campaigns', [\App\Http\Controllers\CampaignController::class, 'index'])->name('campaigns');

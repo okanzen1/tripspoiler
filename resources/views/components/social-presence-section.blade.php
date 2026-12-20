@@ -21,7 +21,8 @@
 @endphp
 
 @php
-    // Instagram bağlıysa (panel: Yönetim › Instagram) hesabın profili ve son paylaşımları; değilse aşağıdaki kartlar
+    // Instagram bağlı ve "Sitede göster" açıksa (panel: Yönetim › Instagram) hesabın profili ve son paylaşımları,
+    // kartların üstünde ayrı bir bölüm olarak; kartlar her zaman görünür
     $ig = \App\Models\Setting::many(['instagram_feed', 'instagram_feed_enabled']);
     $feed = $ig['instagram_feed_enabled'] === '1' ? json_decode((string) $ig['instagram_feed'], true) : null;
     $feed = is_array($feed) && !empty($feed['items']) && !empty($feed['username']) ? $feed : null;
@@ -35,24 +36,14 @@
     $profileUrl = 'https://instagram.com/' . $feed['username'];
     $tiktok = $accounts[1];
 @endphp
-<section class="{{ $color }} relative overflow-hidden py-16 md:py-24"
+<section class="{{ $color }} relative overflow-hidden pt-16 md:pt-24"
     x-data="{ atStart: true, atEnd: false,
         update() { const s = $refs.track; if (!s) return; const x = Math.abs(s.scrollLeft); this.atStart = x < 8; this.atEnd = x + s.clientWidth >= s.scrollWidth - 8 },
         go(dir) { const s = $refs.track; const c = s.querySelector('li'); if (!c) return; const rtl = getComputedStyle(s).direction === 'rtl';
         s.scrollBy({ left: (c.offsetWidth + 16) * dir * (rtl ? -1 : 1), behavior: 'smooth' }) } }">
     <div class="mx-auto max-w-7xl px-4">
-        <div class="mx-auto max-w-2xl text-center">
-            <p class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-[#C62E2E]">
-                <span class="h-px w-6 bg-[#C62E2E]"></span>{{ $texts['eyebrow'] }}<span class="h-px w-6 bg-[#C62E2E]"></span>
-            </p>
-            <h2 class="mt-3 text-3xl font-extrabold leading-[1.08] tracking-[-0.025em] text-slate-900 sm:text-4xl">
-                {{ $texts['title'] }} <span class="text-[#C62E2E]">{{ $texts['title_highlight'] }}</span>
-            </h2>
-            <p class="mt-3 text-base leading-relaxed text-slate-600">{{ $texts['description'] }}</p>
-        </div>
-
         {{-- PROFİL: resim, ad, sayılar, takip et --}}
-        <div class="mt-9 flex flex-wrap items-center justify-center gap-x-8 gap-y-5">
+        <div class="flex flex-wrap items-center justify-center gap-x-8 gap-y-5">
             <a href="{{ $profileUrl }}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3">
                 <span class="rounded-full bg-gradient-to-tr from-[#F58529] via-[#DD2A7B] to-[#8134AF] p-[2.5px]">
                     @if ($avatar = $media($feed['avatar'] ?? null))
@@ -98,8 +89,8 @@
                 @foreach ($feed['items'] as $item)
                     <li class="w-[72%] shrink-0 snap-start sm:w-[calc((100%-2rem)/3)] lg:w-[calc((100%-3rem)/4)]">
                         <a href="{{ $item['url'] }}" target="_blank" rel="noopener noreferrer" aria-label="{{ \Illuminate\Support\Str::limit($item['caption'] ?: 'Instagram', 80) }}"
-                            class="group relative block aspect-square overflow-hidden rounded-2xl bg-slate-100">
-                            <img src="{{ $media($item['image']) }}" alt="{{ \Illuminate\Support\Str::limit($item['caption'], 120) }}" width="640" height="640" loading="lazy" decoding="async"
+                            class="group relative block aspect-[4/5] overflow-hidden rounded-2xl bg-slate-100">
+                            <img src="{{ $media($item['image']) }}" alt="{{ \Illuminate\Support\Str::limit($item['caption'], 120) }}" width="640" height="800" loading="lazy" decoding="async"
                                 class="h-full w-full object-cover transition duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105">
                             @if ($item['type'] !== 'image')
                                 <span class="absolute right-3 top-3 text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)]" aria-hidden="true">
@@ -130,7 +121,7 @@
         </div>
     </div>
 </section>
-@else
+@endif
 <section class="{{ $color }} relative overflow-hidden py-16 md:py-24">
     <div class="mx-auto grid max-w-7xl items-start gap-10 px-4 lg:grid-cols-12 lg:gap-16">
 
@@ -170,5 +161,4 @@
         </div>
     </div>
 </section>
-@endif
 @endif
