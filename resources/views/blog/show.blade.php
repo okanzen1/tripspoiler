@@ -119,7 +119,13 @@
     @endphp
     <section class="relative bg-white">
         <div class="relative h-[280px] overflow-hidden bg-[#0F1420] text-white sm:h-[340px] lg:h-[390px] xl:h-[410px]">
-            @if ($coverImage)
+            @if ($coverImage && $blog->cover_contain)
+                {{-- dik resimden yapılan kapak (panelde cover_contain): basık alanda kesilmesin, tamamı görünsün; yanlar aynı resmin bulanık hali.
+                     Alt boşluk, üstüne binen beyaz künyenin kapattığı kadar --}}
+                <img src="{{ $coverImage }}" alt="" aria-hidden="true" class="absolute inset-0 h-full w-full scale-110 object-cover blur-2xl brightness-90">
+                <img src="{{ $coverImage }}" alt="{{ $blog->title }}" fetchpriority="high"
+                    class="absolute inset-x-0 top-0 bottom-14 mx-auto h-[calc(100%-3.5rem)] w-full object-contain sm:bottom-16 sm:h-[calc(100%-4rem)] md:bottom-20 md:h-[calc(100%-5rem)]">
+            @elseif ($coverImage)
                 <img src="{{ $coverImage }}" alt="{{ $blog->title }}" fetchpriority="high"
                     class="absolute inset-0 h-full w-full object-cover object-center">
             @else
