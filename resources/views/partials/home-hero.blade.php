@@ -112,7 +112,7 @@
                         }" x-init="start()" @mouseenter="stop()" @mouseleave="start()"
                         @touchstart.passive="touchX = $event.touches[0].clientX; stop()" @touchend="swipe($event.changedTouches[0].clientX)"
                         style="--d: 420ms"
-                        class="hero-reveal hero-float relative w-full lg:ml-auto lg:max-w-[clamp(280px,44vh,420px)] rounded-[28px] border border-white/20 p-3">
+                        class="hero-reveal hero-float relative w-full lg:ml-auto lg:max-w-[460px] rounded-[28px] border border-white/20 p-3">
 
                         {{-- Kapaklar 3:2; oranı farklı olan kesilmez, kenarları aynı görselin bulanık hâliyle dolar --}}
                         <div class="group/slides relative aspect-[3/2] overflow-hidden rounded-[20px] bg-slate-800">
@@ -193,14 +193,15 @@
             {{-- sosyal medya (App\Support\Socials): cam kutu, markaların kendi renkleri — masaüstünde düğmelerin karşısında (telefonda düğmelerin altında) --}}
             <div style="--d: 360ms" class="hero-reveal hidden lg:block lg:col-span-5 lg:col-start-8 lg:row-start-2">
                 {{-- 9 hesap sığsın diye "Bizi takip et" yazısı yok (ikonların adı üzerine gelince görünür) --}}
-                <div class="social-sweep relative flex items-center justify-center overflow-hidden rounded-2xl p-3 ring-1 ring-white/15 lg:ml-auto lg:w-fit" aria-label="{{ __('footer.follow') }}">
-                    <div class="flex flex-wrap items-center justify-center gap-2">
+                {{-- üstteki "Şu an popüler" kartıyla aynı genişlik ve hiza (ikisi de en fazla 460px, sağa yaslı); ikonlar kutuya eşit dağılır --}}
+                <div class="@container social-sweep relative flex w-full items-center overflow-hidden rounded-2xl p-3 ring-1 ring-white/15 lg:ml-auto lg:max-w-[460px]" aria-label="{{ __('footer.follow') }}">
+                    <div class="flex w-full flex-wrap items-center justify-between gap-y-2">
                         @foreach (\App\Support\Socials::all() as [$name, $url, $handle, $icon, $tone])
                             {{-- ikonlar sırayla zıplar (--d), arkalarında halka atar --}}
                             <span class="relative" style="--d: {{ $loop->index * 0.45 }}s">
                                 <span class="social-ring absolute inset-0 rounded-xl ring-2 ring-white/60" aria-hidden="true"></span>
                                 <a href="{{ $url }}" target="_blank" rel="noopener" aria-label="{{ $name }}" title="{{ $name }}"
-                                    class="social-bob relative grid size-10 place-items-center rounded-xl text-white ring-1 ring-white/20 transition duration-300 hover:scale-110 hover:[animation:none] {{ $tone }}">
+                                    class="social-bob relative grid size-9 place-items-center rounded-xl text-white @[27rem]:size-10 ring-1 ring-white/20 transition duration-300 hover:scale-110 hover:[animation:none] {{ $tone }}">
                                     <svg class="size-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">{!! $icon !!}</svg>
                                 </a>
                             </span>

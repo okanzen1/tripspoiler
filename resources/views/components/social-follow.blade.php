@@ -5,16 +5,17 @@
 --}}
 @props(['center' => false, 'full' => false])  {{-- full: her ekranda tam genişlik (seçici ve düğmelerle aynı hizada) --}}
 
-<div {{ $attributes->class(['social-sweep relative flex w-full items-center justify-between gap-4 overflow-hidden rounded-2xl p-2 sm:pl-4 ring-1 ring-white/15', 'sm:inline-flex sm:w-auto sm:max-w-full sm:justify-start' => !$full, 'mx-auto' => $center]) }}>
-    {{-- 9 hesap: telefonda yazı gizlenir, ikonlar küçülür ve gerekirse alt satıra geçer --}}
-    <p class="hidden shrink-0 text-[11px] font-bold uppercase tracking-[0.18em] text-white/70 sm:block">{{ __('footer.follow') }}</p>
-    <div class="flex min-w-0 flex-1 flex-wrap items-center justify-center gap-1.5 sm:flex-none sm:justify-end sm:gap-2">
+{{-- Kutunun kendi genişliğine göre (@container): geniş kutuda yazı + büyük ikonlar; dar kutuda yazı gizlenir, ikonlar küçülür,
+     iyice darsa ikonlar alt satıra geçer. Hiçbir ekranda ikon kesilmez. ($full artık hep tam genişlik; eski çağrılar bozulmasın diye duruyor) --}}
+<div {{ $attributes->class(['@container social-sweep relative flex w-full items-center gap-3 overflow-hidden rounded-2xl p-1.5 @[24rem]:p-2 ring-1 ring-white/15', 'mx-auto' => $center]) }}>
+    <p class="hidden shrink-0 pl-2 text-[11px] font-bold uppercase tracking-[0.18em] text-white/70 @[36rem]:block">{{ __('footer.follow') }}</p>
+    <div class="flex min-w-0 flex-1 flex-wrap items-center justify-center gap-1 @[28rem]:gap-2 @[36rem]:justify-end">
         @foreach (\App\Support\Socials::all() as [$name, $url, $handle, $icon, $tone])
             <span class="relative" style="--d: {{ $loop->index * 0.45 }}s">
-                <span class="social-ring absolute inset-0 rounded-xl ring-2 ring-white/60" aria-hidden="true"></span>
+                <span class="social-ring absolute inset-0 rounded-lg ring-2 ring-white/60 @[24rem]:rounded-xl" aria-hidden="true"></span>
                 <a href="{{ $url }}" target="_blank" rel="noopener" aria-label="{{ $name }}" title="{{ $name }}"
-                    class="social-bob relative grid size-9 place-items-center rounded-xl sm:size-10 text-white ring-1 ring-white/20 transition duration-300 hover:scale-110 hover:[animation:none] {{ $tone }}">
-                    <svg class="size-[18px]" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">{!! $icon !!}</svg>
+                    class="social-bob relative grid size-[30px] place-items-center rounded-lg @[24rem]:size-9 @[24rem]:rounded-xl @[28rem]:size-10 text-white ring-1 ring-white/20 transition duration-300 hover:scale-110 hover:[animation:none] {{ $tone }}">
+                    <svg class="size-[15px] @[24rem]:size-4 @[28rem]:size-[18px]" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">{!! $icon !!}</svg>
                 </a>
             </span>
         @endforeach
