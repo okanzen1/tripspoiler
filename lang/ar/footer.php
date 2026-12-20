@@ -11,6 +11,7 @@ return [
     'blog' => 'المدونة',
     'about' => 'من نحن',
     'contact' => 'اتصل بنا',
+    'collaborate' => 'تعاون معنا',
     'privacy' => 'الخصوصية',
     'reviews' => 'التقييمات',
     'follow' => 'تابعنا',

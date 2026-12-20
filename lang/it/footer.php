@@ -11,6 +11,7 @@ return [
     'blog' => 'Blog',
     'about' => 'Chi siamo',
     'contact' => 'Contatti',
+    'collaborate' => 'Collabora',
     'privacy' => 'Privacy',
     'reviews' => 'Recensioni',
     'follow' => 'Seguici',

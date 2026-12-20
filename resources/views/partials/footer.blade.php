@@ -14,6 +14,7 @@
             [__('footer.about'), route('about'), 'about'],
             [__('footer.reviews'), route('reviews.index'), 'reviews.*'],
             [__('footer.contact'), route('contact'), 'contact'],
+            [__('footer.collaborate'), route('collaborate'), 'collaborate'],
             [__('footer.weather'), route('weather'), 'weather'],
             [__('footer.time'), route('time'), 'time'],
             [__('footer.rates'), route('rates'), 'rates'],

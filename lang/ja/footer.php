@@ -11,6 +11,7 @@ return [
     'blog' => 'ブログ',
     'about' => '私たちについて',
     'contact' => 'お問い合わせ',
+    'collaborate' => 'コラボレーション',
     'privacy' => 'プライバシー',
     'reviews' => '口コミ',
     'follow' => 'フォローする',

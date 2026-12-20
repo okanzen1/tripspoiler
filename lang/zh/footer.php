@@ -11,6 +11,7 @@ return [
     'blog' => '博客',
     'about' => '关于我们',
     'contact' => '联系我们',
+    'collaborate' => '合作',
     'privacy' => '隐私',
     'reviews' => '评价',
     'follow' => '关注我们',

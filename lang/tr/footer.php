@@ -11,6 +11,7 @@ return [
     'blog' => 'Blog',
     'about' => 'Hakkımızda',
     'contact' => 'İletişim',
+    'collaborate' => 'İş birliği',
     'privacy' => 'Gizlilik',
     'reviews' => 'Yorumlar',
     'follow' => 'Bizi takip et',

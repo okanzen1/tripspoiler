@@ -52,7 +52,7 @@ class LlmsController extends Controller
         $out[] = '- [Travel blog](' . $this->url(route('blog.index', [], false)) . '): itineraries, tips and practical guides';
         $out[] = '- [Weather](' . $this->url(route('weather', [], false)) . ') and [local time](' . $this->url(route('time', [], false)) . ') for our cities';
         $out[] = '- [Exchange rates](' . $this->url(route('rates', [], false)) . ')';
-        $out[] = '- [About](' . $this->url(route('about', [], false)) . '), [Contact](' . $this->url(route('contact', [], false)) . '), [Privacy and affiliate disclosure](' . $this->url(route('privacy', [], false)) . ')';
+        $out[] = '- [About](' . $this->url(route('about', [], false)) . '), [Contact](' . $this->url(route('contact', [], false)) . '), [Collaborate: list your tours or write a guest post](' . $this->url(route('collaborate', [], false)) . '), [Privacy and affiliate disclosure](' . $this->url(route('privacy', [], false)) . ')';
 
         $cityIds = CityController::guideCityIds();
         $cities = City::visible()->whereIn('id', $cityIds)->with('country')->orderBy('name')->get();

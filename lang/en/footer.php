@@ -11,6 +11,7 @@ return [
     'blog' => 'Blog',
     'about' => 'About',
     'contact' => 'Contact',
+    'collaborate' => 'Collaborate',
     'privacy' => 'Privacy',
     'reviews' => 'Reviews',
     'follow' => 'Follow us',

@@ -32,6 +32,9 @@
     $email = 'info@tripspoiler.com';
     $input = 'block w-full rounded-2xl border-0 bg-slate-50 px-4 py-3.5 text-[15px] text-slate-900 ring-1 ring-slate-200 outline-none transition placeholder:text-slate-400 focus:bg-white focus:ring-2 focus:ring-slate-900';
     $sent = session('contact_sent');
+    // İş birliği sayfasından gelince (/contact?topic=partner&about=tours) konu seçili, mesajın başı yazılı
+    $startTopic = array_key_exists((string) request('topic'), $topics) ? (string) request('topic') : 'general';
+    $prefill = is_string(request('about')) ? (trans('collaborate-page.prefill')[request('about')] ?? '') : '';
 @endphp
 
 @section('content')
@@ -96,10 +99,10 @@
                 </div>
 
                 {{-- SAĞ: form kartı (banner'ın altına taşar) --}}
-                <div class="lg:col-span-7">
+                <div id="form" class="scroll-mt-24 lg:col-span-7">
                     <div class="overflow-hidden rounded-[28px] bg-white text-slate-900 shadow-[0_40px_90px_-45px_rgba(0,0,0,0.85)] ring-1 ring-white/10"
                         x-data="{
-                            topic: @js(old('topic', 'general')), sending: false, sent: @js((bool) $sent), errors: {}, failed: false,
+                            topic: @js(old('topic', $startTopic)), sending: false, sent: @js((bool) $sent), errors: {}, failed: false,
                             // sayfa yenilenmeden gönder; doğrulama hataları alanların altında
                             async submit(form) {
                                 this.sending = true; this.errors = {}; this.failed = false;
@@ -175,7 +178,7 @@
                                 </div>
                                 <label class="block">
                                     <span class="text-sm font-semibold text-slate-700">{{ __('contact-page.message') }}</span>
-                                    <textarea name="message" rows="6" required maxlength="3000" placeholder="{{ __('contact-page.message_placeholder') }}" class="{{ $input }} mt-2 resize-y leading-relaxed">{{ old('message') }}</textarea>
+                                    <textarea name="message" rows="6" required maxlength="3000" placeholder="{{ __('contact-page.message_placeholder') }}" class="{{ $input }} mt-2 resize-y leading-relaxed">{{ old('message', $prefill) }}</textarea>
                                     @error('message') <span class="mt-1 block text-xs font-medium text-red-600">{{ $message }}</span> @enderror
                                         <span x-show="errors.message" x-cloak x-text="errors.message?.[0]" class="mt-1 block text-xs font-medium text-red-600"></span>
                                 </label>

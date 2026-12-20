@@ -175,6 +175,9 @@ Route::group(
 
         Route::view('/about', 'other.about')->name('about');
 
+        // İş birliği: tur/ürün listelemek, misafir yazı yazmak isteyenleri iletişim formuna yönlendirir (para yok)
+        Route::view('/collaborate', 'other.collaborate')->name('collaborate');
+
         // Gezi planı: misafir ne istediğini anlatır, yardım talebi bırakır (App\Http\Controllers\PlanController)
         Route::get('/plan-your-trip', [\App\Http\Controllers\PlanController::class, 'show'])->name('plan');
         Route::post('/plan-your-trip', [\App\Http\Controllers\PlanController::class, 'store'])->name('plan.store')->middleware('throttle:5,1');

@@ -11,6 +11,7 @@ return [
     'blog' => '블로그',
     'about' => '소개',
     'contact' => '문의',
+    'collaborate' => '협업',
     'privacy' => '개인정보',
     'reviews' => '후기',
     'follow' => '팔로우',
