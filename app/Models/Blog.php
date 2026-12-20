@@ -97,6 +97,19 @@ class Blog extends Model
         return self::hasKind() ? $this->kind === 'news' : ($this->city_id === null && !$this->cities()->exists());
     }
 
+    /** Bağlı mağaza ürünleri (panelde Etiketler ve aktiviteler adımı) */
+    public function shopProducts()
+    {
+        return $this->belongsToMany(ShopProduct::class)->withPivot('sort_order')->orderByPivot('sort_order');
+    }
+
+    /** blog_shop_product tablosu var mı (panel migrate edilmeden site çökmesin). 10 dk önbellekte. */
+    public static function hasShopProducts(): bool
+    {
+        return once(fn () => (bool) \Illuminate\Support\Facades\Cache::remember('blogs:has-shop-products', 600,
+            fn () => \Illuminate\Support\Facades\Schema::hasTable('blog_shop_product') ? 1 : 0));
+    }
+
     /** Kapak dışındaki resimler (slider) */
     public function images()
     {

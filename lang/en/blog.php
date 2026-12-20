@@ -36,4 +36,7 @@ return [
   'toc_more' => 'Show all (:count)',
   'toc_less' => 'Show less',
   'intro' => 'Introduction',
+  'shop_picks' => 'From our shop',
+  'shop_see_all' => 'See all',
+  'shop_note' => 'Request-only: we connect you with the seller.',
 ];

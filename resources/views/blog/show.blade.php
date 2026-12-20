@@ -593,6 +593,31 @@
                     </div>
                 </section>
             @endif
+
+            {{-- Bağlı mağaza ürünleri (panelde bloga bağlanır): sitedeki ürün kartları; fiyat yok, satış yapmayız --}}
+            @php
+                $shopPicks = \App\Models\Blog::hasShopProducts()
+                    ? $blog->shopProducts()->visible()->with(['cover', 'seller', 'category'])->get()
+                    : collect();
+            @endphp
+            @if ($shopPicks->isNotEmpty())
+                <section id="shopSection" class="scroll-mt-24 bg-white pb-12 md:pb-16">
+                    <div class="mx-auto max-w-7xl px-4">
+                        <div class="flex flex-wrap items-end justify-between gap-3">
+                            <div>
+                                <h2 class="text-2xl font-extrabold tracking-[-0.02em] text-slate-900 md:text-[30px]">{{ __('blog.shop_picks') }}</h2>
+                                <p class="mt-1 text-sm text-slate-500">{{ __('blog.shop_note') }}</p>
+                            </div>
+                            <a href="{{ route('shop.index') }}" class="inline-flex items-center gap-1.5 text-sm font-bold text-[#C62E2E] hover:underline">{{ __('blog.shop_see_all') }} <svg class="size-4 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+                        </div>
+                        <ul class="mt-6 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
+                            @foreach ($shopPicks as $product)
+                                @include('shop.partials.card', ['product' => $product])
+                            @endforeach
+                        </ul>
+                    </div>
+                </section>
+            @endif
         </x-slot:main>
     </x-page-sections>
 

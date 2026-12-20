@@ -27,4 +27,7 @@ return array (
   'toc_more' => '显示全部 (:count)',
   'toc_less' => '收起',
   'intro' => '引言',
+  'shop_picks' => '来自我们的商店',
+  'shop_see_all' => '查看全部',
+  'shop_note' => '仅限询价：我们为您联系卖家。',
 );

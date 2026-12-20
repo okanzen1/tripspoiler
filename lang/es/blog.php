@@ -27,4 +27,7 @@ return array (
   'toc_more' => 'Ver todo (:count)',
   'toc_less' => 'Ver menos',
   'intro' => 'Introducción',
+  'shop_picks' => 'De nuestra tienda',
+  'shop_see_all' => 'Ver todo',
+  'shop_note' => 'Solo solicitud: te ponemos en contacto con el vendedor.',
 );

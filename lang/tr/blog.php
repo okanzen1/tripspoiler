@@ -27,4 +27,7 @@ return array (
   'toc_more' => 'Tümünü göster (:count)',
   'toc_less' => 'Daha az göster',
   'intro' => 'Giriş',
+  'shop_picks' => 'Mağazamızdan',
+  'shop_see_all' => 'Tümünü gör',
+  'shop_note' => 'Satış yok: talebini satıcıya biz iletiriz.',
 );

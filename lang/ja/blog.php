@@ -27,4 +27,7 @@ return array (
   'toc_more' => 'すべて表示 (:count)',
   'toc_less' => '閉じる',
   'intro' => 'はじめに',
+  'shop_picks' => 'ショップから',
+  'shop_see_all' => 'すべて見る',
+  'shop_note' => 'リクエストのみ：出品者におつなぎします。',
 );

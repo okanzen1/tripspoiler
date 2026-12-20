@@ -27,4 +27,7 @@ return array (
   'toc_more' => '모두 보기 (:count)',
   'toc_less' => '접기',
   'intro' => '소개',
+  'shop_picks' => '숍에서',
+  'shop_see_all' => '모두 보기',
+  'shop_note' => '요청 전용: 판매자와 연결해 드립니다.',
 );

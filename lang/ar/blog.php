@@ -27,4 +27,7 @@ return array (
   'toc_more' => 'عرض الكل (:count)',
   'toc_less' => 'عرض أقل',
   'intro' => 'مقدمة',
+  'shop_picks' => 'من متجرنا',
+  'shop_see_all' => 'عرض الكل',
+  'shop_note' => 'طلب فقط: نوصلك بالبائع.',
 );
