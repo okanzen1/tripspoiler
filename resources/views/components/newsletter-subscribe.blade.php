@@ -2,7 +2,7 @@
 
 {{--
     Bülten kutusu (koyu). Yazılar panelden (Blog bölümü > Bülten kutusu): title, description, eyebrow = buton yazısı.
-    Gönderim: newsletter.subscribe (JSON).
+    Gönderim: newsletter.subscribe (JSON). Abonelik iki adımlı: adrese onay maili gider, linke tıklayınca kaydolur.
 --}}
 @php
     $texts ??= ['title' => __('newsletter-subscribe.title'), 'description' => __('newsletter-subscribe.desc'), 'eyebrow' => __('newsletter-subscribe.button')];
@@ -27,6 +27,7 @@
     <form id="{{ $formId }}" class="relative mt-5" novalidate>
         @csrf
         <input type="text" name="website" class="hidden" tabindex="-1" autocomplete="off">
+        <input type="hidden" name="ts" value="{{ encrypt(now()->timestamp) }}">
         <div class="flex flex-col gap-2 sm:flex-row">
             <label class="sr-only" for="{{ $formId }}-email">E-mail</label>
             <input id="{{ $formId }}-email" type="email" name="email" required placeholder="{{ __('newsletter-subscribe.email_placeholder') }}"
@@ -48,11 +49,13 @@
             const button = form.querySelector('button');
             const message = form.querySelector('[data-message]');
             button.disabled = true;
+            const body = new FormData(form);
+            body.set('human', '1'); // robot kontrolü: gerçek tarayıcıda program çalışır
             try {
                 const response = await fetch(@json(route('newsletter.subscribe')), {
                     method: 'POST',
                     headers: { 'X-CSRF-TOKEN': form.querySelector('input[name=_token]').value, Accept: 'application/json' },
-                    body: new FormData(form),
+                    body,
                 });
                 const data = await response.json();
                 if (!response.ok) throw data;

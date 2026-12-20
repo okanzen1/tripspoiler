@@ -2,54 +2,108 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use App\Models\BlogSubscriber;
-use Illuminate\Support\Facades\Mail;
 use App\Mail\NewBlogSubscriberNotification;
+use App\Mail\NewsletterConfirm;
+use App\Models\BlogSubscriber;
+use App\Support\FormGuard;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\URL;
 
+/**
+ * Bülten aboneliği, iki adımlı: form adrese "aboneliği onayla" maili gönderir, abone ancak linke tıklanınca
+ * kaydolur. Böylece kimse başkasının adresini listeye yazamaz (spam şikâyeti / izinsiz mail olmaz).
+ * Veritabanında yeni sütun yok: link imzalı ve 7 gün geçerli, adres linkin içinde şifreli taşınır.
+ */
 class NewsletterSubscribeController extends Controller
 {
     public function store(Request $request)
     {
-        // Honeypot
-        if ($request->filled('website')) {
-            return response()->json([
-                'status' => 'error',
-                'message' => 'Bot detected.',
-            ], 422);
+        // Bot: sessizce "gönderildi" (bot anlamaz, mail gitmez)
+        if (FormGuard::isBot($request)) {
+            return $this->checkInbox();
         }
 
-        // Validation
         $validated = $request->validate([
             'email' => 'required|email:rfc,dns|max:255',
         ]);
 
-        $normalizedEmail = mb_strtolower(trim($validated['email']));
-        $subscriber = BlogSubscriber::where('email_hash', BlogSubscriber::hash($normalizedEmail))->first();
+        $email = mb_strtolower(trim($validated['email']));
+        $subscriber = BlogSubscriber::where('email_hash', BlogSubscriber::hash($email))->first();
 
         // Zaten aboneyse de aynı cevap: kimse bir adresin listede olup olmadığını buradan öğrenemez
         if ($subscriber && !$subscriber->unsubscribed_at) {
-            return response()->json([
-                'status' => 'success',
-                'message' => 'You’re subscribed! We’ll notify you when a new post is published.',
-            ]);
+            return $this->checkInbox();
         }
 
-        // Daha önce abonelikten çıktıysa yeniden aktif olur
-        $subscriber ??= new BlogSubscriber(['email' => $normalizedEmail]);
-        $subscriber->fill([
-            'unsubscribed_at' => null,
-            'source_path' => mb_substr((string) parse_url((string) $request->headers->get('referer'), PHP_URL_PATH), 0, 500) ?: null,
-        ])->save();
-
-        if (app()->environment('production')) {
-            Mail::to('info@tripspoiler.com')
-                ->send(new NewBlogSubscriberNotification($normalizedEmail));
+        $path = mb_substr((string) parse_url((string) $request->headers->get('referer'), PHP_URL_PATH), 0, 500) ?: null;
+        if (FormGuard::mayMail($email)) {
+            self::sendConfirmation($email, $path);
         }
 
+        return $this->checkInbox();
+    }
+
+    /** Onay linki: imza doğruysa abone olur (ya da çıkmışsa geri döner) */
+    public function confirm(Request $request)
+    {
+        $locale = (string) $request->query('l');
+        if (array_key_exists($locale, config('laravellocalization.supportedLocales', []))) {
+            app()->setLocale($locale);
+        }
+
+        try {
+            $email = mb_strtolower(trim((string) decrypt((string) $request->query('e'))));
+        } catch (\Throwable) {
+            abort(404);
+        }
+        abort_unless(filter_var($email, FILTER_VALIDATE_EMAIL), 404);
+
+        $subscriber = BlogSubscriber::where('email_hash', BlogSubscriber::hash($email))->first();
+        $isNew = !$subscriber || $subscriber->unsubscribed_at;
+
+        if ($isNew) {
+            $subscriber ??= new BlogSubscriber(['email' => $email]);
+            $source = mb_substr((string) $request->query('from', ''), 0, 500);
+            $subscriber->fill([
+                'unsubscribed_at' => null,
+                'source_path' => str_starts_with($source, '/') ? $source : $subscriber->source_path,
+            ])->save();
+
+            if (app()->environment('production')) {
+                try {
+                    Mail::to('info@tripspoiler.com')->send(new NewBlogSubscriberNotification($email));
+                } catch (\Throwable $e) {
+                    Log::warning('Yeni abone bildirimi gönderilemedi.', ['error' => $e->getMessage()]);
+                }
+            }
+        }
+
+        return response()->view('other.newsletter-confirmed');
+    }
+
+    /** "Aboneliği onayla" maili (bülten kutusu ve gezi planı formundaki bülten kutucuğu kullanır) */
+    public static function sendConfirmation(string $email, ?string $sourcePath = null): void
+    {
+        $url = URL::temporarySignedRoute('newsletter.confirm', now()->addDays(7), array_filter([
+            'e' => encrypt($email),
+            'from' => $sourcePath,
+            'l' => app()->getLocale(),
+        ]));
+
+        try {
+            Mail::to($email)->locale(app()->getLocale())->send(new NewsletterConfirm($url));
+        } catch (\Throwable $e) {
+            Log::warning('Bülten onay maili gönderilemedi.', ['error' => $e->getMessage()]);
+        }
+    }
+
+    private function checkInbox()
+    {
         return response()->json([
             'status' => 'success',
-            'message' => 'You’re subscribed! We’ll notify you when a new post is published.',
+            'message' => __('newsletter-subscribe.check_inbox'),
         ]);
     }
 }

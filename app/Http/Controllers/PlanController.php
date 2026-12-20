@@ -4,9 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Mail\HelpRequestNotification;
 use App\Mail\HelpRequestReceived;
-use App\Models\BlogSubscriber;
 use App\Models\City;
 use App\Models\HelpRequest;
+use App\Support\FormGuard;
 use App\Support\PlanTrip;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -32,8 +32,10 @@ class PlanController extends Controller
     {
         abort_unless(PlanTrip::available(), 404);
 
-        // Honeypot: botlar doldurur
-        if ($request->filled('website')) {
+        // Bot / spam: sessizce "gönderildi" de (kayıt yok, mail yok). İsim ve şehir alanında link olmaz:
+        // bu alanlar misafire giden onay mailinde görünür, başkasının adresine reklam taşınmasın.
+        if (FormGuard::isBot($request, ['first_name', 'last_name', 'other_city', 'note'])
+            || FormGuard::anyLink($request, ['first_name', 'last_name', 'other_city'], ['child_ages'])) {
             return response()->json(['ok' => true]);
         }
 
@@ -65,7 +67,7 @@ class PlanController extends Controller
             'note' => ['nullable', 'string', 'max:2000'],
             'first_name' => ['required', 'string', 'max:60'],
             'last_name' => ['required', 'string', 'max:60'],
-            'email' => ['required', 'email:rfc', 'max:180'],
+            'email' => ['required', 'email:rfc,dns', 'max:180'],
             'consent' => ['accepted'],
             'newsletter' => ['nullable', 'boolean'],
         ]);
@@ -87,15 +89,16 @@ class PlanController extends Controller
             'newsletter' => (bool) ($data['newsletter'] ?? false),
         ]);
 
-        // İsteğe bağlı bülten (ayrı onay)
-        if ($item->newsletter) {
-            $subscriber = BlogSubscriber::where('email_hash', BlogSubscriber::hash($email))->first() ?? new BlogSubscriber(['email' => $email]);
-            $subscriber->fill(['unsubscribed_at' => null, 'source_path' => '/plan-your-trip'])->save();
-        }
-
-        // E-postalar talebi düşürmesin: kayıt zaten panelde
+        // E-postalar talebi düşürmesin: kayıt zaten panelde.
+        // Misafire giden mailler sınırlı (FormGuard::mayMail): form başkasının adresiyle spam için kullanılamasın.
         try {
-            Mail::to($email)->locale(app()->getLocale())->send(new HelpRequestReceived($item, PlanTrip::suggestions($answers)));
+            if (FormGuard::mayMail($email)) {
+                Mail::to($email)->locale(app()->getLocale())->send(new HelpRequestReceived($item, PlanTrip::suggestions($answers)));
+                // İsteğe bağlı bülten: hemen abone yapılmaz, adres sahibi onay linkine tıklarsa olur
+                if ($item->newsletter) {
+                    NewsletterSubscribeController::sendConfirmation($email, '/plan-your-trip');
+                }
+            }
             if ($to = config('mail.contact_to')) {
                 Mail::to($to)->send(new HelpRequestNotification($item));
             }

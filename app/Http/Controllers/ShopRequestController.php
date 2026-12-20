@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ShopProduct;
 use App\Models\ShopRequest;
+use App\Support\FormGuard;
 use App\Support\Shop;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -21,15 +22,17 @@ class ShopRequestController extends Controller
 
         $product = ShopProduct::visible()->with('seller')->where('slug', $slug)->firstOrFail();
 
-        // Bot ise sessizce at (bot "gönderildi" sanır, kayıt olmaz)
-        if ($this->isSpam($request)) {
+        // Bot ise sessizce at (bot "gönderildi" sanır, kayıt olmaz). Kısa alanlarda link olmaz: bunlar misafire giden
+        // onay mailinde görünür, başkasının adresine reklam taşınmasın (ölçü/beden "90/70", "S/M" yazılabilir)
+        if (FormGuard::isBot($request, ['name', 'message', 'measurements'])
+            || FormGuard::anyLink($request, ['name', 'country', 'color'], ['size', 'measurements'])) {
             return response()->json(['ok' => true, 'reference' => 'MG-' . random_int(10000, 99999)]);
         }
 
         $fields = $product->requestFields();
         $data = $request->validate([
             'name' => ['required', 'string', 'max:80'],
-            'email' => ['required', 'email:rfc', 'max:180'],
+            'email' => ['required', 'email:rfc,dns', 'max:180'],
             'phone' => ['nullable', 'string', 'max:40', 'regex:/^[0-9+()\s.\-]{5,40}$/'],
             'country' => ['required', 'string', 'max:60'],
             'quantity' => [in_array('quantity', $fields, true) ? 'required' : 'nullable', 'integer', 'min:1', 'max:999'],
@@ -63,8 +66,9 @@ class ShopRequestController extends Controller
 
         // Misafire onay (kendi dilinde). Satıcıya ve bize panelin aracı mail sistemi gönderir (dakikada bir).
         // E-posta talebi düşürmesin: kayıt zaten panelde
+        // Onay maili sınırlı (FormGuard::mayMail): form başkasının adresiyle spam için kullanılamasın
         try {
-            \Illuminate\Support\Facades\Mail::to($item->email)->locale(app()->getLocale())->send(new \App\Mail\ShopRequestReceived($item, $product));
+            if (FormGuard::mayMail($item->email)) \Illuminate\Support\Facades\Mail::to($item->email)->locale(app()->getLocale())->send(new \App\Mail\ShopRequestReceived($item, $product));
         } catch (\Throwable $e) {
             \Illuminate\Support\Facades\Log::warning('Mağaza talebi onay e-postası gönderilemedi.', ['id' => $item->id, 'error' => $e->getMessage()]);
         }
@@ -110,24 +114,5 @@ class ShopRequestController extends Controller
     public static function available(): bool
     {
         return Shop::installed() && rescue(fn () => Schema::hasTable('shop_requests'), false, false);
-    }
-
-    /** İletişim formundaki gibi: gizli tuzak alanı, sayfadaki program, en az 3 sn, bilinen spam içeriği */
-    private function isSpam(Request $request): bool
-    {
-        if ($request->filled('website') || $request->input('human') !== '1') {
-            return true;
-        }
-        try {
-            $opened = (int) decrypt((string) $request->input('ts'));
-        } catch (\Throwable) {
-            return true;
-        }
-        if (now()->timestamp - $opened < 3) {
-            return true;
-        }
-        $text = mb_strtolower($request->input('name', '') . ' ' . $request->input('message', ''));
-
-        return (bool) preg_match('/telegra\.ph|\bcrypto|bitcoin|casino|viagra/', $text) || preg_match_all('#https?://#', $text) > 2;
     }
 }

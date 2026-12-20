@@ -13,7 +13,7 @@
         $t('form_size') => $d['size'] ?? null,
         $t('form_color') => $d['color'] ?? null,
         $t('form_measurements') => $d['measurements'] ?? null,
-        $t('form_message') => $d['message'] ?? null,
+        // serbest mesaj bu maile konmaz: adres doğrulanmadığı için başkasına reklam taşınabilirdi (satıcıya yine gider)
     ], fn ($v) => filled($v));
     $red = '#C62E2E';
     $url = $product ? route('shop.show', $product->localSlug()) : route('shop.index');

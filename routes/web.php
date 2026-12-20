@@ -31,6 +31,8 @@ Route::post('/t/click', [\App\Http\Controllers\TrackClickController::class, 'sto
 Route::post('/t/leave', [\App\Http\Controllers\TrackLeaveController::class, 'store'])->middleware('throttle:120,1')->name('track.leave');
 // döviz kuru şeridindeki dünya hava durumu (sayfa açıldıktan sonra arka planda yüklenir)
 Route::get('/w/ticker', [\App\Http\Controllers\WeatherTickerController::class, 'index'])->middleware('throttle:60,1')->name('weather.ticker');
+// Bülten onay linki (maildeki imzalı link; dil önekinin dışında, yönlendirme imzayı bozmasın)
+Route::get('/newsletter/confirm', [NewsletterSubscribeController::class, 'confirm'])->middleware(['signed', 'throttle:20,1'])->name('newsletter.confirm');
 
 
 /*

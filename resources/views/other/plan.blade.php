@@ -34,6 +34,7 @@
     $config = [
         'url' => route('plan.store'),
         'csrf' => csrf_token(),
+        'ts' => encrypt(now()->timestamp), // robot kontrolü: sayfanın açıldığı an (App\Support\FormGuard)
         'messages' => ['required' => $t('required'), 'error' => $t('error'), 'cities' => $t('required_cities'), 'needs' => $t('required_needs'), 'email' => $t('required_email'), 'consent' => $t('required_consent'), 'dates' => $t('required_dates')],
     ];
 @endphp
@@ -507,7 +508,7 @@
                 },
                 async submit() {
                     this.sending = true;
-                    const body = { ...this.f, dates_known: this.f.dates_known ? 1 : 0, consent: this.f.consent ? 1 : 0, newsletter: this.f.newsletter ? 1 : 0 };
+                    const body = { ...this.f, ts: config.ts, human: '1', dates_known: this.f.dates_known ? 1 : 0, consent: this.f.consent ? 1 : 0, newsletter: this.f.newsletter ? 1 : 0 };
                     if (!this.f.dates_known) { body.start_date = null; body.end_date = null; } else { body.month = null; }
                     Object.keys(body).forEach((k) => (body[k] === '' || body[k] === null) && delete body[k]);
                     try {
