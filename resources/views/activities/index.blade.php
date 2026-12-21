@@ -107,7 +107,7 @@
                     </div>
                 @endif
                 {{-- bizi takip et: seçici ve düğmelerle aynı blokta, aynı genişlikte ve aynı cam zeminde --}}
-                <x-social-follow full class="mt-3 max-w-xl bg-white/10 ring-white/25 backdrop-blur-md" />
+                <x-social-follow full class="mt-3 max-w-xl" />
             </div>
         </div>
     </section>
