@@ -21,6 +21,8 @@ use App\Http\Controllers\ReviewController;
 */
 
 Route::get('/sitemap.xml', [SitemapController::class, 'index']);
+// Google News haritası: son 2 günün haber yazıları
+Route::get('/news-sitemap.xml', [SitemapController::class, 'news']);
 // Dil ve türe göre alt haritalar (sitemap.xml bunları listeler)
 Route::get('/sitemaps/{locale}-{type}.xml', [SitemapController::class, 'show'])->where(['locale' => '[a-z]{2}', 'type' => '[a-z]+']);
 // Yapay zekâ asistanları için site özeti (llmstxt.org)

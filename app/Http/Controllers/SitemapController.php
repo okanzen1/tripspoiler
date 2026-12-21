@@ -60,6 +60,40 @@ class SitemapController extends Controller
         return $this->xml($xml);
     }
 
+    /**
+     * Google News site haritası: son 2 günde yayınlanan haber yazıları (Google News yalnızca 48 saati okur).
+     * Her haber İngilizce ve (çevirisi varsa) Türkçe adresiyle, yayın adı ve tarihiyle yazılır. 10 dakika önbellekte.
+     */
+    public function news()
+    {
+        $xml = Cache::remember('sitemap-news.xml', now()->addMinutes(10), function () {
+            $e = fn ($v) => htmlspecialchars((string) $v, ENT_XML1 | ENT_QUOTES, 'UTF-8');
+            $out = '<?xml version="1.0" encoding="UTF-8"?>'."\n"
+                .'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">'."\n";
+            $posts = Blog::published()->news()->whereNotNull('slug')
+                ->where(fn ($q) => $q->where('published_at', '>=', now()->subDays(2))
+                    ->orWhere(fn ($q) => $q->whereNull('published_at')->where('created_at', '>=', now()->subDays(2))))
+                ->latest('published_at')->limit(500)->get();
+            foreach ($posts as $post) {
+                foreach (array_intersect(self::INDEX_LOCALES, $this->locales()) as $locale) {
+                    $title = $post->getTranslation('title', $locale, false);
+                    if (blank($title)) {
+                        continue;
+                    }
+                    $url = LaravelLocalization::getLocalizedURL($locale, route('blog.show', ['slug' => $post->localSlug($locale)], false), [], true);
+                    $out .= '<url><loc>'.$e($url).'</loc><news:news><news:publication><news:name>TripSpoiler</news:name>'
+                        .'<news:language>'.$e($locale).'</news:language></news:publication>'
+                        .'<news:publication_date>'.$e(($post->published_at ?? $post->created_at)->toAtomString()).'</news:publication_date>'
+                        .'<news:title>'.$e($title).'</news:title></news:news></url>'."\n";
+                }
+            }
+
+            return $out.'</urlset>';
+        });
+
+        return $this->xml($xml);
+    }
+
     private function xml(string $xml)
     {
         return response($xml, 200, [

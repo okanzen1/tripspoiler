@@ -8,3 +8,4 @@ Disallow: /*/search
 Disallow: /t/
 
 Sitemap: https://tripspoiler.com/sitemap.xml
+Sitemap: https://tripspoiler.com/news-sitemap.xml
