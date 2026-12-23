@@ -23,7 +23,7 @@ class Holidays
     public static function countries(): Collection
     {
         $cached = Cache::get('holidays:countries');
-        if (is_array($cached)) {
+        if (is_array($cached) && $cached) { // boş liste önbellekten alınmaz: panel bilgiyi çekince hemen görünsün
             return collect($cached)->map(fn ($c) => (object) $c);
         }
         $list = (function () {
@@ -40,8 +40,9 @@ class Holidays
                 return [];
             }
         })();
-        // Boş liste kısa tutulur: panel ilk güncellemeyi yapınca sayfalar en geç 5 dakikada açılsın
-        Cache::put('holidays:countries', $list, $list ? now()->addHour() : now()->addMinutes(5));
+        if ($list) {
+            Cache::put('holidays:countries', $list, now()->addHour());
+        }
 
         return collect($list)->map(fn ($c) => (object) $c);
     }
