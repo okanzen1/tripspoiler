@@ -22,6 +22,7 @@ return [
     'weather' => 'Weather',
     'time' => 'Local time',
     'holidays' => 'Holiday calendar',
+    'distance' => 'Distance & time',
     'affiliate' => 'TripSpoiler is free to use. When you book through our links, we may earn a commission from the partner. The price stays the same for you, and it does not change our recommendations.',
     'plan' => 'Plan your trip',
 ];

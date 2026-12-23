@@ -22,6 +22,7 @@ return [
     'weather' => 'Hava durumu',
     'time' => 'Yerel saat',
     'holidays' => 'Tatil takvimi',
+    'distance' => 'Uzaklık ve saat farkı',
     'affiliate' => 'TripSpoiler ücretsizdir. Bağlantılarımız üzerinden rezervasyon yaptığınızda iş ortağından komisyon alabiliriz. Fiyat sizin için değişmez ve önerilerimizi etkilemez.',
   'plan' => 'Gezini planla',
 ];

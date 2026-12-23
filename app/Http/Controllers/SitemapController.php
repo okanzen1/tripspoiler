@@ -20,7 +20,7 @@ use Spatie\Sitemap\Tags\Url;
  */
 class SitemapController extends Controller
 {
-    public const TYPES = ['pages', 'cities', 'attractions', 'blog', 'activities', 'shop', 'holidays'];
+    public const TYPES = ['pages', 'cities', 'attractions', 'blog', 'activities', 'shop', 'holidays', 'distance'];
 
     /**
      * Dizinde listelenen diller. Google yeni ve az bağlantılı siteye az zaman ayırıyor: 12 dilde 10 bin adres verince
@@ -151,6 +151,7 @@ class SitemapController extends Controller
             'activities' => $this->activities($add),
             'shop' => $this->shop($add),
             'holidays' => $this->holidays($add),
+            'distance' => $this->distance($add),
         };
 
         return $sitemap;
@@ -175,6 +176,16 @@ class SitemapController extends Controller
         $add(route('time', [], false), 0.5, Url::CHANGE_FREQUENCY_MONTHLY);
         if (\App\Models\Campaign::liveCount() > 0) {
             $add(route('campaigns', [], false), 0.6, Url::CHANGE_FREQUENCY_WEEKLY);
+        }
+    }
+
+    /** Şehir karşılaştırma: giriş sayfası + seçilmiş çiftler (her şehrin en yakın 10'u + büyük merkezler; App\Support\CityPairs) */
+    private function distance(\Closure $add): void
+    {
+        $add(route('distance.index', [], false), 0.6, Url::CHANGE_FREQUENCY_MONTHLY);
+        foreach (array_keys(\App\Support\CityPairs::indexed()) as $key) {
+            [$from, $to] = explode('|', $key);
+            $add(route('distance.show', ['from' => $from, 'to' => $to], false), 0.4, Url::CHANGE_FREQUENCY_MONTHLY);
         }
     }
 
