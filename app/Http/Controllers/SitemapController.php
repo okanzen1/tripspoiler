@@ -62,7 +62,7 @@ class SitemapController extends Controller
 
     /**
      * Google News site haritası: son 2 günde yayınlanan TÜM yazılar (haber/rehber ayrımı yok — kullanıcı isteği;
-     * hangisini Haberler'de göstereceğine Google karar verir). Google News yalnızca 48 saati okur.
+     * hangisini Haberler'de göstereceğine Google karar verir). Google News yalnızca 48 saati okur; o aralıkta yazı yoksa en yeni 3 yazı yazılır (boş harita hata sayılıyor).
      * Her haber İngilizce ve (çevirisi varsa) Türkçe adresiyle, yayın adı ve tarihiyle yazılır. 10 dakika önbellekte.
      */
     public function news()
@@ -75,6 +75,10 @@ class SitemapController extends Controller
                 ->where(fn ($q) => $q->where('published_at', '>=', now()->subDays(2))
                     ->orWhere(fn ($q) => $q->whereNull('published_at')->where('created_at', '>=', now()->subDays(2))))
                 ->latest('published_at')->limit(500)->get();
+            // Son 2 günde yazı yoksa boş harita gitmesin (Search Console boş haritayı hata sayar): en yeni 3 yazı yazılır.
+            if ($posts->isEmpty()) {
+                $posts = Blog::published()->whereNotNull('slug')->latest('published_at')->latest('created_at')->limit(3)->get();
+            }
             foreach ($posts as $post) {
                 foreach (array_intersect(self::INDEX_LOCALES, $this->locales()) as $locale) {
                     $title = $post->getTranslation('title', $locale, false);
