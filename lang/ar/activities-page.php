@@ -4,6 +4,9 @@ return [
 
     'meta_title' => 'ماذا تفعل · TripSpoiler',
     'meta_description' => 'تذاكر وجولات وبطاقات مدن وأدلة صوتية مختارة ومشروحة قبل الحجز.',
+    // şehir seçiliyken Google başlığı (şehir adıyla)
+    'city_meta_title' => 'ماذا تفعل في :city: جولات وتذاكر وبطاقات مدن | TripSpoiler',
+    'city_meta_description' => 'أفضل الجولات والتذاكر وبطاقات المدن في :city، مختارة ومشروحة قبل الحجز.',
     'eyebrow' => 'الأنشطة',
     'title' => 'ماذا تفعل في',
     'title_city' => ':city',

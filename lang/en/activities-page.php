@@ -4,6 +4,9 @@ return [
 
     'meta_title' => 'Things to do · TripSpoiler',
     'meta_description' => 'Tickets, tours, city passes and audio guides, chosen and explained before you book.',
+    // şehir seçiliyken Google başlığı (şehir adıyla)
+    'city_meta_title' => 'Things to do in :city: Tours, Tickets & City Passes | TripSpoiler',
+    'city_meta_description' => 'The best tours, tickets and city passes in :city, chosen and explained before you book.',
     'eyebrow' => 'Activities',
     'title' => 'Things to do in',
     'title_city' => ':city',

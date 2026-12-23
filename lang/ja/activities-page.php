@@ -4,6 +4,9 @@ return [
 
     'meta_title' => 'アクティビティ · TripSpoiler',
     'meta_description' => 'チケット、ツアー、シティパス、音声ガイドを厳選して予約前に解説。',
+    // şehir seçiliyken Google başlığı (şehir adıyla)
+    'city_meta_title' => ':cityのアクティビティ：ツアー・チケット・シティパス | TripSpoiler',
+    'city_meta_description' => ':cityのおすすめツアー、チケット、シティパスを厳選して予約前に解説。',
     'eyebrow' => 'アクティビティ',
     'title' => '',
     'title_city' => ':cityでできること',

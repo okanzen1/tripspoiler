@@ -4,6 +4,9 @@ return [
 
     'meta_title' => 'Yapılacak şeyler · TripSpoiler',
     'meta_description' => 'Biletler, turlar, şehir kartları ve sesli rehberler; almadan önce seçilmiş ve anlatılmış.',
+    // şehir seçiliyken Google başlığı (şehir adıyla)
+    'city_meta_title' => ':city turları, biletleri ve şehir kartları: Yapılacaklar | TripSpoiler',
+    'city_meta_description' => ':city için en iyi turlar, biletler ve şehir kartları; almadan önce seçilmiş ve anlatılmış.',
     'eyebrow' => 'Aktiviteler',
     'title' => 'Yapılacak şeyler:',
     'title_city' => ':city',

@@ -4,6 +4,9 @@ return [
 
     'meta_title' => 'Que faire · TripSpoiler',
     'meta_description' => 'Billets, visites, city pass et audioguides, choisis et expliqués avant de réserver.',
+    // şehir seçiliyken Google başlığı (şehir adıyla)
+    'city_meta_title' => 'Que faire à :city : visites, billets et city pass | TripSpoiler',
+    'city_meta_description' => 'Les meilleures visites, billets et city pass à :city, choisis et expliqués avant de réserver.',
     'eyebrow' => 'Activités',
     'title' => 'Que faire à',
     'title_city' => ':city',

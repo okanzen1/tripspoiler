@@ -1,7 +1,17 @@
 @extends('layouts.app')
 
-@section('title', \App\Support\PageSeo::title('activities', __('activities-page.meta_title')))
-@section('meta_description', \App\Support\PageSeo::description('activities', __('activities-page.meta_description')))
+@php
+    // Google başlığı şehir adıyla (41 şehrin sayfası aynı başlıkla kopya görünmesin). Panelde (Sayfa SEO › Aktiviteler)
+    // ":city" yazılırsa o metin şehir adıyla kullanılır; yazılmamışsa şehirli hazır metin.
+    $seoTitle = \App\Support\PageSeo::title('activities', __('activities-page.meta_title'));
+    $seoDescription = \App\Support\PageSeo::description('activities', __('activities-page.meta_description'));
+    if ($city) {
+        $seoTitle = str_contains($seoTitle, ':city') ? str_replace(':city', $city->name, $seoTitle) : __('activities-page.city_meta_title', ['city' => $city->name]);
+        $seoDescription = str_contains($seoDescription, ':city') ? str_replace(':city', $city->name, $seoDescription) : __('activities-page.city_meta_description', ['city' => $city->name]);
+    }
+@endphp
+@section('title', $seoTitle)
+@section('meta_description', $seoDescription)
 @if ($banner)
     @section('og_image', $banner)
 @endif
@@ -113,7 +123,7 @@
     </section>
 
     {{-- yapısal veri: aktivite listesi (seçili şehrin aktiviteleri) --}}
-    @jsonld(\App\Support\Schema::webPage('CollectionPage', __('activities-page.meta_title'), __('activities-page.meta_description'), [
+    @jsonld(\App\Support\Schema::webPage('CollectionPage', $seoTitle, $seoDescription, [
         'about' => $city ? ['@type' => 'City', 'name' => $city->name, 'url' => route('cities.show', ['slug' => $city->slug])] : null,
         'mainEntity' => $activities->isNotEmpty() ? \App\Support\Schema::itemList($activities->take(50)->map(fn ($a) => [$a->name, route('activities.show', $a->localSlug())])) : null,
     ]))

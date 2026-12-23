@@ -4,6 +4,9 @@ return [
 
     'meta_title' => '活动 · TripSpoiler',
     'meta_description' => '门票、团游、城市通票和语音导览，预订前精选并说明。',
+    // şehir seçiliyken Google başlığı (şehir adıyla)
+    'city_meta_title' => ':city活动：团游、门票和城市通票 | TripSpoiler',
+    'city_meta_description' => ':city精选团游、门票和城市通票，预订前说明清楚。',
     'eyebrow' => '活动',
     'title' => '',
     'title_city' => ':city 玩什么',

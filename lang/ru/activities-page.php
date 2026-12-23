@@ -4,6 +4,9 @@ return [
 
     'meta_title' => 'Чем заняться · TripSpoiler',
     'meta_description' => 'Билеты, туры, городские пассы и аудиогиды — отобраны и объяснены до покупки.',
+    // şehir seçiliyken Google başlığı (şehir adıyla)
+    'city_meta_title' => 'Чем заняться в :city: туры, билеты и городские пассы | TripSpoiler',
+    'city_meta_description' => 'Лучшие туры, билеты и городские пассы в :city — отобраны и объяснены до покупки.',
     'eyebrow' => 'Активности',
     'title' => 'Чем заняться:',
     'title_city' => ':city',

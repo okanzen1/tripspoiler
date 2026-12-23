@@ -4,6 +4,9 @@ return [
 
     'meta_title' => 'Aktivitäten · TripSpoiler',
     'meta_description' => 'Tickets, Touren, City Pässe und Audioguides – ausgewählt und erklärt vor der Buchung.',
+    // şehir seçiliyken Google başlığı (şehir adıyla)
+    'city_meta_title' => 'Aktivitäten in :city: Touren, Tickets & City Pässe | TripSpoiler',
+    'city_meta_description' => 'Die besten Touren, Tickets und City Pässe in :city – ausgewählt und erklärt vor der Buchung.',
     'eyebrow' => 'Aktivitäten',
     'title' => 'Unternehmungen in',
     'title_city' => ':city',

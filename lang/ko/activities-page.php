@@ -4,6 +4,9 @@ return [
 
     'meta_title' => '즐길 거리 · TripSpoiler',
     'meta_description' => '티켓, 투어, 시티 패스, 오디오 가이드를 예약 전에 골라 설명합니다.',
+    // şehir seçiliyken Google başlığı (şehir adıyla)
+    'city_meta_title' => ':city 즐길 거리: 투어, 티켓, 시티 패스 | TripSpoiler',
+    'city_meta_description' => ':city의 추천 투어, 티켓, 시티 패스를 예약 전에 골라 설명합니다.',
     'eyebrow' => '액티비티',
     'title' => '',
     'title_city' => ':city에서 할 일',
