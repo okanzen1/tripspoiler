@@ -22,7 +22,11 @@ class Holidays
     /** @return Collection<int, object{code:string, slug:string, years:list<int>}> tatil bilgisi olan ülkeler (adı yok: dile göre name()) */
     public static function countries(): Collection
     {
-        return collect(Cache::remember('holidays:countries', now()->addHour(), function () {
+        $cached = Cache::get('holidays:countries');
+        if (is_array($cached)) {
+            return collect($cached)->map(fn ($c) => (object) $c);
+        }
+        $list = (function () {
             try {
                 if (!Schema::hasTable('public_holidays')) {
                     return [];
@@ -35,7 +39,11 @@ class Holidays
             } catch (\Throwable) {
                 return [];
             }
-        }))->map(fn ($c) => (object) $c);
+        })();
+        // Boş liste kısa tutulur: panel ilk güncellemeyi yapınca sayfalar en geç 5 dakikada açılsın
+        Cache::put('holidays:countries', $list, $list ? now()->addHour() : now()->addMinutes(5));
+
+        return collect($list)->map(fn ($c) => (object) $c);
     }
 
     public static function available(): bool
