@@ -58,8 +58,22 @@ class HolidayController extends Controller
             ->first(fn ($h) => $h->global && $h->day->gte($today));
 
         $cities = City::visible()->whereHas('country', fn ($q) => $q->where('code', $found->code))->orderBy('name')->get();
+        // En fazla 12 ürün; şehirler karışık sıralanır (her şehrin en iyisi önce: hepsi İstanbul olmasın)
         $pick = fn ($cityIds) => Activity::visible()->when($cityIds !== null, fn ($q) => $q->whereIn('city_id', $cityIds))
-            ->with(['images', 'city'])->orderByDesc('is_popular')->orderBy('sort_order')->orderByDesc('id')->limit(6)->get();
+            ->with(['cover', 'city'])->orderByDesc('is_popular')->orderBy('sort_order')->orderByDesc('id')->limit(60)->get()
+            ->groupBy('city_id')->map(fn ($g) => $g->values())
+            ->pipe(function ($groups) {
+                $out = collect();
+                for ($i = 0; $out->count() < 12 && $groups->contains(fn ($g) => isset($g[$i])); $i++) {
+                    foreach ($groups as $g) {
+                        if (isset($g[$i]) && $out->count() < 12) {
+                            $out->push($g[$i]);
+                        }
+                    }
+                }
+
+                return $out;
+            });
 
         // Ürün hiç boş kalmasın: önce bu ülke, yoksa aynı kıtadaki şehirlerimiz, o da yoksa sitenin popülerleri
         $scope = 'country';
@@ -79,7 +93,7 @@ class HolidayController extends Controller
         // Gezi yazıları: aynı sıra (ülke → kıta → en yeniler)
         $posts = fn ($cityIds) => Blog::published()->whereNotNull('slug')
             ->when($cityIds !== null, fn ($q) => $q->where(fn ($q) => $q->whereIn('city_id', $cityIds)->orWhereHas('cities', fn ($q) => $q->whereIn('cities.id', $cityIds))))
-            ->latest('published_at')->limit(6)->get();
+            ->latest('published_at')->limit(10)->get();
         $blogScope = 'country';
         $blogs = $cities->isEmpty() ? collect() : $posts($cities->pluck('id'));
         if ($blogs->isEmpty()) {
