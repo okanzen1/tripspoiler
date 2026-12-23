@@ -75,7 +75,6 @@
                                     <td class="hidden px-4 py-3 align-top sm:table-cell">{{ $weekday($h->day) }}</td>
                                     <td class="px-4 py-3 align-top sm:px-5">
                                         <span @class(['font-semibold', 'text-slate-900' => !$h->day->lt($today)])>{{ $h->label }}</span>
-                                        @if ($h->local_name && $h->local_name !== $h->label)<span class="block text-xs text-slate-500">{{ $h->local_name }}</span>@endif
                                         @if ($h->tentative)<span class="mt-1 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-800">{{ __('holidays.tentative') }}</span>@endif
                                         @unless ($h->global)<span class="mt-1 inline-block rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-600">{{ __('holidays.regional') }}</span>@endunless
                                     </td>
