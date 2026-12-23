@@ -16,7 +16,8 @@
         $currentLocale = app()->getLocale();
         $locales = LaravelLocalization::getSupportedLocales();
         $canonical = \App\Support\Schema::canonical();
-        $pageTitle = trim($__env->yieldContent('title', 'TripSpoiler'));
+        // Marka eki çeviride bozulduysa ("Reisespoiler", "TripSpoiler'ı"…) "TripSpoiler" yazılır
+        $pageTitle = \App\Support\Brand::fixTitle(trim($__env->yieldContent('title', 'TripSpoiler')));
         // Uzun başlıkta marka eki atılır: Google/Bing ~60 karakterden sonrasını keser ve Bing "başlık çok uzun" uyarısı verir.
         // Kısa başlıklarda " | TripSpoiler" kalır.
         if (mb_strlen(html_entity_decode($pageTitle, ENT_QUOTES)) > 60 && str_ends_with($pageTitle, ' | TripSpoiler')) {
