@@ -21,6 +21,7 @@ return [
     'rates' => 'Taxas de câmbio',
     'weather' => 'Tempo',
     'time' => 'Hora local',
+    'holidays' => 'Feriados',
     'affiliate' => 'O TripSpoiler é gratuito. Quando reserva através dos nossos links, podemos receber uma comissão do parceiro. O preço não muda para si e isso não influencia as nossas recomendações.',
   'plan' => 'Planeje sua viagem',
 ];

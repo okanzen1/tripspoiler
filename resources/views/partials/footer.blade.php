@@ -17,6 +17,7 @@
             [__('footer.collaborate'), route('collaborate'), 'collaborate'],
             [__('footer.weather'), route('weather'), 'weather'],
             [__('footer.time'), route('time'), 'time'],
+            ...(\App\Support\Holidays::available() ? [[__('footer.holidays'), route('holidays.index'), 'holidays.*']] : []),
             [__('footer.rates'), route('rates'), 'rates'],
             [__('footer.privacy'), route('privacy'), 'privacy'],
         ],

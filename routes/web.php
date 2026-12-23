@@ -177,6 +177,11 @@ Route::group(
 
         Route::get('/time', [\App\Http\Controllers\TimeController::class, 'index'])->name('time');
 
+        // Tatil Takvimi: ülke ülke resmi tatiller ve uzun hafta sonları (bilgi panelden, App\Support\Holidays)
+        Route::get('/holidays', [\App\Http\Controllers\HolidayController::class, 'index'])->name('holidays.index');
+        Route::get('/holidays/{country}', [\App\Http\Controllers\HolidayController::class, 'country'])->where('country', '[a-z0-9-]+')->name('holidays.country');
+        Route::get('/holidays/{country}/{year}', [\App\Http\Controllers\HolidayController::class, 'show'])->where(['country' => '[a-z0-9-]+', 'year' => '20[0-9]{2}'])->name('holidays.show');
+
         Route::view('/about', 'other.about')->name('about');
 
         // İş birliği: tur/ürün listelemek, misafir yazı yazmak isteyenleri iletişim formuna yönlendirir (para yok)

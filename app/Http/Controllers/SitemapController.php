@@ -20,7 +20,7 @@ use Spatie\Sitemap\Tags\Url;
  */
 class SitemapController extends Controller
 {
-    public const TYPES = ['pages', 'cities', 'attractions', 'blog', 'activities', 'shop'];
+    public const TYPES = ['pages', 'cities', 'attractions', 'blog', 'activities', 'shop', 'holidays'];
 
     /**
      * Dizinde listelenen diller. Google yeni ve az bağlantılı siteye az zaman ayırıyor: 12 dilde 10 bin adres verince
@@ -39,6 +39,10 @@ class SitemapController extends Controller
                 foreach (self::TYPES as $type) {
                     // Mağaza: yayında ürün yoksa haritada da yok
                     if ($type === 'shop' && !\App\Support\Shop::available()) {
+                        continue;
+                    }
+                    // Tatil Takvimi: panelde bilgi yoksa haritada da yok
+                    if ($type === 'holidays' && !\App\Support\Holidays::available()) {
                         continue;
                     }
                     $index->add(url("/sitemaps/{$locale}-{$type}.xml"));
@@ -146,6 +150,7 @@ class SitemapController extends Controller
             'blog' => $this->blog($add),
             'activities' => $this->activities($add),
             'shop' => $this->shop($add),
+            'holidays' => $this->holidays($add),
         };
 
         return $sitemap;
@@ -170,6 +175,17 @@ class SitemapController extends Controller
         $add(route('time', [], false), 0.5, Url::CHANGE_FREQUENCY_MONTHLY);
         if (\App\Models\Campaign::liveCount() > 0) {
             $add(route('campaigns', [], false), 0.6, Url::CHANGE_FREQUENCY_WEEKLY);
+        }
+    }
+
+    /** Tatil Takvimi: giriş sayfası + her ülkenin her yılı (/holidays/{ülke}/{yıl}) */
+    private function holidays(\Closure $add): void
+    {
+        $add(route('holidays.index', [], false), 0.6, Url::CHANGE_FREQUENCY_MONTHLY);
+        foreach (\App\Support\Holidays::countries() as $country) {
+            foreach ($country->years as $year) {
+                $add(route('holidays.show', ['country' => $country->slug, 'year' => $year], false), 0.5, Url::CHANGE_FREQUENCY_MONTHLY);
+            }
         }
     }
 

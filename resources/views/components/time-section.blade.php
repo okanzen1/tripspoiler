@@ -58,10 +58,20 @@
                         {!! __('time.title', ['city' => '<span class="text-[#C62E2E]">' . e($city->name) . '</span>']) !!}
                     </h2>
                 </div>
-                <a href="{{ route('time', ['city' => $city->slug]) }}" class="group inline-flex items-center gap-1.5 text-sm font-semibold text-slate-900">
-                    <span class="border-b border-slate-300 pb-0.5 transition group-hover:border-slate-900">{{ __('time.details') }}</span>
-                    <span aria-hidden="true" class="transition-transform group-hover:translate-x-1 rtl:rotate-180">→</span>
-                </a>
+                <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
+                    {{-- Ülkenin tatil takvimi (bilgisi varsa): "İtalya 2027 resmi tatilleri" --}}
+                    @if ($holidayCountry = \App\Support\Holidays::forCode($city->country?->code))
+                        @php $holidayYear = \App\Support\Holidays::focusYear($holidayCountry); @endphp
+                        <a href="{{ route('holidays.show', ['country' => $holidayCountry->slug, 'year' => $holidayYear]) }}" class="group inline-flex items-center gap-1.5 text-sm font-semibold text-slate-900">
+                            <span aria-hidden="true">🗓</span>
+                            <span class="border-b border-slate-300 pb-0.5 transition group-hover:border-slate-900">{{ __('holidays.city_link', ['country' => \App\Support\Holidays::name($holidayCountry->code), 'year' => $holidayYear]) }}</span>
+                        </a>
+                    @endif
+                    <a href="{{ route('time', ['city' => $city->slug]) }}" class="group inline-flex items-center gap-1.5 text-sm font-semibold text-slate-900">
+                        <span class="border-b border-slate-300 pb-0.5 transition group-hover:border-slate-900">{{ __('time.details') }}</span>
+                        <span aria-hidden="true" class="transition-transform group-hover:translate-x-1 rtl:rotate-180">→</span>
+                    </a>
+                </div>
             </div>
 
             <div class="relative isolate mt-8 overflow-hidden rounded-[32px] bg-slate-950 text-white shadow-[0_40px_80px_-40px_rgba(15,23,42,0.8)]">
