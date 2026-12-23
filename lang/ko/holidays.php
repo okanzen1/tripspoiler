@@ -46,4 +46,10 @@ return [
     'source' => '출처: Nager.Date(오픈 데이터). 날짜는 바뀔 수 있으니 여행 전 공식 정보를 확인하세요.',
     'back' => '모든 나라',
     'city_link' => ':country 공휴일 :year',
+    'popular_region' => ':region 인기 체험',
+    'popular_all' => 'TripSpoiler 인기 체험',
+    'blogs_title' => ':country 여행 가이드',
+    'blogs_region' => ':region 여행 가이드',
+    'blogs_all' => '최신 여행 가이드',
+    'all_blogs' => '모든 여행 가이드',
 ];

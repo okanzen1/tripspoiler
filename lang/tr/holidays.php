@@ -46,4 +46,10 @@ return [
     'source' => 'Kaynak: Nager.Date (açık veri). Tarihler değişebilir; yola çıkmadan resmi kaynaklara da bak.',
     'back' => 'Tüm ülkeler',
     'city_link' => ':country :year resmi tatilleri',
+    'popular_region' => ':region: popüler deneyimler',
+    'popular_all' => 'TripSpoiler\'da popüler deneyimler',
+    'blogs_title' => ':country gezi rehberleri',
+    'blogs_region' => ':region gezi rehberleri',
+    'blogs_all' => 'En yeni gezi rehberleri',
+    'all_blogs' => 'Tüm gezi rehberleri',
 ];

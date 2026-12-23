@@ -126,8 +126,12 @@
         <section class="bg-slate-50 py-12 md:py-16">
             <div class="mx-auto max-w-7xl px-4">
                 <div class="flex flex-wrap items-end justify-between gap-4">
-                    <h2 class="text-2xl font-extrabold tracking-[-0.02em] text-slate-900 sm:text-3xl">{{ __('holidays.things_title', ['country' => $name]) }}</h2>
-                    <a href="{{ route('activities.index', $cities->count() === 1 ? ['city' => $cities->first()->slug] : []) }}" class="text-sm font-bold text-[#C62E2E] hover:underline">{{ __('holidays.all_activities') }} →</a>
+                    <h2 class="text-2xl font-extrabold tracking-[-0.02em] text-slate-900 sm:text-3xl">{{ match ($activityScope) {
+                        'country' => __('holidays.things_title', ['country' => $name]),
+                        'continent' => __('holidays.popular_region', ['region' => __('holidays.continent_' . $continent)]),
+                        default => __('holidays.popular_all'),
+                    } }}</h2>
+                    <a href="{{ route('activities.index', $activityScope === 'country' && $cities->count() === 1 ? ['city' => $cities->first()->slug] : []) }}" class="text-sm font-bold text-[#C62E2E] hover:underline">{{ __('holidays.all_activities') }} →</a>
                 </div>
                 <ul class="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach ($activities as $ticket)
@@ -150,8 +154,38 @@
         </section>
     @endif
 
+    {{-- GEZİ YAZILARI (ülke → kıta → en yeniler) --}}
+    @if ($blogs->isNotEmpty())
+        <section class="bg-white py-12 md:py-16">
+            <div class="mx-auto max-w-7xl px-4">
+                <div class="flex flex-wrap items-end justify-between gap-4">
+                    <h2 class="text-2xl font-extrabold tracking-[-0.02em] text-slate-900 sm:text-3xl">{{ match ($blogScope) {
+                        'country' => __('holidays.blogs_title', ['country' => $name]),
+                        'continent' => __('holidays.blogs_region', ['region' => __('holidays.continent_' . $continent)]),
+                        default => __('holidays.blogs_all'),
+                    } }}</h2>
+                    <a href="{{ route('blog.index') }}" class="text-sm font-bold text-[#C62E2E] hover:underline">{{ __('holidays.all_blogs') }} →</a>
+                </div>
+                <div class="mt-7 grid gap-x-4 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+                    @foreach ($blogs as $post)
+                        <a href="{{ route('blog.show', $post->localSlug()) }}" class="group block">
+                            <div class="relative aspect-[4/3] overflow-hidden rounded-[22px] bg-slate-200 ring-1 ring-slate-900/5">
+                                @if ($post->cover_path)
+                                    <img src="{{ $post->coverUrl('sm') }}" alt="{{ $post->title }}" loading="lazy" decoding="async" class="h-full w-full object-cover transition duration-700 group-hover:scale-[1.06]">
+                                @endif
+                                <div class="absolute inset-0 bg-gradient-to-t from-slate-950/55 via-transparent to-transparent opacity-80 transition group-hover:opacity-100"></div>
+                                <span class="absolute bottom-3 left-3 text-[11px] font-semibold text-white/90 rtl:left-auto rtl:right-3">{{ __('blog-page.min_read', ['count' => $post->readingMinutes()]) }}</span>
+                            </div>
+                            <h3 class="mt-3.5 line-clamp-2 text-[17px] font-extrabold leading-snug tracking-[-0.01em] text-slate-900 transition group-hover:text-[#C62E2E]">{{ $post->title }}</h3>
+                        </a>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
+
     {{-- ŞEHİRLER + DİĞER ÜLKELER --}}
-    <section class="bg-white py-12 md:py-16">
+    <section class="bg-slate-50 py-12 md:py-16">
         <div class="mx-auto max-w-7xl space-y-10 px-4">
             @if ($cities->isNotEmpty())
                 <div>

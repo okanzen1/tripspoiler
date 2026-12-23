@@ -46,4 +46,10 @@ return [
     'source' => 'Source : Nager.Date (données ouvertes). Les dates peuvent changer ; vérifiez les sources officielles avant de partir.',
     'back' => 'Tous les pays',
     'city_link' => 'Jours fériés :year :country',
+    'popular_region' => 'Expériences populaires : :region',
+    'popular_all' => 'Expériences populaires sur TripSpoiler',
+    'blogs_title' => 'Guides de voyage : :country',
+    'blogs_region' => 'Guides de voyage : :region',
+    'blogs_all' => 'Derniers guides de voyage',
+    'all_blogs' => 'Tous les guides',
 ];

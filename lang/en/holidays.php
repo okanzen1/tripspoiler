@@ -46,4 +46,10 @@ return [
     'source' => 'Source: Nager.Date (open data). Dates can change; check official sources before you travel.',
     'back' => 'All countries',
     'city_link' => ':country public holidays :year',
+    'popular_region' => 'Popular experiences in :region',
+    'popular_all' => 'Popular experiences on TripSpoiler',
+    'blogs_title' => ':country travel guides',
+    'blogs_region' => ':region travel guides',
+    'blogs_all' => 'Latest travel guides',
+    'all_blogs' => 'All travel guides',
 ];

@@ -46,4 +46,10 @@ return [
     'source' => '出典：Nager.Date（オープンデータ）。日付は変わることがあります。旅行前に公式情報もご確認ください。',
     'back' => 'すべての国',
     'city_link' => ':countryの祝日 :year年',
+    'popular_region' => ':regionの人気アクティビティ',
+    'popular_all' => 'TripSpoilerの人気アクティビティ',
+    'blogs_title' => ':countryの旅行ガイド',
+    'blogs_region' => ':regionの旅行ガイド',
+    'blogs_all' => '最新の旅行ガイド',
+    'all_blogs' => 'すべての旅行ガイド',
 ];

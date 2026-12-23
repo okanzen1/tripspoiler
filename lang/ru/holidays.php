@@ -46,4 +46,10 @@ return [
     'source' => 'Источник: Nager.Date (открытые данные). Даты могут меняться; перед поездкой проверьте официальные источники.',
     'back' => 'Все страны',
     'city_link' => ':country: праздники :year',
+    'popular_region' => 'Популярные впечатления: :region',
+    'popular_all' => 'Популярные впечатления на TripSpoiler',
+    'blogs_title' => 'Путеводители: :country',
+    'blogs_region' => 'Путеводители: :region',
+    'blogs_all' => 'Новые путеводители',
+    'all_blogs' => 'Все путеводители',
 ];

@@ -46,4 +46,10 @@ return [
     'source' => '来源：Nager.Date（开放数据）。日期可能变动，出行前请查看官方信息。',
     'back' => '全部国家',
     'city_link' => ':country:year年公共假日',
+    'popular_region' => ':region热门体验',
+    'popular_all' => 'TripSpoiler热门体验',
+    'blogs_title' => ':country旅行指南',
+    'blogs_region' => ':region旅行指南',
+    'blogs_all' => '最新旅行指南',
+    'all_blogs' => '全部旅行指南',
 ];

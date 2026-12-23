@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Activity;
+use App\Models\Blog;
 use App\Models\City;
 use App\Support\Holidays;
 
@@ -57,8 +58,40 @@ class HolidayController extends Controller
             ->first(fn ($h) => $h->global && $h->day->gte($today));
 
         $cities = City::visible()->whereHas('country', fn ($q) => $q->where('code', $found->code))->orderBy('name')->get();
-        $activities = $cities->isEmpty() ? collect() : Activity::visible()->whereIn('city_id', $cities->pluck('id'))
+        $pick = fn ($cityIds) => Activity::visible()->when($cityIds !== null, fn ($q) => $q->whereIn('city_id', $cityIds))
             ->with(['images', 'city'])->orderByDesc('is_popular')->orderBy('sort_order')->orderByDesc('id')->limit(6)->get();
+
+        // Ürün hiç boş kalmasın: önce bu ülke, yoksa aynı kıtadaki şehirlerimiz, o da yoksa sitenin popülerleri
+        $scope = 'country';
+        $activities = $cities->isEmpty() ? collect() : $pick($cities->pluck('id'));
+        if ($activities->isEmpty()) {
+            $continent = Holidays::continent($found->code);
+            $near = City::visible()->with('country:id,code')->get(['id', 'country_id'])
+                ->filter(fn ($c) => $c->country && Holidays::continent($c->country->code) === $continent)->pluck('id');
+            $activities = $near->isEmpty() ? collect() : $pick($near);
+            $scope = 'continent';
+        }
+        if ($activities->isEmpty()) {
+            $activities = $pick(null);
+            $scope = 'all';
+        }
+
+        // Gezi yazıları: aynı sıra (ülke → kıta → en yeniler)
+        $posts = fn ($cityIds) => Blog::published()->whereNotNull('slug')
+            ->when($cityIds !== null, fn ($q) => $q->where(fn ($q) => $q->whereIn('city_id', $cityIds)->orWhereHas('cities', fn ($q) => $q->whereIn('cities.id', $cityIds))))
+            ->latest('published_at')->limit(6)->get();
+        $blogScope = 'country';
+        $blogs = $cities->isEmpty() ? collect() : $posts($cities->pluck('id'));
+        if ($blogs->isEmpty()) {
+            $near ??= City::visible()->with('country:id,code')->get(['id', 'country_id'])
+                ->filter(fn ($c) => $c->country && Holidays::continent($c->country->code) === Holidays::continent($found->code))->pluck('id');
+            $blogs = $near->isEmpty() ? collect() : $posts($near);
+            $blogScope = 'continent';
+        }
+        if ($blogs->isEmpty()) {
+            $blogs = $posts(null);
+            $blogScope = 'all';
+        }
 
         return view('holidays.show', [
             'country' => $found,
@@ -70,6 +103,10 @@ class HolidayController extends Controller
             'next' => $next,
             'cities' => $cities,
             'activities' => $activities,
+            'activityScope' => $scope,
+            'blogs' => $blogs,
+            'blogScope' => $blogScope,
+            'continent' => Holidays::continent($found->code),
             'others' => Holidays::countries()->where('code', '!=', $found->code)
                 ->filter(fn ($c) => Holidays::continent($c->code) === Holidays::continent($found->code))
                 ->map(fn ($c) => (object) [...(array) $c, 'name' => Holidays::name($c->code), 'flag' => Holidays::flag($c->code)])

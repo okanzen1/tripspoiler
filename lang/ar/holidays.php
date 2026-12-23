@@ -46,4 +46,10 @@ return [
     'source' => 'المصدر: Nager.Date (بيانات مفتوحة). قد تتغير التواريخ؛ راجع المصادر الرسمية قبل السفر.',
     'back' => 'جميع الدول',
     'city_link' => 'العطلات الرسمية في :country :year',
+    'popular_region' => 'تجارب شائعة في :region',
+    'popular_all' => 'تجارب شائعة على TripSpoiler',
+    'blogs_title' => 'أدلة السفر إلى :country',
+    'blogs_region' => 'أدلة السفر: :region',
+    'blogs_all' => 'أحدث أدلة السفر',
+    'all_blogs' => 'كل أدلة السفر',
 ];
