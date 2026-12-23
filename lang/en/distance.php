@@ -51,4 +51,5 @@ return [
     'tours_count' => ':count tours & tickets',
     'guides_count' => ':count travel guides',
     'open_city' => 'City guide',
+    'all_rates' => 'All exchange rates & converter',
 ];

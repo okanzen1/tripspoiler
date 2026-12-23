@@ -51,4 +51,5 @@ return [
     'tours_count' => ':count tur ve bilet',
     'guides_count' => ':count gezi rehberi',
     'open_city' => 'Şehir rehberi',
+    'all_rates' => 'Tüm kurlar ve çevirici',
 ];

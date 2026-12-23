@@ -164,21 +164,23 @@
                 {{-- KUR + ARAMA SAATİ --}}
                 <div class="mt-4 grid gap-4 sm:grid-cols-2">
                     @if ($rate)
-                        <div class="flex items-center gap-4 rounded-3xl bg-emerald-50 p-5 ring-1 ring-emerald-200">
+                        <a href="{{ route('rates') }}" class="group flex items-center gap-4 rounded-3xl bg-emerald-50 p-5 ring-1 ring-emerald-200 transition hover:bg-emerald-100/70">
                             <span class="grid size-11 shrink-0 place-items-center rounded-2xl bg-white text-xl">💱</span>
                             <div>
                                 <p class="text-xs font-bold uppercase tracking-[0.14em] text-emerald-800">{{ __('distance.row_currency') }}</p>
                                 <p class="mt-0.5 text-lg font-extrabold text-emerald-950">{{ $rate >= 1 ? $fx(1, $infoA['currency']) . ' = ' . $fx($rate, $infoB['currency']) : $fx(1, $infoB['currency']) . ' = ' . $fx(1 / $rate, $infoA['currency']) }}</p>
+                                <p class="mt-1 text-xs font-semibold text-emerald-700 group-hover:underline">{{ __('distance.all_rates') }} →</p>
                             </div>
-                        </div>
+                        </a>
                     @endif
-                    <div class="flex items-center gap-4 rounded-3xl bg-amber-50 p-5 ring-1 ring-amber-200">
+                    <a href="{{ route('time', ['city' => $a->slug]) }}" class="group flex items-center gap-4 rounded-3xl bg-amber-50 p-5 ring-1 ring-amber-200 transition hover:bg-amber-100/70">
                         <span class="grid size-11 shrink-0 place-items-center rounded-2xl bg-white text-xl">📞</span>
                         <div>
                             <p class="text-xs font-bold uppercase tracking-[0.14em] text-amber-800">{{ __('distance.call_title') }}</p>
                             <p class="mt-0.5 text-sm font-semibold text-amber-950">{{ $call ? __('distance.call_text', ['start' => $call[0], 'end' => $call[1], 'city' => $a->name]) : __('distance.call_none') }}</p>
+                            <p class="mt-1 text-xs font-semibold text-amber-700 group-hover:underline">{{ __('time.details') }} →</p>
                         </div>
-                    </div>
+                    </a>
                 </div>
 
                 {{-- ŞEHİR DEĞİŞTİR --}}

@@ -51,4 +51,5 @@ return [
     'tours_count' => ':count Touren & Tickets',
     'guides_count' => ':count Reiseführer',
     'open_city' => 'Stadtführer',
+    'all_rates' => 'Alle Wechselkurse & Rechner',
 ];

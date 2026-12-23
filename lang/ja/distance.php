@@ -51,4 +51,5 @@ return [
     'tours_count' => 'ツアー・チケット:count件',
     'guides_count' => '旅行ガイド:count件',
     'open_city' => '都市ガイド',
+    'all_rates' => 'すべての為替レートと換算',
 ];

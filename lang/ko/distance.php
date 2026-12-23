@@ -51,4 +51,5 @@ return [
     'tours_count' => '투어·티켓 :count개',
     'guides_count' => '여행 가이드 :count개',
     'open_city' => '도시 가이드',
+    'all_rates' => '모든 환율과 환산기',
 ];

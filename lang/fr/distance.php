@@ -51,4 +51,5 @@ return [
     'tours_count' => ':count visites et billets',
     'guides_count' => ':count guides de voyage',
     'open_city' => 'Guide de la ville',
+    'all_rates' => 'Tous les taux et convertisseur',
 ];

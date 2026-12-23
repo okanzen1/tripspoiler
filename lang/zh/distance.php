@@ -51,4 +51,5 @@ return [
     'tours_count' => ':count个行程和门票',
     'guides_count' => ':count篇旅行指南',
     'open_city' => '城市指南',
+    'all_rates' => '全部汇率和换算器',
 ];

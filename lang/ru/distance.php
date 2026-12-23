@@ -51,4 +51,5 @@ return [
     'tours_count' => 'Экскурсий и билетов: :count',
     'guides_count' => 'Путеводителей: :count',
     'open_city' => 'Гид по городу',
+    'all_rates' => 'Все курсы и конвертер',
 ];

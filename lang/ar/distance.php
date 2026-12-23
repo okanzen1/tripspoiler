@@ -51,4 +51,5 @@ return [
     'tours_count' => ':count جولة وتذكرة',
     'guides_count' => ':count دليل سفر',
     'open_city' => 'دليل المدينة',
+    'all_rates' => 'كل أسعار الصرف والمحوّل',
 ];
