@@ -35,7 +35,7 @@
 @endphp
 
 <template x-teleport="body">
-    <div x-show="menu" x-cloak class="fixed inset-0 z-[90] lg:hidden" @keydown.escape.window="menu = false" role="dialog" aria-modal="true" aria-label="Menu">
+    <div x-show="menu" x-cloak class="fixed inset-0 z-[90] xl:hidden" @keydown.escape.window="menu = false" role="dialog" aria-modal="true" aria-label="Menu">
 
         {{-- BULANIK ARKA PLAN --}}
         <div x-show="menu" x-transition.opacity.duration.300ms @click="menu = false"

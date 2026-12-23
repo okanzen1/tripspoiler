@@ -21,7 +21,7 @@
         </a>
 
         {{-- NAV --}}
-        <nav class="hidden lg:flex flex-1 items-center justify-center gap-8 text-[15px] font-semibold text-slate-700 group-data-[transparent=true]:text-white">
+        <nav class="hidden xl:flex flex-1 items-center justify-center gap-8 text-[15px] font-semibold text-slate-700 group-data-[transparent=true]:text-white">
 
             <a href="{{ route('home') }}"
                 class="{{ request()->routeIs('home') ? 'text-[#C62E2E] group-data-[transparent=true]:text-[#FF6B6E]' : 'hover:text-[#C62E2E] group-data-[transparent=true]:hover:text-[#FF6B6E]' }}">
@@ -60,7 +60,7 @@
         </nav>
 
         {{-- RIGHT --}}
-        <div class="hidden lg:flex items-center gap-3 shrink-0">
+        <div class="hidden xl:flex items-center gap-3 shrink-0">
 
             {{-- Gezi planı (sağda, Fırsatlar'ın yanında; beyaz menüde koyu lacivert + altın yazı, resimli üstte şeffaf): ziyaretçi ne istediğini anlatır (PlanController); tablo kurulmadan görünmez --}}
             @if (\App\Support\PlanTrip::available())
@@ -146,7 +146,7 @@
 
         {{-- MOBILE --}}
         {{-- dil: tek dokunuşla açılan liste (masaüstündeki gibi) --}}
-        <div x-data="{ lang: false }" @click.outside="lang = false" @keydown.escape.window="lang = false" class="relative ml-auto lg:hidden">
+        <div x-data="{ lang: false }" @click.outside="lang = false" @keydown.escape.window="lang = false" class="relative ml-auto xl:hidden">
             <button type="button" @click="lang = !lang" :aria-expanded="lang" aria-label="{{ __('navbar.language') }}"
                 class="flex h-10 items-center gap-1 rounded-full border border-slate-200 px-2.5 text-sm font-semibold text-slate-700 transition group-data-[transparent=true]:border-white/30 group-data-[transparent=true]:text-white">
                 <svg class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" /></svg>
@@ -168,13 +168,13 @@
         </div>
         @if ($campaignCount)
             <a href="{{ route('campaigns') }}" aria-label="{{ __('navbar.campaigns') }}"
-                class="relative ml-2 -mr-3 grid size-10 place-items-center rounded-full bg-gradient-to-b from-amber-300 to-amber-400 text-slate-950 shadow-[0_8px_20px_-8px_rgba(245,158,11,0.9)] lg:hidden">
+                class="relative ml-2 -mr-3 grid size-10 place-items-center rounded-full bg-gradient-to-b from-amber-300 to-amber-400 text-slate-950 shadow-[0_8px_20px_-8px_rgba(245,158,11,0.9)] xl:hidden">
                 <span class="campaign-shine absolute inset-0 overflow-hidden rounded-full" aria-hidden="true"></span>
                 <svg class="campaign-wiggle size-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-8M2.5 7.5h19v4.5h-19zM12 21V7.5M12 7.5H8a2.5 2.5 0 1 1 0-5c2.5 0 4 5 4 5zM12 7.5h4a2.5 2.5 0 1 0 0-5c-2.5 0-4 5-4 5z"/></svg>
                 <span class="absolute -right-1 -top-1 grid size-[18px] place-items-center rounded-full bg-[#C62E2E] text-[10px] font-extrabold leading-none text-white ring-2 ring-white">{{ $campaignCount }}</span>
             </a>
         @endif
-        <button type="button" class="lg:hidden -mr-2 p-2 text-slate-800 group-data-[transparent=true]:text-white" aria-label="Menu"
+        <button type="button" class="xl:hidden -mr-2 p-2 text-slate-800 group-data-[transparent=true]:text-white" aria-label="Menu"
             @click="menu = true" :aria-expanded="menu">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24">
                 <path d="M4 7h16M4 12h16M4 17h16" />
