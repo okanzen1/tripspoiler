@@ -16,6 +16,9 @@ use Illuminate\Support\Facades\Schema;
  */
 class Holidays
 {
+    /** Hiç gösterilmeyen ülkeler (kullanıcı kararı, 2026-12-23: İsrail tanıtılmaz); panel de çekmez */
+    public const EXCLUDED = ['IL'];
+
     /** @return Collection<int, object{code:string, slug:string, years:list<int>}> tatil bilgisi olan ülkeler (adı yok: dile göre name()) */
     public static function countries(): Collection
     {
@@ -26,7 +29,7 @@ class Holidays
                 }
                 $years = DB::table('public_holidays')->select('country_code', 'year')->distinct()->get()
                     ->groupBy('country_code')->map(fn ($rows) => $rows->pluck('year')->map(fn ($y) => (int) $y)->sort()->values()->all());
-                $slugs = DB::table('countries')->whereIn('code', $years->keys())->whereNotNull('slug')->pluck('slug', 'code');
+                $slugs = DB::table('countries')->whereIn('code', $years->keys())->whereNotIn('code', self::EXCLUDED)->whereNotNull('slug')->pluck('slug', 'code');
 
                 return $slugs->map(fn ($slug, $code) => ['code' => $code, 'slug' => $slug, 'years' => $years[$code]])->values()->all();
             } catch (\Throwable) {

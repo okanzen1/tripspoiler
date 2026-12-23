@@ -58,7 +58,7 @@ class LocalTime
     {
         $locale = app()->getLocale();
 
-        return Cache::rememberForever("time_zones:{$locale}", function () use ($locale) {
+        return Cache::rememberForever("time_zones:v2:{$locale}", function () use ($locale) {
             $zones = [];
             foreach (\DateTimeZone::listIdentifiers() as $id) {
                 if (!str_contains($id, '/') || str_starts_with($id, 'Etc/')) {
@@ -66,6 +66,10 @@ class LocalTime
                 }
                 $code = (string) ((new \DateTimeZone($id))->getLocation()['country_code'] ?? '');
                 $code = $code === '??' ? '' : $code;
+                // İsrail saat dilimi listede yok (kullanıcı kararı, 2026-12-23)
+                if (in_array($code, \App\Support\Holidays::EXCLUDED, true)) {
+                    continue;
+                }
                 $name = str_replace('_', ' ', substr($id, strrpos($id, '/') + 1));
                 $country = $code ? (\Locale::getDisplayRegion('-' . $code, $locale) ?: $code) : '';
                 $zones[] = [$id, $name, $country, $code];
