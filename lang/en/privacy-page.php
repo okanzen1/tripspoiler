@@ -33,4 +33,6 @@ return [
     'rights_d' => 'You can ask us at any time to:\n- see the data we hold about you,\n- correct or delete it,\n- remove your review,\n- stop all emails.\nWrite to info@tripspoiler.com or use the contact page; we answer within one business day.',
     'changes_t' => 'Changes to this policy',
     'changes_d' => 'If we change how we handle data, we update this page and the date at the top. Important changes are announced on the site.',
+    'ai_t' => 'AI assistants (ChatGPT, Claude and others)',
+    'ai_d' => 'You can use TripSpoiler inside AI assistants such as ChatGPT and Claude through our app. When the assistant uses it, it sends us only what is needed to answer: the search words (for example a city or a sight), the language and, when you open one, the tour or guide you picked.\n- We do not receive your name, email, chat history or account details from the assistant.\n- We do not store the searches you make through the app and we do not use them for advertising or profiling.\n- Your IP address is used for one minute to limit too many requests; our hosting provider keeps standard server access logs for security for a limited time.\n- We share nothing with anyone. Your conversation itself is covered by the assistant provider’s own privacy policy.\nQuestions or deletion requests: info@tripspoiler.com.',
 ];

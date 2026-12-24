@@ -29,7 +29,9 @@
             return [$short, $icons[$short] ?? 'info', ...array_values(\App\Models\SectionText::texts($key, $locale, [
                 'title' => __('privacy-page.' . $short . '_t'), 'description' => __('privacy-page.' . $short . '_d'),
             ]))];
-        })->values();
+        })->values()
+        // Yapay zekâ uygulaması (ChatGPT/Claude, admin /mcp/site): uygulama dizinleri gizlilik politikasında bu bölümü ister; panel bölümlerinden bağımsız hep sonda
+        ->push(['ai', 'shield', __('privacy-page.ai_t'), __('privacy-page.ai_d')]);
     // "- " satırları liste, diğerleri paragraf
     $blocks = function (string $text) {
         $lines = preg_split('/\n/', str_replace('\n', "\n", trim($text)));
