@@ -75,12 +75,10 @@
                     <div class="mt-8 w-full max-w-lg space-y-3">
                     {{-- ŞEHİR DEĞİŞTİR (birden fazla şehir varsa) --}}
                     @if ($cities->count() > 1)
-                        <div x-data="{ open: false, q: '',
-                                norm(t) { return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i') },
-                                match(s) { return !this.q || s.includes(this.norm(this.q)) },
-                                get none() { return !!this.q && ![...this.$refs.items.querySelectorAll('[data-search]')].some((el) => this.match(el.dataset.search)) } }"
-                            x-effect="picker = open; document.documentElement.classList.toggle('sheet-open', open); if (open) { q = ''; $nextTick(() => { if (matchMedia('(min-width: 1024px)').matches) $refs.q?.focus() }) }" @click.outside="open = false" @keydown.escape.window="open = false" class="relative w-full">
-                            <button type="button" @click="open = !open" :aria-expanded="open"
+                        {{-- arama: resources/js/pickers.js cityPicker; her dildeki adlar seçici açılınca iner (eskiden her şehirde data-search) --}}
+                        <div x-data="cityPicker(@js(route('search-index.cities', ['locale' => app()->getLocale()])))"
+                            x-effect="picker = open; document.documentElement.classList.toggle('sheet-open', open); if (open) { load(); q = ''; $nextTick(() => { if (matchMedia('(min-width: 1024px)').matches) $refs.q?.focus() }) }" @click.outside="open = false" @keydown.escape.window="open = false" class="relative w-full">
+                            <button type="button" @click="open = !open" @mouseenter.once="load()" :aria-expanded="open"
                                 :class="open ? 'ring-white/40' : 'ring-white/15 hover:ring-white/30'"
                                 class="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left text-white ring-1 transition">
                                 <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-white/10 text-xl leading-none ring-1 ring-white/15" aria-hidden="true">{{ $flag($city->country?->code) ?: '📍' }}</span>
@@ -99,23 +97,10 @@
                                     <svg class="size-5 shrink-0 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="m19.5 19.5-4.2-4.2"/></svg>
                                     <input x-ref="q" x-model="q" type="search" placeholder="{{ __('activities-page.search_city') }}" class="min-w-0 flex-1 bg-transparent text-[15px] font-medium outline-none placeholder:font-normal placeholder:text-slate-400 [&::-webkit-search-cancel-button]:hidden">
                                 </label>
-                                <div x-ref="items" class="max-h-80 touch-pan-y overflow-y-auto overscroll-contain p-2">
+                                {{-- şehirler gerçek bağlantı (sınıflar resources/css/app.css .cp-…); arama gizler / gösterir (filter) --}}
+                                <div x-ref="items" x-effect="filter()" class="max-h-80 touch-pan-y overflow-y-auto overscroll-contain p-2">
                                     @foreach ($cities as $c)
-                                        <a href="{{ route('cities.show', $c->slug) }}" data-search="{{ $c->searchText() }}" x-show="match($el.dataset.search)"
-                                            @class(['group flex items-center gap-3.5 rounded-2xl p-2.5 transition', 'bg-slate-50 ring-1 ring-slate-200' => $c->is($city), 'hover:bg-slate-50' => !$c->is($city)])>
-                                            <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-slate-100 text-2xl leading-none">{{ $flag($c->country?->code) ?: '📍' }}</span>
-                                            <span class="min-w-0 flex-1">
-                                                <span class="block truncate text-[15px] font-bold">{{ $c->name }}</span>
-                                                <span class="block truncate text-xs text-slate-500">{{ $c->country?->name }}@if ($c->activities_count) · {{ trans_choice('activities-page.activity_count', $c->activities_count, ['count' => $c->activities_count]) }}@endif</span>
-                                            </span>
-                                            @if ($c->is($city))
-                                                <span class="grid size-7 shrink-0 place-items-center rounded-full bg-[#C62E2E] text-white">
-                                                    <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
-                                                </span>
-                                            @else
-                                                <svg class="size-4 shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-slate-500 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-                                            @endif
-                                        </a>
+                                        <a href="{{ route('cities.show', $c->slug) }}" data-c="{{ $c->slug }}" @class(['group cp-item', 'cp-on' => $c->is($city)])><span class="cp-flag">{{ $flag($c->country?->code) ?: '📍' }}</span><span class="cp-text"><span class="cp-name">{{ $c->name }}</span><span class="cp-meta">{{ $c->country?->name }}@if ($c->activities_count) · {{ trans_choice('activities-page.activity_count', $c->activities_count, ['count' => $c->activities_count]) }}@endif</span></span>@if ($c->is($city))<span class="cp-check">{!! \App\Support\Icon::svg('check', 'size-4', 'stroke-width="2.8"') !!}</span>@else{!! \App\Support\Icon::svg('arrow', 'cp-go', 'stroke-width="2.2"') !!}@endif</a>
                                     @endforeach
                                     <p x-show="none" x-cloak class="px-4 py-8 text-center text-sm text-slate-500">{{ __('activities-page.no_city') }}</p>
                                 </div>

@@ -4,49 +4,25 @@
 @php
     // bayrak resmi (public/flags, flag-icons MIT): emoji bayraklar Windows'ta görünmüyor
     $flagUrl = fn ($c) => $c?->country?->code && is_file(public_path('flags/' . strtolower($c->country->code) . '.svg')) ? asset('flags/' . strtolower($c->country->code) . '.svg') : null;
-    $items = $cities->map(fn ($c) => [
-        'name' => $c->name,
-        'country' => (string) $c->country?->name,
-        'flag' => $flagUrl($c),
-        'url' => $url($c),
-        'current' => $current && $c->is($current),
-        'search' => $c->searchText(),
-    ])->sortBy([['country', 'asc'], ['name', 'asc']])->values();
+    // Liste kısa JSON olarak (eskiden her şehir tam adres + bayrak adresi + her dildeki adlarla ~1 KB'tı; 140 şehirde ~110 KB):
+    // [adres sonu, ad, ülke, bayrak kodu]. Ortak adres başı ve bayrak klasörü bir kez; her dildeki adlar seçici açılınca iner
+    // (resources/js/pickers.js citySelect, App\Http\Controllers\SearchIndexController)
+    $rows = $cities->map(fn ($c) => ['url' => $url($c), 'name' => $c->name, 'country' => (string) $c->country?->name, 'flag' => $flagUrl($c) ? strtolower($c->country->code) : ''])
+        ->sortBy([['country', 'asc'], ['name', 'asc']])->values();
+    $prefix = (string) $rows->pluck('url')->reduce(function ($carry, $u) {
+        if ($carry === null) return $u;
+        $n = 0;
+        while ($n < min(strlen($carry), strlen($u)) && $carry[$n] === $u[$n]) $n++;
+        return substr($carry, 0, $n);
+    });
+    // adres başı "/" ile bitsin (şehir adının bir kısmı başa kaçmasın)
+    $prefix = substr($prefix, 0, (int) strrpos($prefix, '/') + 1);
+    $items = $rows->map(fn ($r) => [substr($r['url'], strlen($prefix)), $r['name'], $r['country'], $r['flag']]);
     $many = $cities->count() > 1;
 @endphp
-<div x-data="{
-        open: false, q: '', i: 0, items: @js($items),
-        get list() { const t = this.q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i'); return t ? this.items.filter(c => c.search.includes(t)) : this.items },
-        init() {
-            const vv = window.visualViewport;
-            if (!vv) return;
-            const sync = () => {
-                if (!this.open || !this.$refs.mobileOverlay) return;
-                this.$refs.mobileOverlay.style.setProperty('--vvh', vv.height + 'px');
-                this.$refs.mobileOverlay.style.setProperty('--vvt', vv.offsetTop + 'px');
-            };
-            vv.addEventListener('resize', sync);
-            vv.addEventListener('scroll', sync);
-            this.$watch('open', (value) => value && this.$nextTick(sync));
-        },
-        show() {
-            this.open = true; this.q = ''; this.i = 0;
-            if ('picker' in $data) picker = true;
-            document.body.classList.add('max-sm:overflow-hidden');
-            document.documentElement.classList.add('sheet-open', 'overlay-open');
-            this.$nextTick(() => {
-                if (matchMedia('(min-width: 640px)').matches) this.$refs.dq?.focus({ preventScroll: true });
-            });
-        },
-        hide() {
-            this.open = false;
-            if ('picker' in $data) picker = false;
-            document.body.classList.remove('max-sm:overflow-hidden');
-            document.documentElement.classList.remove('sheet-open', 'overlay-open');
-        },
-        go(c) { if (!c) return; if (c.current) return this.hide(); @if ($loadingEvent) $dispatch('{{ $loadingEvent }}'); @endif window.location.href = c.url },
-    }" @keydown.escape.window="hide()" {{ $attributes->merge(['class' => 'relative w-full max-w-xl']) }}>
-    <button type="button" x-ref="trigger" @if ($many) @click="open ? hide() : show()" :aria-expanded="open" @endif
+<div x-data="citySelect(@js(['u' => $prefix, 'f' => asset('flags') . '/', 'c' => $current ? substr($url($current), strlen($prefix)) : null, 'e' => $loadingEvent, 'x' => route('search-index.cities', ['locale' => app()->getLocale()])]))" @keydown.escape.window="hide()" {{ $attributes->merge(['class' => 'relative w-full max-w-xl']) }}>
+    <script type="application/json" x-ref="cities">{!! json_encode($items, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
+    <button type="button" x-ref="trigger" @if ($many) @click="open ? hide() : show()" @mouseenter.once="load()" :aria-expanded="open" @endif
         @class(['group relative flex w-full items-center gap-4 overflow-hidden rounded-[24px] bg-white/10 p-2.5 text-start ring-1 ring-white/25 backdrop-blur-md transition', 'social-sweep hover:bg-white/15 hover:ring-white/45' => $many, 'cursor-default' => !$many])>
         @if ($currentFlag = $flagUrl($current))
             {{-- bayrak kendi oranında (4:3), kesilmeden; cam görünümlü kutunun ortasında --}}

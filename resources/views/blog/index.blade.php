@@ -26,7 +26,6 @@
 --}}
 @php
     $date = fn ($blog) => $blog->published_at?->locale(app()->getLocale())->isoFormat('D MMM YYYY');
-    $norm = fn ($text) => \Illuminate\Support\Str::lower(\Illuminate\Support\Str::ascii((string) $text));
     // "İstanbul rehberleri": şehir adı kırmızı, çeviriye göre yeri değişir
     [$titleBefore, $titleAfter] = array_pad(explode(':city', __('blog-page.title_city')), 2, '');
     // Hero yazıları: panel (Sayfalar › Blog › Hero ayarları)
@@ -172,34 +171,8 @@
     {{-- TÜM YAZILAR: araç çubuğu (etiketler + arama) ve kartlar --}}
     <section id="all-guides" data-swap-loading class="scroll-mt-24 bg-slate-50 py-12 md:py-16" x-init="$nextTick(() => reveal())"
         @blog-tag.window="pick($event.detail, [...$el.querySelectorAll('button')].find(b => b.textContent.trim() === $event.detail)); $el.scrollIntoView({ behavior: 'smooth' })"
-        x-data="{
-            tab: '', tag: '', query: '', q: '', loading: false, timer: null, queue: [],
-            // Filtre değişince kısa bir yükleniyor (iskelet kartlar), sonra kartlar sırayla belirir
-            apply(fn, ms = 420) {
-                this.loading = true;
-                this.queue.push(fn);
-                clearTimeout(this.timer);
-                this.timer = setTimeout(() => { this.queue.splice(0).forEach(f => f()); this.loading = false; this.$nextTick(() => this.reveal()) }, ms);
-            },
-            pick(t, el) {
-                // seçilen etiket şeritte görünür yere kayar (kesik kalmasın)
-                el?.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: 'smooth' });
-                if (t === this.tab) return; this.tab = t; this.apply(() => this.tag = t);
-            },
-            reveal() {
-                [...this.$refs.grid.children].filter(el => this.match(el)).forEach((el, i) => {
-                    el.classList.remove('card-in'); void el.offsetWidth;
-                    el.style.setProperty('--d', Math.min(i, 11) * 45 + 'ms');
-                    el.classList.add('card-in');
-                });
-            },
-            norm(t) { return String(t).toLocaleLowerCase('tr').replace(/ı/g, 'i').normalize('NFD').replace(/[̀-ͯ]/g, '') },
-            match(el) {
-                const words = this.norm(this.q).split(/\s+/).filter(Boolean);
-                return (!this.tag || el.dataset.tags.split('|').includes(this.tag)) && words.every(w => el.dataset.search.includes(w));
-            },
-            get shown() { return [...this.$refs.grid.children].filter(el => this.match(el)).length },
-        }">
+        {{-- süzgeç ve arama: resources/js/pickers.js blogList; her dildeki başlıklar arama kutusuna gelinince iner --}}
+        x-data="blogList(@js(route('search-index.blogs', ['locale' => app()->getLocale(), 'list' => $news ? 'news' : (string) ($cityId ?? 0)])))">
         <div class="mx-auto max-w-7xl px-4">
             @if ($blogs->isEmpty())
                 <div class="mx-auto max-w-2xl rounded-[28px] border-2 border-dashed border-slate-200 bg-white p-10 text-center">
@@ -237,7 +210,7 @@
                         <span class="grid size-9 shrink-0 place-items-center rounded-xl bg-slate-900 text-white">
                             <svg class="size-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="m19.5 19.5-4.2-4.2"/></svg>
                         </span>
-                        <input type="search" x-model="query" @input.debounce.250ms="apply(() => q = query, 300)" placeholder="{{ __('blog-page.search') }}"
+                        <input type="search" x-model="query" @focus="load()" @input.debounce.250ms="load(); apply(() => q = query, 300)" placeholder="{{ __('blog-page.search') }}"
                             class="min-w-0 flex-1 bg-transparent py-2 text-[15px] font-medium text-slate-900 outline-none placeholder:font-normal placeholder:text-slate-400 [&::-webkit-search-cancel-button]:hidden">
                         <button type="button" x-show="query" x-cloak @click="query = ''; apply(() => q = '', 300)" aria-label="✕" class="grid size-8 shrink-0 place-items-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700">
                             <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
@@ -275,29 +248,23 @@
                 </ul>
 
                 <ul x-ref="grid" x-show="!loading" class="mt-8 grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-5 sm:gap-y-9 lg:grid-cols-3 xl:grid-cols-4">
+                    {{-- kart sınıfları resources/css/app.css (.bc-…); arama metni data-search sayfada değil (SearchIndexController::blogText) --}}
                     @foreach ($blogs as $blog)
-                        <li x-show="match($el)" data-tags="{{ implode('|', array_map([\App\Http\Controllers\BlogController::class, 'tagKey'], array_filter((array) $blog->tags))) }}"
-                            data-search="{{ $norm($blog->title . ' ' . $blog->excerpt . ' ' . implode(' ', (array) $blog->tags)) }} {{ mb_strtolower(implode(' ', array_filter((array) $blog->getTranslations('title')))) }}" x-init="$el.dataset.search = norm($el.dataset.search)">
+                        <li x-show="match($el)" data-id="{{ $blog->id }}" data-tags="{{ implode('|', array_map([\App\Http\Controllers\BlogController::class, 'tagKey'], array_filter((array) $blog->tags))) }}">
                             <a href="{{ route('blog.show', $blog->localSlug()) }}" class="group block">
-                                <div class="relative aspect-[4/3] overflow-hidden rounded-2xl bg-slate-200 sm:rounded-[22px] ring-1 ring-slate-900/5">
+                                <div class="bc-media">
                                     @if ($blog->cover_path)
-                                        <img src="{{ $blog->coverUrl('sm') }}" alt="{{ $blog->title }}" loading="lazy" decoding="async"
-                                            class="h-full w-full object-cover transition duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]">
+                                        <img src="{{ $blog->coverUrl('sm') }}" alt="{{ $blog->title }}" loading="lazy" decoding="async" class="bc-img">
                                     @endif
-                                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/55 via-transparent to-transparent opacity-80 transition group-hover:opacity-100"></div>
+                                    <div class="bc-shade"></div>
                                     @if ($first = ((array) $blog->tags)[0] ?? null)
-                                        <span class="absolute left-2 top-2 max-w-[85%] truncate rounded-full bg-white/90 px-2 py-0.5 text-[10px] sm:left-3 sm:top-3 sm:px-2.5 sm:py-1 sm:text-[11px] font-bold text-slate-900 backdrop-blur rtl:left-auto rtl:right-3">{{ $first }}</span>
+                                        <span class="bc-tag">{{ $first }}</span>
                                     @endif
-                                    <span class="absolute bottom-2 left-2 inline-flex items-center gap-1 text-[10px] sm:bottom-3 sm:left-3 sm:text-[11px] font-semibold text-white/90 rtl:left-auto rtl:right-3">
-                                        <svg class="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
-                                        {{ __('blog-page.min_read', ['count' => $blog->readingMinutes()]) }}
-                                    </span>
-                                    <span class="absolute bottom-3 right-3 grid size-9 translate-y-2 place-items-center rounded-full bg-white text-slate-900 opacity-0 shadow-lg transition duration-300 group-hover:translate-y-0 group-hover:opacity-100 rtl:left-3 rtl:right-auto">
-                                        <svg class="size-4 -rotate-45 rtl:rotate-[225deg]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-                                    </span>
+                                    <span class="bc-read">{!! \App\Support\Icon::svg('clock', 'size-3.5', 'stroke-width="2"') !!}{{ __('blog-page.min_read', ['count' => $blog->readingMinutes()]) }}</span>
+                                    <span class="bc-go">{!! \App\Support\Icon::svg('arrow', 'size-4 -rotate-45 rtl:rotate-[225deg]', 'stroke-width="2.4"') !!}</span>
                                 </div>
-                                <p class="mt-3.5 text-xs font-medium text-slate-400">{{ $date($blog) }}</p>
-                                <h3 class="mt-1 line-clamp-3 text-sm font-bold sm:line-clamp-2 sm:text-[15px] leading-snug text-slate-900 transition group-hover:text-[#C62E2E]">{{ $blog->title }}</h3>
+                                <p class="bc-date">{{ $date($blog) }}</p>
+                                <h3 class="bc-title">{{ $blog->title }}</h3>
                             </a>
                         </li>
                     @endforeach

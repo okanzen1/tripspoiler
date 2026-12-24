@@ -170,22 +170,18 @@
                         <p class="px-3 pb-2 pt-2 text-[11px] font-bold uppercase tracking-[0.18em] text-white/45">{{ __('weather.forecast') }}</p>
                         <ul class="space-y-1">
                             @foreach ($days as $i => $day)
+                                {{-- satır sınıfları resources/css/app.css (.wd-…) --}}
                                 <li>
-                                    <button type="button" @click="sel = {{ $i }}" :aria-pressed="sel === {{ $i }}"
-                                        :class="sel === {{ $i }} ? 'bg-white/[0.09] ring-1 ring-amber-300/40' : 'hover:bg-white/[0.05]'"
-                                        class="grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-4 rounded-2xl px-3 py-2.5 text-left transition sm:grid-cols-[8rem_minmax(0,1fr)_auto_auto] rtl:text-right">
-                                        <span :class="sel === {{ $i }} ? 'text-amber-300' : 'text-white/85'" class="truncate text-sm font-bold capitalize">{{ $dayName($day['date']) }}</span>
-                                        <span class="hidden min-w-0 items-center gap-2 sm:flex">
-                                            <span class="truncate text-sm text-white/55">{{ __('weather.c_' . $day['condition']) }}</span>
+                                    <button type="button" @click="sel = {{ $i }}" :aria-pressed="sel === {{ $i }}" :class="sel === {{ $i }} ? 'wd-on' : 'wd-off'" class="wd">
+                                        <span :class="sel === {{ $i }} ? 'text-amber-300' : 'text-white/85'" class="wd-name">{{ $dayName($day['date']) }}</span>
+                                        <span class="wd-mid">
+                                            <span class="wd-cond">{{ __('weather.c_' . $day['condition']) }}</span>
                                             @if ($day['rain'] >= 0.5)
-                                                <span class="shrink-0 rounded-full bg-sky-400/15 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-sky-300">{{ $mm($day['rain']) }} mm</span>
+                                                <span class="wd-rain">{{ $mm($day['rain']) }} mm</span>
                                             @endif
                                         </span>
                                         <x-weather-icon :condition="$day['condition']" class="size-8" data-wicon />
-                                        <span class="w-20 text-right text-sm tabular-nums rtl:text-left">
-                                            <strong class="font-extrabold text-white">{{ $day['max'] }}°</strong>
-                                            <span class="ml-1.5 text-white/40">{{ $day['min'] }}°</span>
-                                        </span>
+                                        <span class="wd-temp"><strong class="font-extrabold text-white">{{ $day['max'] }}°</strong> <span class="ml-1.5 text-white/40">{{ $day['min'] }}°</span></span>
                                     </button>
                                 </li>
                             @endforeach

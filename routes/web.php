@@ -33,6 +33,12 @@ Route::post('/t/click', [\App\Http\Controllers\TrackClickController::class, 'sto
 Route::post('/t/leave', [\App\Http\Controllers\TrackLeaveController::class, 'store'])->middleware('throttle:120,1')->name('track.leave');
 // döviz kuru şeridindeki dünya hava durumu (sayfa açıldıktan sonra arka planda yüklenir)
 Route::get('/w/ticker', [\App\Http\Controllers\WeatherTickerController::class, 'index'])->middleware('throttle:60,1')->name('weather.ticker');
+// Sayfa içi aramaların her dildeki ad metinleri (şehir seçicileri, blog araması): ziyaretçi seçiciyi açınca / yazınca iner.
+// Oturum / çerez yok, herkese aynı cevap (App\Http\Controllers\SearchIndexController)
+Route::withoutMiddleware('web')->prefix('si')->name('search-index.')->group(function () {
+    Route::get('/cities-{locale}.json', [\App\Http\Controllers\SearchIndexController::class, 'cities'])->where('locale', '[a-z]{2}')->name('cities');
+    Route::get('/blogs-{locale}-{list}.json', [\App\Http\Controllers\SearchIndexController::class, 'blogs'])->where(['locale' => '[a-z]{2}', 'list' => 'news|[0-9]+'])->name('blogs');
+});
 // Gömülebilir araçlar (başka siteler iframe ile koyar, App\Http\Controllers\EmbedController): dil öneki yok (?lang=),
 // "web" grubu yok: oturum / çerez / CSRF yazılmaz, hazır HTML dosya önbelleğinden verilir. iframe izni SecurityHeaders'ta
 Route::withoutMiddleware('web')->middleware(\App\Http\Middleware\RecordEmbedUse::class)->prefix('embed')->name('embed.')->group(function () {

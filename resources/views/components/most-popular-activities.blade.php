@@ -92,103 +92,41 @@
             class="-mx-2 mt-8 flex snap-x snap-mandatory scroll-px-2 gap-5 overflow-x-auto px-2 pb-10 pt-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
 
             @foreach ($activities->take($serverCount) as $activity)
-                @php $image = $activity->cover; @endphp
-                <li class="w-[82%] shrink-0 snap-start sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-3*1.25rem)/4)]">
-                    <a href="{{ route('activities.show', $activity->localSlug()) }}"
-                        class="group flex h-full flex-col overflow-hidden rounded-3xl bg-white ring-1 ring-slate-200/80 transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]
-                               shadow-[0_1px_2px_rgba(15,23,42,0.04),0_14px_36px_-24px_rgba(15,23,42,0.3)]
-                               hover:shadow-[0_28px_60px_-28px_rgba(15,23,42,0.45)]">
-
-                        {{-- RESİM --}}
-                        <div class="relative aspect-[4/3] overflow-hidden bg-slate-100">
-                            @if ($image)
-                                <x-cover-fit :src="$image->url('sm')" :alt="$activity->name" loading="lazy" decoding="async"
-                                    class="h-full w-full transition duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]" />
-                            @endif
-                            <div class="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-black/30 to-transparent"></div>
-                            <div class="absolute inset-x-3 top-3 flex flex-wrap items-center gap-1.5">
-                                <span @class(['rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide shadow-sm',
-                                              'bg-[#C62E2E] text-white' => $activity->type === 'pass', 'bg-white/95 text-slate-900' => $activity->type !== 'pass'])>
-                                    {{ $typeLabel($activity->type) }}
-                                </span>
-                                @if ($activity->audio_guide)
-                                    <span class="inline-flex items-center gap-1 rounded-full bg-slate-900/80 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur">
-                                        <svg class="size-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><path d="M4 15a2 2 0 0 1 2-2h1v7H6a2 2 0 0 1-2-2zM20 15a2 2 0 0 0-2-2h-1v7h1a2 2 0 0 0 2-2z"/></svg>
-                                        {{ __('most-popular-activities.audio') }}
-                                    </span>
-                                @endif
-                            </div>
-                        </div>
-
-                        {{-- YAZI --}}
-                        <div class="flex flex-1 flex-col p-5">
-                            @if ($activity->city)
-                                <p class="inline-flex items-center gap-1 text-xs font-medium text-slate-500">
-                                    <svg class="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
-                                    {{ $activity->city->name }}
-                                </p>
-                            @endif
-                            <h3 class="mt-1.5 text-base font-bold leading-snug text-slate-900 line-clamp-2">{{ $activity->name }}</h3>
-                            <span class="mt-auto flex items-center justify-between border-t border-slate-100 pt-4 text-sm font-semibold">
-                                <span class="text-[#C62E2E]">{{ __('most-popular-activities.cta') }}</span>
-                                <span class="grid size-8 place-items-center rounded-full bg-slate-100 text-slate-700 transition duration-300 group-hover:bg-[#C62E2E] group-hover:text-white">
-                                    <svg class="size-4 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-                                </span>
-                            </span>
-                        </div>
-                    </a>
-                </li>
+                <x-activity-card :activity="$activity" :label="$typeLabel($activity->type)" />
             @endforeach
 
-            {{-- 9. karttan sonrası: aynı kart, veri listesinden (yukarıdaki kartla aynı görünüm; birini değiştirirsen ötekini de değiştir) --}}
+            {{-- 9. karttan sonrası: aynı kart (components/activity-card), veri listesinden; birini değiştirirsen ötekini de değiştir --}}
             <template x-for="a in rest" :key="a.url">
-                <li class="w-[82%] shrink-0 snap-start sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-3*1.25rem)/4)]">
-                    <a :href="a.url"
-                        class="group flex h-full flex-col overflow-hidden rounded-3xl bg-white ring-1 ring-slate-200/80 transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]
-                               shadow-[0_1px_2px_rgba(15,23,42,0.04),0_14px_36px_-24px_rgba(15,23,42,0.3)]
-                               hover:shadow-[0_28px_60px_-28px_rgba(15,23,42,0.45)]">
-                        <div class="relative aspect-[4/3] overflow-hidden bg-slate-100">
+                <li class="ac-slot">
+                    <a :href="a.url" class="group ac">
+                        <div class="ac-media">
                             <template x-if="a.img">
                                 <div class="absolute inset-0">
-                                    <img :src="a.img" alt="" aria-hidden="true" loading="lazy" decoding="async"
-                                        class="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-70 blur-xl">
-                                    <img :src="a.img" :alt="a.name" loading="lazy" decoding="async"
-                                        class="relative h-full w-full object-contain transition duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]">
+                                    <img :src="a.img" alt="" aria-hidden="true" loading="lazy" decoding="async" class="ac-blur">
+                                    <img :src="a.img" :alt="a.name" loading="lazy" decoding="async" class="ac-img">
                                 </div>
                             </template>
-                            <div class="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-black/30 to-transparent"></div>
-                            <div class="absolute inset-x-3 top-3 flex flex-wrap items-center gap-1.5">
-                                <span :class="a.pass ? 'bg-[#C62E2E] text-white' : 'bg-white/95 text-slate-900'"
-                                    class="rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide shadow-sm" x-text="a.type"></span>
+                            <div class="ac-fade"></div>
+                            <div class="ac-badges">
+                                <span :class="a.pass ? 'ac-pass' : 'ac-std'" class="ac-type" x-text="a.type"></span>
                                 <template x-if="a.audio">
-                                    <span class="inline-flex items-center gap-1 rounded-full bg-slate-900/80 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur">
-                                        <svg class="size-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><path d="M4 15a2 2 0 0 1 2-2h1v7H6a2 2 0 0 1-2-2zM20 15a2 2 0 0 0-2-2h-1v7h1a2 2 0 0 0 2-2z"/></svg>
-                                        {{ __('most-popular-activities.audio') }}
-                                    </span>
+                                    <span class="ac-audio">{!! \App\Support\Icon::svg('audio', 'size-3', 'stroke-width="2.2"') !!}{{ __('most-popular-activities.audio') }}</span>
                                 </template>
                             </div>
                         </div>
-                        <div class="flex flex-1 flex-col p-5">
+                        <div class="ac-body">
                             <template x-if="a.city">
-                                <p class="inline-flex items-center gap-1 text-xs font-medium text-slate-500">
-                                    <svg class="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
-                                    <span x-text="a.city"></span>
-                                </p>
+                                <p class="ac-city">{!! \App\Support\Icon::svg('pin', 'size-3.5', 'stroke-width="2"') !!}<span x-text="a.city"></span></p>
                             </template>
-                            <h3 class="mt-1.5 text-base font-bold leading-snug text-slate-900 line-clamp-2" x-text="a.name"></h3>
-                            <span class="mt-auto flex items-center justify-between border-t border-slate-100 pt-4 text-sm font-semibold">
-                                <span class="text-[#C62E2E]">{{ __('most-popular-activities.cta') }}</span>
-                                <span class="grid size-8 place-items-center rounded-full bg-slate-100 text-slate-700 transition duration-300 group-hover:bg-[#C62E2E] group-hover:text-white">
-                                    <svg class="size-4 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-                                </span>
-                            </span>
+                            <h3 class="ac-title" x-text="a.name"></h3>
+                            <span class="ac-foot"><span class="text-[#C62E2E]">{{ __('most-popular-activities.cta') }}</span><span class="ac-go">{!! \App\Support\Icon::svg('arrow', 'size-4 rtl:rotate-180', 'stroke-width="2.4"') !!}</span></span>
                         </div>
                     </a>
                 </li>
             </template>
 
             {{-- SON KART: tüm aktiviteler --}}
-            <li class="w-[82%] shrink-0 snap-start sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-3*1.25rem)/4)]">
+            <li class="ac-slot">
                 <a href="{{ \App\Support\PageSections::activitiesLink() }}"
                     class="group relative flex h-full min-h-[22rem] flex-col justify-end overflow-hidden rounded-3xl bg-slate-900 p-6 text-white transition duration-500">
                     <img src="{{ $allImage }}" alt="" loading="lazy" decoding="async"

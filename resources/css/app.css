@@ -333,3 +333,133 @@ h1, h2, h3 {
 button:not(:disabled), [role="button"]:not([aria-disabled="true"]), label[for], select, summary, input[type="checkbox"], input[type="radio"], input[type="file"] {
   cursor: pointer;
 }
+
+/* Kartlarda yüzlerce kez tekrar eden uzun sınıf dizileri tek bir kısa sınıfta (görünüm aynı, HTML hafif).
+   components katmanında: kartta ayrıca verilen yardımcı sınıflar (utilities) bunları ezebilir. */
+@layer components {
+  /* çizgi ikonu (App\Support\Icon::svg): kalınlık dış <svg>'nin stroke-width'inden */
+  .is { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* Blog listesi kartı (blog/index) */
+  .bc-media { @apply relative aspect-[4/3] overflow-hidden rounded-2xl bg-slate-200 sm:rounded-[22px] ring-1 ring-slate-900/5; }
+  .bc-img { @apply h-full w-full object-cover transition duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]; }
+  .bc-shade { @apply absolute inset-0 bg-gradient-to-t from-slate-950/55 via-transparent to-transparent opacity-80 transition group-hover:opacity-100; }
+  .bc-tag { @apply absolute left-2 top-2 max-w-[85%] truncate rounded-full bg-white/90 px-2 py-0.5 text-[10px] sm:left-3 sm:top-3 sm:px-2.5 sm:py-1 sm:text-[11px] font-bold text-slate-900 backdrop-blur rtl:left-auto rtl:right-3; }
+  .bc-read { @apply absolute bottom-2 left-2 inline-flex items-center gap-1 text-[10px] sm:bottom-3 sm:left-3 sm:text-[11px] font-semibold text-white/90 rtl:left-auto rtl:right-3; }
+  .bc-go { @apply absolute bottom-3 right-3 grid size-9 translate-y-2 place-items-center rounded-full bg-white text-slate-900 opacity-0 shadow-lg transition duration-300 group-hover:translate-y-0 group-hover:opacity-100 rtl:left-3 rtl:right-auto; }
+  .bc-date { @apply mt-3.5 text-xs font-medium text-slate-400; }
+  .bc-title { @apply mt-1 line-clamp-3 text-sm font-bold sm:line-clamp-2 sm:text-[15px] leading-snug text-slate-900 transition group-hover:text-[#C62E2E]; }
+}
+
+@layer components {
+  /* Şehir sayfası banner'ındaki açılır şehir listesi (cities/show) */
+  .cp-item { @apply flex items-center gap-3.5 rounded-2xl p-2.5 transition hover:bg-slate-50; }
+  .cp-item.cp-on { @apply bg-slate-50 ring-1 ring-slate-200; }
+  .cp-flag { @apply grid size-11 shrink-0 place-items-center rounded-xl bg-slate-100 text-2xl leading-none; }
+  .cp-text { @apply min-w-0 flex-1; }
+  .cp-name { @apply block truncate text-[15px] font-bold; }
+  .cp-meta { @apply block truncate text-xs text-slate-500; }
+  .cp-check { @apply grid size-7 shrink-0 place-items-center rounded-full bg-[#C62E2E] text-white; }
+  .cp-go { @apply size-4 shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-slate-500 rtl:rotate-180; }
+}
+
+@layer components {
+  /* Gezilecek yerler › pass / kombo karşılaştırması (components/city-places): telefon kartındaki yer satırı, tablo hücresi */
+  .cmp-li { @apply flex min-w-0 items-center gap-2 rounded-xl px-2.5 py-2 text-[12px] font-semibold leading-tight; }
+  .cmp-in { @apply bg-emerald-50 text-emerald-900 ring-1 ring-emerald-100; }
+  .cmp-out { @apply bg-slate-50 text-slate-400; }
+  .cmp-yes { @apply grid size-5 shrink-0 place-items-center rounded-full bg-emerald-500 text-white; }
+  .cmp-no { @apply grid size-5 shrink-0 place-items-center; }
+  .cmp-dash { @apply h-0.5 w-3 rounded-full bg-slate-300; }
+  .cmp-td { @apply border-t border-slate-100 px-3 py-4 text-center; }
+  .cmp-tick { @apply inline-grid size-8 place-items-center rounded-full bg-gradient-to-br from-emerald-400 to-emerald-600 text-white shadow-md shadow-emerald-500/30 ring-4 ring-emerald-50; }
+  .cmp-none { @apply inline-block h-0.5 w-4 rounded-full bg-slate-200; }
+}
+
+@layer components {
+  /* Kayan aktivite kartı (components/activity-card ve most-popular-activities'in tarayıcıda çizilen kartları) */
+  .ac-slot { @apply w-[82%] shrink-0 snap-start sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-3*1.25rem)/4)]; }
+  .ac { @apply flex h-full flex-col overflow-hidden rounded-3xl bg-white ring-1 ring-slate-200/80 transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] shadow-[0_1px_2px_rgba(15,23,42,0.04),0_14px_36px_-24px_rgba(15,23,42,0.3)] hover:shadow-[0_28px_60px_-28px_rgba(15,23,42,0.45)]; }
+  .ac-media { @apply relative aspect-[4/3] overflow-hidden bg-slate-100; }
+  .ac-blur { @apply pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-70 blur-xl; }
+  .ac-img { @apply relative h-full w-full object-contain transition duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]; }
+  .ac-fade { @apply pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-black/30 to-transparent; }
+  .ac-badges { @apply absolute inset-x-3 top-3 flex flex-wrap items-center gap-1.5; }
+  .ac-type { @apply rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide shadow-sm; }
+  .ac-pass { @apply bg-[#C62E2E] text-white; }
+  .ac-std { @apply bg-white/95 text-slate-900; }
+  .ac-audio { @apply inline-flex items-center gap-1 rounded-full bg-slate-900/80 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur; }
+  .ac-body { @apply flex flex-1 flex-col p-5; }
+  .ac-city { @apply inline-flex items-center gap-1 text-xs font-medium text-slate-500; }
+  .ac-title { @apply mt-1.5 text-base font-bold leading-snug text-slate-900 line-clamp-2; }
+  .ac-foot { @apply mt-auto flex items-center justify-between border-t border-slate-100 pt-4 text-sm font-semibold; }
+  .ac-go { @apply grid size-8 place-items-center rounded-full bg-slate-100 text-slate-700 transition duration-300 group-hover:bg-[#C62E2E] group-hover:text-white; }
+}
+
+@layer components {
+  /* Hava durumu bölümü: 7 günlük listenin satırı (components/weather-section) */
+  .wd { @apply grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-4 rounded-2xl px-3 py-2.5 text-left transition sm:grid-cols-[8rem_minmax(0,1fr)_auto_auto] rtl:text-right; }
+  .wd-on { @apply bg-white/[0.09] ring-1 ring-amber-300/40; }
+  .wd-off { @apply hover:bg-white/[0.05]; }
+  .wd-name { @apply truncate text-sm font-bold capitalize; }
+  .wd-mid { @apply hidden min-w-0 items-center gap-2 sm:flex; }
+  .wd-cond { @apply truncate text-sm text-white/55; }
+  .wd-rain { @apply shrink-0 rounded-full bg-sky-400/15 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-sky-300; }
+  .wd-temp { @apply w-20 text-right text-sm tabular-nums rtl:text-left; }
+}
+
+@layer components {
+  /* Partner şeridi logosu (partials/partners-strip) */
+  .pt-item { @apply grid h-28 w-60 place-items-center rounded-3xl bg-slate-50 px-8 ring-1 ring-slate-200/70 transition duration-300 hover:-translate-y-0.5 hover:bg-white hover:shadow-[0_14px_30px_-18px_rgba(15,23,42,0.35)]; }
+  .pt-logo { @apply max-h-14 w-auto max-w-full object-contain transition duration-300 group-hover:scale-105; }
+
+  /* Kısa bağlantı kutusu (partials/link-groups) */
+  .lg-li { @apply flex gap-2 text-[15px] leading-snug; }
+  .lg-dot { @apply mt-2 size-1.5 shrink-0 rounded-full bg-[#C62E2E]; }
+  .lg-a { @apply font-semibold text-slate-700 transition hover:text-[#C62E2E]; }
+  .lg-chip { @apply inline-flex items-center rounded-full bg-white px-3.5 py-1.5 text-sm font-semibold text-slate-700 ring-1 ring-slate-200 transition hover:text-[#C62E2E] hover:ring-slate-300; }
+}
+
+@layer components {
+  /* Sayfa üstlerindeki sosyal medya ikonları (components/social-follow) */
+  .sf-ring { @apply absolute inset-0 rounded-lg ring-2 ring-white/60 @[24rem]:rounded-xl; }
+  .sf-a { @apply relative grid size-[30px] place-items-center rounded-lg @[24rem]:size-9 @[24rem]:rounded-xl @[28rem]:size-10 text-white ring-1 ring-white/20 transition duration-300 hover:scale-110 hover:[animation:none]; }
+  .sf-svg { @apply size-[15px] @[24rem]:size-4 @[28rem]:size-[18px]; }
+}
+
+@layer components {
+  /* SSS akordeonu (components/faq): durum li'de (faq-on açık, faq-off kapalı; Alpine'den önce ikisi de yok) */
+  .faq-li { @apply overflow-hidden rounded-2xl bg-white ring-1 transition duration-300; }
+  .faq-li.faq-on { @apply ring-[#C62E2E]/30 shadow-[0_18px_40px_-24px_rgba(198,46,46,0.45)]; }
+  .faq-li.faq-off { @apply ring-slate-200/80 hover:ring-slate-300; }
+  .faq-btn { @apply flex w-full items-center gap-4 px-5 py-4 text-left sm:px-6 sm:py-5 rtl:text-right; }
+  .faq-num { @apply grid size-8 shrink-0 place-items-center rounded-full text-xs font-extrabold transition; }
+  .faq-on .faq-num { @apply bg-[#C62E2E] text-white; }
+  .faq-off .faq-num { @apply bg-slate-100 text-slate-500; }
+  .faq-q { @apply flex-1 text-base font-semibold text-slate-900 sm:text-[17px]; }
+  .faq-x { @apply grid size-8 shrink-0 place-items-center rounded-full ring-1 ring-slate-200 transition duration-300; }
+  .faq-on .faq-x { @apply rotate-45 bg-slate-900 text-white ring-slate-900; }
+  .faq-off .faq-x { @apply text-slate-500; }
+  .faq-body { @apply grid transition-[grid-template-rows] duration-300 ease-out; }
+  .faq-on .faq-body { @apply grid-rows-[1fr]; }
+  .faq-off .faq-body { @apply grid-rows-[0fr]; }
+  .faq-a { @apply px-5 pb-5 text-[15px] leading-relaxed text-slate-600 sm:pl-[4.5rem] sm:pr-16 sm:pb-6 rtl:sm:pl-16 rtl:sm:pr-[4.5rem]; }
+}
+
+@layer components {
+  /* Blog yazısındaki "Editörün seçtikleri" aktivite kartı (blog/show, birden çok aktivite) */
+  .bp-card { @apply flex flex-col overflow-hidden rounded-[22px] bg-white/[0.05] ring-1 ring-white/10 backdrop-blur transition duration-300 hover:-translate-y-1 hover:bg-white/[0.08] hover:ring-white/20; }
+  .bp-media { @apply relative block aspect-[16/9] overflow-hidden bg-slate-800; }
+  .bp-img { @apply absolute inset-0 h-full w-full object-contain transition duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]; }
+  .bp-shade { @apply absolute inset-0 bg-gradient-to-t from-[#0F1420]/70 via-transparent to-transparent; }
+  .bp-num { @apply absolute left-4 top-4 grid size-9 place-items-center rounded-full bg-white/90 text-sm font-extrabold tabular-nums text-slate-900 shadow-lg rtl:left-auto rtl:right-4; }
+  .bp-city { @apply absolute bottom-3 left-4 inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-[0.16em] text-white/85 rtl:left-auto rtl:right-4; }
+  .bp-body { @apply flex flex-1 flex-col p-5 lg:p-6; }
+  .bp-h { @apply line-clamp-2 text-lg font-extrabold leading-snug tracking-[-0.01em] lg:text-xl; }
+  .bp-chip { @apply rounded-full px-2.5 py-1 text-[11px] font-bold ring-1; }
+  .bp-star { @apply bg-amber-400/15 text-amber-300 ring-amber-300/25; }
+  .bp-plain { @apply bg-white/[0.07] text-white/80 ring-white/10; }
+  .bp-acts { @apply mt-auto flex flex-wrap items-center gap-2.5 pt-5; }
+  .bp-see { @apply inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#C62E2E] px-5 text-sm font-bold text-white shadow-[0_14px_30px_-12px_rgba(198,46,46,0.9)] transition hover:bg-[#A82424]; }
+  .bp-buy { @apply inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-gradient-to-r px-5 text-sm font-extrabold transition; }
+}

@@ -161,6 +161,8 @@
 
     {{-- Dil değişince sayfa aynı yerde kalsın: kodu resources/js/components.js'te (önbelleğe alınır) --}}
 
+    {{-- Kartlarda tekrar eden ikonların çizimi bir kez (App\Support\Icon): sayfada kullanılanlar; en sonda, hepsi çizildikten sonra --}}
+    {!! \App\Support\Icon::sprite() !!}
 </body>
 
 </html>

@@ -43,6 +43,18 @@ async function swap(url, { push = true, link = null } = {}) {
         const wait = 380 - (performance.now() - started);
         if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
         root.replaceWith(document.importNode(next, true));
+        // yeni alandaki ikonların çizimi (App\Support\Icon: sayfa sonundaki #ts-icons) bu sayfada yoksa eklenir
+        const icons = doc.getElementById('ts-icons');
+        if (icons) {
+            let mine = document.getElementById('ts-icons');
+            if (!mine) {
+                mine = document.importNode(icons, false);
+                document.body.appendChild(mine);
+            }
+            icons.querySelectorAll('symbol').forEach((symbol) => {
+                if (!document.getElementById(symbol.id)) mine.appendChild(document.importNode(symbol, true));
+            });
+        }
         document.title = doc.title;
         for (const selector of ['meta[name="description"]', 'link[rel="canonical"]']) {
             const fresh = doc.querySelector(selector);

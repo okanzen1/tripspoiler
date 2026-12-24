@@ -3,6 +3,7 @@ import './track';
 import './swap-tabs';
 import './local-time';
 import './components';
+import './pickers';
 import './blog-post';
 import './social-icons';
 import './mobile-menu';

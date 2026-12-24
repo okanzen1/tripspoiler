@@ -73,8 +73,9 @@
             $activity->audio_guide ? [__('activity-show.audio'), false] : null,
         ]));
     };
-    $extIcon = '<svg class="size-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg>';
-    $arrowIcon = '<svg class="size-4 shrink-0 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+    // ikonlar sayfada bir kez çizilir, düğmelerde <use> (App\Support\Icon)
+    $extIcon = \App\Support\Icon::svg('ext', 'size-3.5 shrink-0', 'stroke-width="2.2"');
+    $arrowIcon = \App\Support\Icon::svg('arrow', 'size-4 shrink-0 rtl:rotate-180', 'stroke-width="2.4"');
     $blogIndexUrl = $blog->city ? route('blog.city', ['city' => $blog->city->slug]) : route('blog.index');
 
     // Yazar: TripSpoiler Editör Ekibi (uydurma kişi yok); Hakkımızda sayfasındaki "nasıl araştırıyoruz" bölümüne bağlanır.
@@ -545,39 +546,32 @@
                             </div>
 
                             <div class="mt-6 grid gap-4 sm:mt-8 md:grid-cols-2 lg:gap-6">
+                                {{-- kart sınıfları resources/css/app.css (.bp-…) --}}
                                 @foreach ($blog->activities as $activity)
-                                    <div class="group flex flex-col overflow-hidden rounded-[22px] bg-white/[0.05] ring-1 ring-white/10 backdrop-blur transition duration-300 hover:-translate-y-1 hover:bg-white/[0.08] hover:ring-white/20">
-                                        <a href="{{ $activityUrl($activity) }}" class="relative block aspect-[16/9] overflow-hidden bg-slate-800">
-                                            <x-cover-fit :src="$activity->cover?->url() ?? asset('images/all-activities-cover.webp')" :alt="$activity->name" loading="lazy" decoding="async"
-                                                class="absolute inset-0 h-full w-full transition duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]" />
-                                            <span class="absolute inset-0 bg-gradient-to-t from-[#0F1420]/70 via-transparent to-transparent"></span>
-                                            <span class="absolute left-4 top-4 grid size-9 place-items-center rounded-full bg-white/90 text-sm font-extrabold tabular-nums text-slate-900 shadow-lg rtl:left-auto rtl:right-4">{{ $loop->iteration }}</span>
+                                    <div class="group bp-card">
+                                        <a href="{{ $activityUrl($activity) }}" class="bp-media">
+                                            @php $cover = $activity->cover?->url() ?? asset('images/all-activities-cover.webp'); @endphp
+                                            <img src="{{ $cover }}" alt="" aria-hidden="true" loading="lazy" decoding="async" class="ac-blur">
+                                            <img src="{{ $cover }}" alt="{{ $activity->name }}" loading="lazy" decoding="async" class="bp-img">
+                                            <span class="bp-shade"></span>
+                                            <span class="bp-num">{{ $loop->iteration }}</span>
                                             @if ($activity->city)
-                                                <span class="absolute bottom-3 left-4 inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-[0.16em] text-white/85 rtl:left-auto rtl:right-4">
-                                                    <svg class="size-3.5 shrink-0 text-[#FF8A8C]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.4 7-11a7 7 0 1 0-14 0c0 5.6 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
-                                                    {{ $activity->city->name }}
-                                                </span>
+                                                <span class="bp-city">{!! \App\Support\Icon::svg('pin2', 'size-3.5 shrink-0 text-[#FF8A8C]', 'stroke-width="2"') !!}{{ $activity->city->name }}</span>
                                             @endif
                                         </a>
-                                        <div class="flex flex-1 flex-col p-5 lg:p-6">
-                                            <h3 class="line-clamp-2 text-lg font-extrabold leading-snug tracking-[-0.01em] lg:text-xl">
-                                                <a href="{{ $activityUrl($activity) }}" class="transition hover:text-[#FF8A8C]">{{ $activity->name }}</a>
-                                            </h3>
+                                        <div class="bp-body">
+                                            <h3 class="bp-h"><a href="{{ $activityUrl($activity) }}" class="transition hover:text-[#FF8A8C]">{{ $activity->name }}</a></h3>
                                             @if ($chips = array_slice($activityChips($activity), 0, 3))
                                                 <ul class="mt-3 flex flex-wrap gap-2">
                                                     @foreach ($chips as [$chip, $star])
-                                                        <li @class(['rounded-full px-2.5 py-1 text-[11px] font-bold ring-1', 'bg-amber-400/15 text-amber-300 ring-amber-300/25' => $star, 'bg-white/[0.07] text-white/80 ring-white/10' => !$star])>{{ $chip }}</li>
+                                                        <li class="bp-chip {{ $star ? 'bp-star' : 'bp-plain' }}">{{ $chip }}</li>
                                                     @endforeach
                                                 </ul>
                                             @endif
-                                            <div class="mt-auto flex flex-wrap items-center gap-2.5 pt-5">
-                                                <a href="{{ $activityUrl($activity) }}" class="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#C62E2E] px-5 text-sm font-bold text-white shadow-[0_14px_30px_-12px_rgba(198,46,46,0.9)] transition hover:bg-[#A82424]">
-                                                    {{ __('blog.see_details') }} {!! $arrowIcon !!}
-                                                </a>
+                                            <div class="bp-acts">
+                                                <a href="{{ $activityUrl($activity) }}" class="bp-see">{{ __('blog.see_details') }} {!! $arrowIcon !!}</a>
                                                 @if ($activity->affiliate_url)
-                                                    <a href="{{ $activity->affiliate_url }}" target="_blank" rel="nofollow sponsored noopener" class="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-gradient-to-r {{ $buyTone($activity) }} px-5 text-sm font-extrabold  transition">
-                                                        {{ __('blog.buy_tickets') }} <x-deal-pill :activity="$activity" /> {!! $extIcon !!}
-                                                    </a>
+                                                    <a href="{{ $activity->affiliate_url }}" target="_blank" rel="nofollow sponsored noopener" class="bp-buy {{ $buyTone($activity) }}">{{ __('blog.buy_tickets') }} <x-deal-pill :activity="$activity" /> {!! $extIcon !!}</a>
                                                 @endif
                                             </div>
                                         </div>

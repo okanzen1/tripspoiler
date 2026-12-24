@@ -44,30 +44,22 @@
         {{-- SAĞ: AKORDEON --}}
         <div class="lg:col-span-8" x-data="{ active: 0 }">
             <ul class="space-y-3">
+                {{-- açık / kapalı görünüm li'deki tek sınıftan (faq-on / faq-off), sınıflar resources/css/app.css (.faq-…).
+                     Alpine başlamadan önce durum sınıfı yok: eskisi gibi hepsi açık görünür --}}
                 @foreach ($faqs as $faq)
-                    <li class="overflow-hidden rounded-2xl bg-white ring-1 transition duration-300"
-                        :class="active === {{ $loop->index }} ? 'ring-[#C62E2E]/30 shadow-[0_18px_40px_-24px_rgba(198,46,46,0.45)]' : 'ring-slate-200/80 hover:ring-slate-300'">
+                    <li class="faq-li" :class="active === {{ $loop->index }} ? 'faq-on' : 'faq-off'">
                         <h3>
                             <button type="button" @click="active = active === {{ $loop->index }} ? null : {{ $loop->index }}"
-                                :aria-expanded="active === {{ $loop->index }}" aria-controls="faq-{{ $faq->id }}"
-                                class="flex w-full items-center gap-4 px-5 py-4 text-left sm:px-6 sm:py-5 rtl:text-right">
-                                <span class="grid size-8 shrink-0 place-items-center rounded-full text-xs font-extrabold transition"
-                                    :class="active === {{ $loop->index }} ? 'bg-[#C62E2E] text-white' : 'bg-slate-100 text-slate-500'">{{ sprintf('%02d', $loop->iteration) }}</span>
-                                <span class="flex-1 text-base font-semibold text-slate-900 sm:text-[17px]">{{ $faq->getTranslation('question', $locale) }}</span>
-                                <span class="grid size-8 shrink-0 place-items-center rounded-full ring-1 ring-slate-200 transition duration-300"
-                                    :class="active === {{ $loop->index }} ? 'rotate-45 bg-slate-900 text-white ring-slate-900' : 'text-slate-500'">
-                                    <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>
-                                </span>
+                                :aria-expanded="active === {{ $loop->index }}" aria-controls="faq-{{ $faq->id }}" class="faq-btn">
+                                <span class="faq-num">{{ sprintf('%02d', $loop->iteration) }}</span>
+                                <span class="faq-q">{{ $faq->getTranslation('question', $locale) }}</span>
+                                <span class="faq-x">{!! \App\Support\Icon::svg('plus', 'size-4', 'stroke-width="2.4"') !!}</span>
                             </button>
                         </h3>
                         {{-- yükseklik geçişi: grid satırı 0fr ↔ 1fr --}}
-                        <div id="faq-{{ $faq->id }}" class="grid transition-[grid-template-rows] duration-300 ease-out"
-                            :class="active === {{ $loop->index }} ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'"
-                            @class(['grid-rows-[1fr]' => $loop->first, 'grid-rows-[0fr]' => !$loop->first])>
+                        <div id="faq-{{ $faq->id }}" class="faq-body">
                             <div class="overflow-hidden">
-                                <p class="px-5 pb-5 text-[15px] leading-relaxed text-slate-600 sm:pl-[4.5rem] sm:pr-16 sm:pb-6 rtl:sm:pl-16 rtl:sm:pr-[4.5rem]">
-                                    {{ $faq->getTranslation('answer', $locale) }}
-                                </p>
+                                <p class="faq-a">{{ $faq->getTranslation('answer', $locale) }}</p>
                             </div>
                         </div>
                     </li>

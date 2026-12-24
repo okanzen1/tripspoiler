@@ -355,3 +355,13 @@ window.reviewModal = (config) => {
     } catch (err) {}
 })();
 
+
+// Partner şeridi (partials/partners-strip): sonsuz kayma için listenin ikinci kopyası burada eklenir (HTML'de bir kez yazılır).
+// Kopya ekran okuyucudan gizli, sekme tuşuyla gelinmez (eskiden sunucuda yazılan ikinci kopya da böyleydi)
+document.querySelectorAll('[data-partners-copy]').forEach((list) => {
+    const copy = list.cloneNode(true);
+    copy.removeAttribute('data-partners-copy');
+    copy.setAttribute('aria-hidden', 'true');
+    copy.querySelectorAll('li > *').forEach((item) => item.setAttribute('tabindex', '-1'));
+    list.after(copy);
+});

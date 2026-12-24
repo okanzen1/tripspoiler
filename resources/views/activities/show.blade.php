@@ -44,12 +44,13 @@
 
     // Masaüstü mozaik: ilk resim büyük, yanında en fazla 4 küçük
     $mosaic = $images->take(5);
+    // galerinin masaüstü mozaiği (telefonda kaydırmalı liste; aynı bağlantılar)
     $spans = match ($mosaic->count()) {
-        1 => ['col-span-4 row-span-2'],
-        2 => ['col-span-2 row-span-2', 'col-span-2 row-span-2'],
-        3 => ['col-span-2 row-span-2', 'col-span-2', 'col-span-2'],
-        4 => ['col-span-2 row-span-2', 'col-span-2', '', ''],
-        default => ['col-span-2 row-span-2', '', '', '', ''],
+        1 => ['md:col-span-4 md:row-span-2'],
+        2 => ['md:col-span-2 md:row-span-2', 'md:col-span-2 md:row-span-2'],
+        3 => ['md:col-span-2 md:row-span-2', 'md:col-span-2', 'md:col-span-2'],
+        4 => ['md:col-span-2 md:row-span-2', 'md:col-span-2', '', ''],
+        default => ['md:col-span-2 md:row-span-2', '', '', '', ''],
     };
 
     // TouristTrip: aktivite bir deneyim (bilet, tur, şehir kartı); yer (TouristAttraction) değil. Product kullanılmaz:
@@ -151,40 +152,30 @@
 
                     {{-- GALERİ --}}
                     @if ($images->isNotEmpty())
-                        {{-- telefon: kaydırmalı, sayaçlı --}}
-                        <div class="-mx-4 md:hidden" x-data="{ i: 1, n: {{ $images->count() }} }">
-                            <div class="relative">
-                                <div x-ref="track" @scroll.throttle.80ms="i = Math.round($el.scrollLeft / $el.clientWidth) + 1"
-                                    class="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                                    @foreach ($images as $image)
-                                        <a href="{{ $image->url() }}" data-fancybox="activity-gallery" class="relative block aspect-[4/3] w-full shrink-0 snap-center overflow-hidden bg-slate-900">
-                                            <x-cover-fit :src="$image->url()" :alt="$name" :fetchpriority="$loop->first ? 'high' : null" :loading="$loop->first ? null : 'lazy'" decoding="async"
-                                                class="h-full w-full" />
-                                        </a>
-                                    @endforeach
-                                </div>
-                                @if ($images->count() > 1)
-                                    <span class="pointer-events-none absolute bottom-3 right-4 rounded-full bg-slate-950/70 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur" x-text="i + ' / ' + n">1 / {{ $images->count() }}</span>
-                                @endif
+                        {{-- Tek liste (eskiden telefon ve masaüstü için iki ayrı kopya): telefonda kaydırmalı + sayaçlı,
+                             masaüstünde mozaik (ilk 5 resim; gerisi gizli ama büyük görünümde gezilir). Masaüstünde ilk resimden
+                             sonrakiler küçük kopyadan (sm) gelir, telefonda büyük resim: <picture> --}}
+                        <div class="relative -mx-4 md:mx-0" x-data="{ i: 1, n: {{ $images->count() }} }">
+                            <div x-ref="track" @scroll.throttle.80ms="i = Math.round($el.scrollLeft / $el.clientWidth) + 1"
+                                class="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:grid md:h-[460px] md:grid-cols-4 md:grid-rows-2 md:gap-2 md:overflow-hidden md:rounded-[28px] lg:h-[500px]">
+                                @foreach ($images as $image)
+                                    @php
+                                        $full = $image->url();
+                                        $small = $loop->first ? null : $image->url('sm');
+                                    @endphp
+                                    <a href="{{ $full }}" data-fancybox="activity-gallery" class="group relative block aspect-[4/3] w-full shrink-0 snap-center overflow-hidden bg-slate-900 md:aspect-auto md:w-auto {{ $spans[$loop->index] ?? 'md:hidden' }}">
+                                        {{-- components/cover-fit ile aynı: bulanık zemin + resmin tamamı --}}
+                                        <picture class="contents">@if ($small)<source media="(min-width: 768px)" srcset="{{ $small }}">@endif<img src="{{ $full }}" alt="" aria-hidden="true" loading="lazy" decoding="async" class="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-70 blur-xl"></picture>
+                                        <picture class="contents">@if ($small)<source media="(min-width: 768px)" srcset="{{ $small }}">@endif<img src="{{ $full }}" alt="{{ $name }}" @if ($loop->first) fetchpriority="high" @else loading="lazy" @endif decoding="async"
+                                            class="relative h-full w-full object-contain transition duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"></picture>
+                                        <span class="absolute inset-0 bg-slate-950/0 transition group-hover:bg-slate-950/10"></span>
+                                    </a>
+                                @endforeach
                             </div>
-                        </div>
-
-                        {{-- masaüstü: mozaik --}}
-                        <div class="relative hidden h-[460px] grid-cols-4 grid-rows-2 gap-2 overflow-hidden rounded-[28px] md:grid lg:h-[500px]">
-                            @foreach ($mosaic as $image)
-                                <a href="{{ $image->url() }}" data-fancybox="activity-gallery-desktop" class="group relative overflow-hidden bg-slate-900 {{ $spans[$loop->index] ?? '' }}">
-                                    <x-cover-fit :src="$loop->first ? $image->url() : $image->url('sm')" :alt="$name" :fetchpriority="$loop->first ? 'high' : null" :loading="$loop->first ? null : 'lazy'" decoding="async"
-                                        class="h-full w-full transition duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]" />
-                                    <span class="absolute inset-0 bg-slate-950/0 transition group-hover:bg-slate-950/10"></span>
-                                </a>
-                            @endforeach
-                            {{-- mozaiğe sığmayanlar da büyük görünümde gezilsin --}}
-                            @foreach ($images->slice(5) as $image)
-                                <a href="{{ $image->url() }}" data-fancybox="activity-gallery-desktop" class="hidden" aria-hidden="true" tabindex="-1"></a>
-                            @endforeach
                             @if ($images->count() > 1)
+                                <span class="pointer-events-none absolute bottom-3 right-4 rounded-full bg-slate-950/70 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur md:hidden" x-text="i + ' / ' + n">1 / {{ $images->count() }}</span>
                                 <button type="button" data-open-gallery
-                                    class="absolute bottom-4 right-4 inline-flex items-center gap-2 rounded-xl bg-white/95 px-4 py-2.5 text-sm font-semibold text-slate-900 shadow-lg ring-1 ring-slate-200 backdrop-blur transition hover:bg-white rtl:left-4 rtl:right-auto">
+                                    class="absolute bottom-4 right-4 hidden items-center gap-2 rounded-xl bg-white/95 px-4 py-2.5 text-sm font-semibold text-slate-900 shadow-lg ring-1 ring-slate-200 backdrop-blur transition hover:bg-white md:inline-flex rtl:left-4 rtl:right-auto">
                                     <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>
                                     {{ __('activity-show.all_photos') }} · {{ $images->count() }}
                                 </button>
@@ -451,10 +442,9 @@
             if (!window.Fancybox) return;
             const options = { dragToClose: true, Thumbs: { type: 'classic' }, Toolbar: { display: { left: ['infobar'], right: ['close'] } } };
             Fancybox.bind('[data-fancybox="activity-gallery"]', options);
-            Fancybox.bind('[data-fancybox="activity-gallery-desktop"]', options);
             // "Tüm fotoğraflar": galeriyi ilk resimden aç
             document.querySelector('[data-open-gallery]')?.addEventListener('click', () => {
-                document.querySelector('[data-fancybox="activity-gallery-desktop"]')?.click();
+                document.querySelector('[data-fancybox="activity-gallery"]')?.click();
             });
         });
     </script>

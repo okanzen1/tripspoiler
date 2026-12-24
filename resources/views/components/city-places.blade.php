@@ -69,7 +69,7 @@
                                             </span>
                                             @if ($isBest)
                                                 <span class="inline-flex items-center gap-1 rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-extrabold text-slate-900">
-                                                    <svg class="size-3" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>
+                                                    {!! \App\Support\Icon::solid('star', 'size-3') !!}
                                                     {{ __('attraction-page.compare_best') }}
                                                 </span>
                                             @endif
@@ -88,12 +88,12 @@
                                 <ul class="mt-3 grid grid-cols-2 gap-2">
                                     @foreach ($columns as $col)
                                         @php $in = $bundle->attractions->contains('id', $col->id); @endphp
-                                        <li @class(['flex min-w-0 items-center gap-2 rounded-xl px-2.5 py-2 text-[12px] font-semibold leading-tight',
-                                            'bg-emerald-50 text-emerald-900 ring-1 ring-emerald-100' => $in, 'bg-slate-50 text-slate-400' => !$in])>
+                                        {{-- hücre sınıfları resources/css/app.css (.cmp-…): 6 yer × her ürün, kısa yazılır --}}
+                                        <li class="cmp-li {{ $in ? 'cmp-in' : 'cmp-out' }}">
                                             @if ($in)
-                                                <span class="grid size-5 shrink-0 place-items-center rounded-full bg-emerald-500 text-white"><svg class="size-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+                                                <span class="cmp-yes">{!! \App\Support\Icon::svg('check', 'size-3', 'stroke-width="3.5"') !!}</span>
                                             @else
-                                                <span class="grid size-5 shrink-0 place-items-center"><span class="h-0.5 w-3 rounded-full bg-slate-300"></span></span>
+                                                <span class="cmp-no"><span class="cmp-dash"></span></span>
                                             @endif
                                             <span class="min-w-0 break-words">{{ $col->name }}</span>
                                             <span class="sr-only">{{ $in ? __('attraction-page.compare_yes') : __('attraction-page.compare_no') }}</span>
@@ -150,7 +150,7 @@
                                                             </span>
                                                             @if ($isBest)
                                                                 <span class="inline-flex items-center gap-1 rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-extrabold text-slate-900">
-                                                                    <svg class="size-3" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>
+                                                                    {!! \App\Support\Icon::solid('star', 'size-3') !!}
                                                                     {{ __('attraction-page.compare_best') }}
                                                                 </span>
                                                             @endif
@@ -160,11 +160,11 @@
                                                 </a>
                                             </th>
                                             @foreach ($columns as $col)
-                                                <td class="border-t border-slate-100 px-3 py-4 text-center">
+                                                <td class="cmp-td">
                                                     @if ($bundle->attractions->contains('id', $col->id))
-                                                        <span class="inline-grid size-8 place-items-center rounded-full bg-gradient-to-br from-emerald-400 to-emerald-600 text-white shadow-md shadow-emerald-500/30 ring-4 ring-emerald-50" aria-label="✓"><svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+                                                        <span class="cmp-tick" aria-label="✓">{!! \App\Support\Icon::svg('check', 'size-4', 'stroke-width="3.2"') !!}</span>
                                                     @else
-                                                        <span class="inline-block h-0.5 w-4 rounded-full bg-slate-200" aria-label="—"></span>
+                                                        <span class="cmp-none" aria-label="—"></span>
                                                     @endif
                                                 </td>
                                             @endforeach

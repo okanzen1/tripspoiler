@@ -17,16 +17,14 @@
                 @if ($group['list'] ?? false)
                     <ul class="mt-2.5 grid gap-x-8 gap-y-2 sm:grid-cols-2">
                         @foreach ($group['links'] as [$href, $text])
-                            <li class="flex gap-2 text-[15px] leading-snug">
-                                <span class="mt-2 size-1.5 shrink-0 rounded-full bg-[#C62E2E]" aria-hidden="true"></span>
-                                <a href="{{ $href }}" class="font-semibold text-slate-700 transition hover:text-[#C62E2E]">{{ $text }}</a>
-                            </li>
+                            {{-- sınıflar resources/css/app.css (.lg-…): yüzlerce bağlantıda kısa kalsın --}}
+                            <li class="lg-li"><span class="lg-dot" aria-hidden="true"></span><a href="{{ $href }}" class="lg-a">{{ $text }}</a></li>
                         @endforeach
                     </ul>
                 @else
                     <ul class="mt-2.5 flex flex-wrap gap-2">
                         @foreach ($group['links'] as [$href, $text])
-                            <li><a href="{{ $href }}" class="inline-flex items-center rounded-full bg-white px-3.5 py-1.5 text-sm font-semibold text-slate-700 ring-1 ring-slate-200 transition hover:text-[#C62E2E] hover:ring-slate-300">{{ $text }}</a></li>
+                            <li><a href="{{ $href }}" class="lg-chip">{{ $text }}</a></li>
                         @endforeach
                     </ul>
                 @endif
