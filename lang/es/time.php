@@ -25,6 +25,7 @@ return [
     'timezone' => 'Zona horaria',
     'day_length' => 'Duración del día',
     'page_city_title' => 'Hora en :city: hora local y diferencia horaria | TripSpoiler',
+    'page_city_title_short' => 'Hora en :city | TripSpoiler',
     'page_city_description' => '¿Qué hora es en :city ahora? Hora local en directo, diferencia contigo, amanecer y atardecer y conversor de zonas horarias.',
     'page_meta_title' => 'Hora local y conversor de zonas | TripSpoiler',
     'page_meta_description' => '¿Qué hora es en tu destino? Hora local en directo, calculadora de diferencia horaria y planificador.',

@@ -19,6 +19,7 @@ return [
     'index_meta_description' => 'Feriados :year de :count países: datas, dias da semana e feriadões. Planeje sua viagem em torno dos feriados.',
     'title' => 'Feriados :year: :country',
     'meta_title' => 'Feriados :year: :country – datas e feriadões',
+    'meta_title_short' => 'Feriados :year: :country',
     'meta_description' => 'Todos os :count feriados de :country em :year com datas e dias da semana, além de feriadões e pontes para planejar sua viagem.',
     'intro' => ':country tem :count feriados em :year.',
     'next' => 'Próximo feriado',

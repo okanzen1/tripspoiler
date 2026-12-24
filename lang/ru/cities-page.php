@@ -3,6 +3,7 @@
 // Şehirler sayfası (cities/show)
 return [
     'meta_title' => 'Путеводитель по :city: что посмотреть, где поесть и советы | TripSpoiler',
+    'meta_title_short' => 'Путеводитель по :city: что посмотреть | TripSpoiler',
     'default_title' => 'Путеводитель по :city',
     'default_description' => 'Всё для поездки в :city: что посмотреть, где поесть и остановиться, как передвигаться, лучшие билеты и туры.',
     'eyebrow' => 'Путеводитель',

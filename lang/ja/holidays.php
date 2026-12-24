@@ -19,6 +19,7 @@ return [
     'index_meta_description' => ':count か国の:year年の祝日：日付・曜日・連休。祝日に合わせて旅行を計画しましょう。',
     'title' => ':countryの祝日 :year年',
     'meta_title' => ':countryの祝日 :year年：日付と連休一覧',
+    'meta_title_short' => ':countryの祝日 :year年',
     'meta_description' => ':year年の:countryの祝日:count日の日付と曜日、旅行計画に役立つ連休と休暇を取るべき日。',
     'intro' => ':countryの:year年の祝日は:count日です。',
     'next' => '次の祝日',

@@ -16,6 +16,7 @@ return [
     'index_meta_description' => ':count个城市之间的距离、大致飞行时间和时差。选择两个城市进行比较。',
     'title' => ':from – :to',
     'meta_title' => ':from到:to：距离、飞行时间和时差',
+    'meta_title_short' => ':from到:to：距离和飞行时间',
     'meta_description' => ':from到:to的直线距离为:km公里（:mi英里）。大致飞行时间、时差和最佳通话时间。',
     'distance' => '距离',
     'straight' => '直线距离',

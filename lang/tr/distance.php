@@ -16,6 +16,7 @@ return [
     'index_meta_description' => ':count şehir arasında uzaklık, yaklaşık uçuş süresi ve saat farkı. İki şehir seç, karşılaştır.',
     'title' => ':from – :to',
     'meta_title' => ':from – :to: Uzaklık, Uçuş Süresi ve Saat Farkı',
+    'meta_title_short' => ':from – :to: Uzaklık ve Uçuş Süresi',
     'meta_description' => ':from – :to arası kuş uçuşu :km km (:mi mil). Yaklaşık uçuş süresi, saat farkı ve aramak için en uygun saatler.',
     'distance' => 'Uzaklık',
     'straight' => 'kuş uçuşu',

@@ -11,8 +11,12 @@
     $today = now()->startOfDay();
 @endphp
 
-@section('title', __('holidays.meta_title', ['country' => $name, 'year' => $year]) . ' | TripSpoiler')
+@section('title', \App\Support\SeoTitle::pick(__('holidays.meta_title', ['country' => $name, 'year' => $year]) . ' | TripSpoiler', __('holidays.meta_title_short', ['country' => $name, 'year' => $year]) . ' | TripSpoiler'))
 @section('meta_description', __('holidays.meta_description', ['country' => $name, 'year' => $year, 'count' => $count]))
+{{-- paylaşım resmi: o ülkedeki şehirlerimizden en kalabalığının kendi banner'ı; yoksa layout'un zinciri --}}
+@if ($ogCity = \App\Models\PageBanner::cityImage($cities->sortByDesc('population')->pluck('id')))
+    @section('og_image', $ogCity)
+@endif
 {{-- Google'a yalnızca sitede şehri olan ülkelerin sayfaları (App\Support\Holidays::isIndexed): diğerleri açılır ama dizine girmez --}}
 @if (!($indexed ?? true))
     @section('robots', 'noindex, follow')

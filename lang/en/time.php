@@ -25,6 +25,7 @@ return [
     'timezone' => 'Time zone',
     'day_length' => 'Day length',
     'page_city_title' => 'Time in :city now: local time & time difference | TripSpoiler',
+    'page_city_title_short' => 'Time in :city now | TripSpoiler',
     'page_city_description' => 'What time is it in :city now? Live local time, the time difference with you, sunrise and sunset, and a time zone converter.',
     'page_meta_title' => 'Local time & time zone converter | TripSpoiler',
     'page_meta_description' => 'What time is it in your destination? Live local time, a time difference calculator and a meeting planner.',

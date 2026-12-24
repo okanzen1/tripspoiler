@@ -26,7 +26,7 @@ use Throwable;
 class PageCache
 {
     /** Önbelleğe giren sayfalar (route adı) */
-    private const ROUTES = ['home', 'activities.show', 'activities.city', 'attractions.show', 'blog.show', 'blog.news', 'blog.city', 'cities.show', 'about', 'privacy', 'widgets'];
+    private const ROUTES = ['home', 'activities.show', 'activities.city', 'attractions.show', 'blog.show', 'blog.news', 'blog.city', 'cities.index', 'cities.show', 'about', 'privacy', 'widgets'];
 
     /** Adreste bulunsa da sayfayı değiştirmeyen parametreler (reklam / paylaşım izleri) */
     private const IGNORED_QUERY = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'fbclid', 'gclid', 'msclkid', 'ref'];

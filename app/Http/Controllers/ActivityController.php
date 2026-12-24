@@ -122,7 +122,8 @@ class ActivityController extends Controller
         \App\Support\LocalUrl::current('activities.show', $activity);
 
         $name = $activity->name;
-        $metaTitle = \App\Support\SeoYear::add($activity->getTranslation('meta_title', $locale) ?: $name . ' | TripSpoiler');
+        // panel başlığı yoksa ad; uzun adın sonundaki alt başlık atılır (App\Support\SeoTitle, yarım cümle bırakılmaz)
+        $metaTitle = \App\Support\SeoYear::add($activity->getTranslation('meta_title', $locale) ?: \App\Support\SeoTitle::shorten($name, min: 40, words: false) . ' | TripSpoiler');
         $metaDescription = $activity->getTranslation('meta_description', $locale) ?: 'Learn about ' . $name . '. What it includes, how it works, and whether it makes sense for your trip.';
 
         // Aynı şehirdeki diğer deneyimler ("Bunlar da ilgini çekebilir")

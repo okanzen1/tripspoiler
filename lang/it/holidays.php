@@ -19,6 +19,7 @@ return [
     'index_meta_description' => 'Giorni festivi :year di :count paesi: date, giorni della settimana e ponti. Organizza il viaggio in base alle feste.',
     'title' => 'Festività :year in :country',
     'meta_title' => 'Festività :year in :country: date e ponti',
+    'meta_title_short' => 'Festività :year in :country',
     'meta_description' => 'Tutti i :count giorni festivi :year in :country con date e giorni della settimana, più ponti e weekend lunghi per organizzare il viaggio.',
     'intro' => ':country ha :count giorni festivi nel :year.',
     'next' => 'Prossima festività',

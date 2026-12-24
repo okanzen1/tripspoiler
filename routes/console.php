@@ -19,6 +19,11 @@ Illuminate\Support\Facades\Schedule::command('media:link')->hourlyAt(52)->withou
 // aynı dakikaya düşmesin diye 5, 15, 25…; en fazla 150 sn sürer, kalan bir sonrakine kalır
 Illuminate\Support\Facades\Schedule::command('page-cache:warm')->cron('5-59/10 * * * *')->withoutOverlapping(15)->runInBackground();
 
+// Site haritaları hazır dosyadan verilir (App\Support\SitemapFiles): saatte bir sırayla yeniden yazılır, Google hiçbir
+// zaman haritanın hazırlanmasını beklemez (eskiden önbellek dolunca tr-blog 30 sn'de açılmıyordu). page-cache:warm ve
+// panelin site:cache-refresh'iyle aynı dakikaya düşmesin diye :37
+Illuminate\Support\Facades\Schedule::command('sitemap:build')->hourlyAt(37)->withoutOverlapping(30)->runInBackground();
+
 // Dosya önbelleğinde süresi dolmuş kayıtlar (hazır sayfalar 3 gün, gömülü araçlar 1 gün…) yalnızca biri onları tekrar okuyunca
 // silinir; hiç açılmayan sayfaların dosyası diskte birikmesin diye her gece süresi geçmişler silinir (App\Console\Commands\PruneFileCache)
 Illuminate\Support\Facades\Schedule::command('cache:prune-files')->dailyAt('04:40')->withoutOverlapping(30);

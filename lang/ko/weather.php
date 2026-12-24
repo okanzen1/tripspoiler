@@ -59,6 +59,7 @@ return [
     'high' => '최고',
     'low' => '최저',
     'page_city_title' => ':city 날씨: 시간별 및 7일 예보 | TripSpoiler',
+    'page_city_title_short' => ':city 날씨: 7일 예보 | TripSpoiler',
     'page_city_sub' => '날씨',
     'hourly' => '시간별 예보',
     'daily_title' => ':city 7일 예보',

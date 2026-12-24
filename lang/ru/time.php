@@ -25,6 +25,7 @@ return [
     'timezone' => 'Часовой пояс',
     'day_length' => 'Долгота дня',
     'page_city_title' => 'Время в :city сейчас: местное время и разница | TripSpoiler',
+    'page_city_title_short' => 'Время в :city сейчас | TripSpoiler',
     'page_city_description' => 'Который час в :city? Местное время онлайн, разница с вами, восход и закат и конвертер часовых поясов.',
     'page_meta_title' => 'Местное время и конвертер поясов | TripSpoiler',
     'page_meta_description' => 'Который час там, куда вы едете? Местное время онлайн, калькулятор разницы во времени и планировщик.',

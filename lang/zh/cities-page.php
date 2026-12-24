@@ -3,6 +3,7 @@
 // Şehirler sayfası (cities/show)
 return [
     'meta_title' => ':city旅行指南：景点、美食与实用贴士 | TripSpoiler',
+    'meta_title_short' => ':city旅行指南：景点 | TripSpoiler',
     'default_title' => ':city旅行指南',
     'default_description' => ':city旅行所需的一切：看什么、吃什么、住哪里、怎么出行，以及最好的门票和游览。',
     'eyebrow' => '城市指南',

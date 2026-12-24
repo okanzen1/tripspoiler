@@ -16,6 +16,7 @@ return [
     'index_meta_description' => ':count都市間の距離、おおよその飛行時間、時差。2つの都市を選んで比較。',
     'title' => ':from – :to',
     'meta_title' => ':fromから:toまで：距離・飛行時間・時差',
+    'meta_title_short' => ':fromから:toまで：距離・飛行時間',
     'meta_description' => ':fromから:toまでの直線距離は:km km（:miマイル）。おおよその飛行時間、時差、電話に良い時間。',
     'distance' => '距離',
     'straight' => '直線距離',

@@ -3,6 +3,7 @@
 // Şehirler sayfası (cities/show)
 return [
     'meta_title' => ':city 여행 가이드: 볼거리, 맛집, 여행 팁 | TripSpoiler',
+    'meta_title_short' => ':city 여행 가이드: 볼거리 | TripSpoiler',
     'default_title' => ':city 여행 가이드',
     'default_description' => ':city 여행에 필요한 모든 것: 볼거리, 맛집과 숙소, 교통, 추천 티켓과 투어.',
     'eyebrow' => '도시 가이드',

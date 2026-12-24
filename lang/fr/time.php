@@ -25,6 +25,7 @@ return [
     'timezone' => 'Fuseau horaire',
     'day_length' => 'Durée du jour',
     'page_city_title' => 'Heure à :city : heure locale et décalage | TripSpoiler',
+    'page_city_title_short' => 'Heure à :city | TripSpoiler',
     'page_city_description' => 'Quelle heure est-il à :city ? Heure locale en direct, décalage avec vous, lever et coucher du soleil et convertisseur de fuseaux.',
     'page_meta_title' => 'Heure locale et convertisseur de fuseaux | TripSpoiler',
     'page_meta_description' => 'Quelle heure est-il à destination ? Heure locale en direct, calcul du décalage horaire et planificateur.',

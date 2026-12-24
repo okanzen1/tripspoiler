@@ -1,6 +1,10 @@
 @extends('layouts.app')
 
-@section('title', $city ? __('time.page_city_title', ['city' => $city->name]) : \App\Support\PageSeo::title('time', __('time.page_meta_title')))
+@section('title', $city ? \App\Support\SeoTitle::pick(__('time.page_city_title', ['city' => $city->name]), __('time.page_city_title_short', ['city' => $city->name])) : \App\Support\PageSeo::title('time', __('time.page_meta_title')))
+{{-- paylaşım resmi: sayfanın üstündeki resim (şehrin / sayfanın banner'ı) --}}
+@if ($city && ($banner['desktop'] ?? null))
+    @section('og_image', $banner['desktop'])
+@endif
 @section('meta_description', $city ? __('time.page_city_description', ['city' => $city->name]) : \App\Support\PageSeo::description('time', __('time.page_meta_description')))
 
 {{--

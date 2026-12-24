@@ -59,6 +59,7 @@ return [
     'high' => 'Max',
     'low' => 'Min',
     'page_city_title' => 'Meteo a :city: previsioni orarie e a 7 giorni | TripSpoiler',
+    'page_city_title_short' => 'Meteo a :city: 7 giorni | TripSpoiler',
     'page_city_sub' => 'meteo',
     'hourly' => 'Previsioni orarie',
     'daily_title' => 'Previsioni a 7 giorni per :city',

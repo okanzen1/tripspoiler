@@ -3,6 +3,7 @@
 // Yer sayfası (attractions/show) ve şehir sayfasındaki yer / karşılaştırma bölümleri
 return [
     'meta_title' => ':name 参观指南与活动 :year | TripSpoiler',
+    'meta_title_short' => ':name 参观指南 :year | TripSpoiler',
     'eyebrow' => ':city · 景点',
     'see_tickets' => '查看活动',
     'plan_visit' => '规划参观',

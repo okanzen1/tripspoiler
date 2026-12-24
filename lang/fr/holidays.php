@@ -19,6 +19,7 @@ return [
     'index_meta_description' => 'Jours fériés :year pour :count pays : dates, jours de la semaine et week-ends prolongés. Organisez votre voyage autour des fêtes.',
     'title' => 'Jours fériés :year :country',
     'meta_title' => 'Jours fériés :year :country : dates et ponts',
+    'meta_title_short' => 'Jours fériés :year :country',
     'meta_description' => 'Les :count jours fériés :year en :country avec dates et jours de la semaine, plus les week-ends prolongés et les ponts pour préparer votre voyage.',
     'intro' => ':country compte :count jours fériés en :year.',
     'next' => 'Prochain jour férié',

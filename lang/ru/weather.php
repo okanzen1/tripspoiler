@@ -59,6 +59,7 @@ return [
     'high' => 'Макс.',
     'low' => 'Мин.',
     'page_city_title' => 'Погода в :city: почасовой прогноз и на 7 дней | TripSpoiler',
+    'page_city_title_short' => 'Погода в :city на 7 дней | TripSpoiler',
     'page_city_sub' => 'погода',
     'hourly' => 'Почасовой прогноз',
     'daily_title' => 'Прогноз на 7 дней: :city',

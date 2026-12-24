@@ -16,6 +16,7 @@ return [
     'index_meta_description' => 'Distance, durée de vol approximative et décalage horaire entre :count villes. Choisissez deux villes et comparez.',
     'title' => ':from – :to',
     'meta_title' => ':from – :to : distance, durée de vol et décalage horaire',
+    'meta_title_short' => ':from – :to : distance et durée de vol',
     'meta_description' => 'La distance entre :from et :to est de :km km (:mi miles) à vol d\'oiseau. Durée de vol approximative, décalage horaire et meilleur moment pour appeler.',
     'distance' => 'Distance',
     'straight' => 'à vol d\'oiseau',

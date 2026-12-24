@@ -25,6 +25,7 @@ return [
     'timezone' => 'Zeitzone',
     'day_length' => 'Tageslänge',
     'page_city_title' => 'Uhrzeit in :city: Ortszeit & Zeitunterschied | TripSpoiler',
+    'page_city_title_short' => 'Uhrzeit in :city | TripSpoiler',
     'page_city_description' => 'Wie spät ist es jetzt in :city? Live-Ortszeit, Zeitunterschied zu dir, Sonnenauf- und -untergang und Zeitzonenrechner.',
     'page_meta_title' => 'Ortszeit & Zeitzonenrechner | TripSpoiler',
     'page_meta_description' => 'Wie spät ist es an deinem Reiseziel? Live-Ortszeit, Zeitunterschiedsrechner und Terminplaner.',

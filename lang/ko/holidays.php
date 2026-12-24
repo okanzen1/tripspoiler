@@ -19,6 +19,7 @@ return [
     'index_meta_description' => ':count개국의 :year년 공휴일: 날짜, 요일, 연휴. 공휴일에 맞춰 여행을 계획하세요.',
     'title' => ':country 공휴일 :year',
     'meta_title' => ':country 공휴일 :year: 날짜와 연휴',
+    'meta_title_short' => ':country 공휴일 :year',
     'meta_description' => ':year년 :country의 공휴일 :count일의 날짜와 요일, 여행 계획에 좋은 연휴와 징검다리 휴일.',
     'intro' => ':country의 :year년 공휴일은 :count일입니다.',
     'next' => '다음 공휴일',

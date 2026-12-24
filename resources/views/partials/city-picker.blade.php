@@ -3,6 +3,8 @@
     $cities, $current (City), $url (fn (City) => adres), $meta (fn (City) => alt satır), $label (kutudaki küçük başlık).
     İsteğe bağlı $group (fn (City) => grup adı): grup değişince listede ara başlık çıkar (ör. hava durumu: sitedeki / dünya şehirleri).
     Banner'da x-data="{ picker: false }" varsa menü açıkken banner üste çıkar (yapışkan çubukların arkasında kalmasın).
+    İsteğe bağlı $lazy = true: liste satırları HTML yerine kısa JSON'dan çizilir (hava durumu: yüzlerce şehir, her satır ~1 KB);
+    görünüm aynı. Bağlantılar yalnızca tarayıcıda oluşur: yalnızca dizine girmeyen (?city=) adresler için kullanılır.
 --}}
 @php
     $flagOf = fn ($c) => $c?->country?->code ? implode('', array_map(fn ($ch) => mb_chr(0x1F1E6 + ord($ch) - 65), str_split(strtoupper($c->country->code)))) : '';
@@ -36,6 +38,39 @@
             </label>
         @endif
         <div x-ref="items" class="max-h-80 touch-pan-y overflow-y-auto overscroll-contain p-2">
+            @if ($lazy ?? false)
+                @php
+                    // [adres, arama metni, bayrak, ad, alt satır, seçili mi, grup]
+                    $pickerItems = $cities->map(fn ($c) => [$url($c), $c->searchText(), $flagOf($c) ?: '📍', $c->name, $meta($c), $c->is($current), isset($group) ? $group($c) : null])->values();
+                    $pickerId = 'city-picker-' . substr(md5($label), 0, 6);
+                @endphp
+                <script type="application/json" id="{{ $pickerId }}">{!! json_encode($pickerItems, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
+                <div x-data="{ items: JSON.parse(document.getElementById('{{ $pickerId }}').textContent) }">
+                    <template x-for="(c, i) in items" :key="c[0]">
+                        <div>
+                            <template x-if="c[6] && (i === 0 || items[i - 1][6] !== c[6])">
+                                <p x-show="!q" :class="i > 0 && 'mt-1 border-t border-slate-100 pt-3'" class="px-3 pb-1.5 pt-2 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400" x-text="c[6]"></p>
+                            </template>
+                            <a :href="c[0]" :data-search="c[1]" x-show="match(c[1])"
+                                :class="c[5] ? 'bg-slate-50 ring-1 ring-slate-200' : 'hover:bg-slate-50'" class="group flex items-center gap-3.5 rounded-2xl p-2.5 transition">
+                                <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-slate-100 text-2xl leading-none" x-text="c[2]"></span>
+                                <span class="min-w-0 flex-1">
+                                    <span class="block truncate text-[15px] font-bold" x-text="c[3]"></span>
+                                    <span class="block truncate text-xs text-slate-500" x-text="c[4]"></span>
+                                </span>
+                                <template x-if="c[5]">
+                                    <span class="grid size-7 shrink-0 place-items-center rounded-full bg-[#C62E2E] text-white">
+                                        <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                                    </span>
+                                </template>
+                                <template x-if="!c[5]">
+                                    <svg class="size-4 shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-slate-500 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                                </template>
+                            </a>
+                        </div>
+                    </template>
+                </div>
+            @else
             @php $lastGroup = null; @endphp
             @foreach ($cities as $c)
                 @if (isset($group) && ($g = $group($c)) !== $lastGroup)
@@ -58,6 +93,7 @@
                     @endif
                 </a>
             @endforeach
+            @endif
             <p x-show="none" x-cloak class="px-4 py-8 text-center text-sm text-slate-500">{{ __('activities-page.no_city') }}</p>
         </div>
     </div>

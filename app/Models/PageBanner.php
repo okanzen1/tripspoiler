@@ -16,6 +16,23 @@ class PageBanner extends Model
      *
      * @return array{desktop: string, mobile: string|null, focus: int|null}
      */
+    /**
+     * Paylaşım resmi (og:image) için şehirlerin KENDİ banner'ı (panel: Sayfalar › Şehirler › şehir resmi): verilen
+     * sıradaki ilk resimli şehir. Genel resme / ana sayfa resmine düşülmez (null: sayfa kendi zincirini kullanır).
+     * Mesafe, tatil, saat sayfaları paylaşılınca hepsi ana sayfa resmiyle görünüyordu (tarama raporu 2026-12-25).
+     */
+    public static function cityImage(iterable $cityIds, string $size = 'md'): ?string
+    {
+        $ids = collect($cityIds)->filter()->map(fn ($id) => (int) $id)->unique()->values();
+        if ($ids->isEmpty()) {
+            return null;
+        }
+        $images = rescue(fn () => static::where('page_key', 'cities')->whereIn('city_id', $ids)->whereNotNull('image')->where('image', '!=', '')->pluck('image', 'city_id'), collect(), false);
+        $first = $ids->first(fn ($id) => $images->has($id));
+
+        return $first ? ActivityImage::mediaUrl($images[$first], $size) : null;
+    }
+
     public static function urls(string $page, ?int $cityId): array
     {
         $banners = static::where('page_key', $page)

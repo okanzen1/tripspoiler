@@ -25,6 +25,7 @@ return [
     'timezone' => 'タイムゾーン',
     'day_length' => '日の長さ',
     'page_city_title' => ':cityの現在時刻と時差 | TripSpoiler',
+    'page_city_title_short' => ':cityの現在時刻 | TripSpoiler',
     'page_city_description' => ':cityは今何時？現地時間、あなたとの時差、日の出・日の入り、タイムゾーン変換。',
     'page_meta_title' => '現地時間とタイムゾーン変換 | TripSpoiler',
     'page_meta_description' => '旅行先は今何時？現地時間、時差計算、会議プランナー。',

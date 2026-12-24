@@ -59,6 +59,7 @@ return [
     'high' => 'العظمى',
     'low' => 'الصغرى',
     'page_city_title' => 'الطقس في :city: توقعات بالساعة ولمدة 7 أيام | TripSpoiler',
+    'page_city_title_short' => 'الطقس في :city: 7 أيام | TripSpoiler',
     'page_city_sub' => 'الطقس',
     'hourly' => 'التوقعات بالساعة',
     'daily_title' => 'توقعات 7 أيام في :city',

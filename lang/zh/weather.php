@@ -59,6 +59,7 @@ return [
     'high' => '最高',
     'low' => '最低',
     'page_city_title' => ':city天气：逐小时及7天预报 | TripSpoiler',
+    'page_city_title_short' => ':city天气：7天预报 | TripSpoiler',
     'page_city_sub' => '天气',
     'hourly' => '逐小时预报',
     'daily_title' => ':city 7天预报',

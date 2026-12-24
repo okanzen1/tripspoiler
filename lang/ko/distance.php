@@ -16,6 +16,7 @@ return [
     'index_meta_description' => ':count개 도시 간 거리, 예상 비행시간, 시차. 두 도시를 골라 비교하세요.',
     'title' => ':from – :to',
     'meta_title' => ':from – :to: 거리, 비행시간, 시차',
+    'meta_title_short' => ':from – :to: 거리, 비행시간',
     'meta_description' => ':from에서 :to까지 직선거리는 :km km(:mi마일)입니다. 예상 비행시간, 시차, 전화하기 좋은 시간.',
     'distance' => '거리',
     'straight' => '직선거리',

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', $blog->getTranslation('meta_title', $locale) ?: $blog->title)
+@section('title', $blog->getTranslation('meta_title', $locale) ?: \App\Support\SeoTitle::shorten($blog->title, min: 40, words: false))
 @section('meta_description', Str::limit(trim(strip_tags((string) ($blog->getTranslation('meta_description', $locale) ?: $blog->excerpt))), 160))
 @section('og_type', 'article')
 @if ($blog->coverUrl())

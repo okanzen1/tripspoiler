@@ -25,6 +25,7 @@ return [
     'timezone' => 'Saat dilimi',
     'day_length' => 'Gün uzunluğu',
     'page_city_title' => ':city saati: şu an saat kaç, saat farkı | TripSpoiler',
+    'page_city_title_short' => ':city saati: şu an saat kaç | TripSpoiler',
     'page_city_description' => ':city şu an saat kaç? Canlı yerel saat, seninle saat farkı, gün doğumu ve batımı, saat farkı hesaplayıcı.',
     'page_meta_title' => 'Yerel saat ve saat farkı hesaplayıcı | TripSpoiler',
     'page_meta_description' => 'Gideceğin şehirlerde şu an saat kaç? Canlı yerel saat, saat farkı hesaplayıcı ve ortak saat planlayıcı.',

@@ -59,6 +59,7 @@ return [
     'high' => 'High',
     'low' => 'Low',
     'page_city_title' => 'Weather in :city: hourly and 7-day forecast | TripSpoiler',
+    'page_city_title_short' => 'Weather in :city: 7-day forecast | TripSpoiler',
     'page_city_sub' => 'weather',
     'hourly' => 'Hourly forecast',
     'daily_title' => '7-day forecast for :city',

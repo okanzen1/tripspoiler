@@ -20,8 +20,8 @@ use Throwable;
  * Google ve ziyaretçi hazırlanmamış (1-3 sn) sayfaya denk gelmesin.
  *
  * Sıra: 1) ziyaretçiye eski verilip o an yenilenemeyen sayfalar (PageCache::QUEUE), 2) ana sayfalar (önce en, tr),
- * 3) şehir sayfaları (en, tr), yerler, son blog yazıları ve son 14 günün en çok açılan sayfaları — önce hiç hazır
- * olmayanlar, sonra eskimişler, 4) site haritaları (önbellekte yoksa).
+ * 3) şehirler listesi ve şehir sayfaları (en, tr), yerler, son blog yazıları ve son 14 günün en çok açılan sayfaları — önce hiç
+ * hazır olmayanlar, sonra eskimişler, 4) site haritaları (hazır dosyası yoksa; App\Support\SitemapFiles).
  * Taze sayfaya istek atılmaz: durum aynı sunucudaki önbellek dosyasından okunur. Sayfalar TEK TEK, aralarında bekleyerek
  * istenir (paylaşımlı sunucu aynı anda birkaç ağır istekte çöktü, 2026-12-24); süre sınırı dolunca kalan bir sonraki
  * çalışmaya kalır. Sunucu arka arkaya hata verirse çalışma durur.
@@ -156,38 +156,29 @@ class PageCacheWarm extends Command
             // ziyaret tablosu yoksa (yerel kurulum) yalnızca yukarıdakiler
         }
 
-        // yalnızca sayfa önbelleğine giren türde adresler
-        return $paths->filter(fn ($path) => is_string($path) && strlen($path) < 300
+        // yalnızca sayfa önbelleğine giren türde adresler (şehirler listesi /xx/cities başta)
+        return collect(['/en/cities', '/tr/cities'])->concat($paths->filter(fn ($path) => is_string($path) && strlen($path) < 300
             && preg_match('#^/[a-z]{2}/(cities|activities|attractions|blog)/[a-z0-9][a-z0-9/-]*$#', $path)
-            && !preg_match('#^/[a-z]{2}/blog/feed$#', $path))
+            && !preg_match('#^/[a-z]{2}/blog/feed$#', $path)))
             ->unique()->values();
     }
 
-    /** Site haritaları: önbellekte yoksa sırayla bir kez istenir (Google beklemesin) */
+    /**
+     * Site haritaları: hazır dosyası olmayanlar yazılır (App\Support\SitemapFiles; asıl yenileme sitemap:build saatte bir).
+     * Siteye istek atılmaz, aynı işlemde hazırlanır.
+     */
     private function sitemaps(string $base, float $deadline, int $pause): int
     {
-        $urls = ['/sitemap.xml' => 'sitemap-index:v2.xml'];
-        foreach (['en', 'tr'] as $locale) {
-            foreach (\App\Http\Controllers\SitemapController::TYPES as $type) {
-                $urls["/sitemaps/{$locale}-{$type}.xml"] = "sitemap:{$locale}:{$type}";
-            }
+        if (!\App\Support\SitemapFiles::enabled()) {
+            return 0; // testler: dosyaya yazılmaz
         }
-        $count = 0;
-        foreach ($urls as $path => $key) {
-            if (microtime(true) > $deadline) {
-                break;
-            }
-            if (rescue(fn () => Cache::has($key), false, false)) {
-                continue;
-            }
-            $response = rescue(fn () => Http::withHeaders(['User-Agent' => 'TripSpoilerCacheWarm/1.0'])->timeout(60)->get($base . $path), null, false);
-            if (!$response || $response->serverError()) {
-                break;
-            }
-            $count++;
-            usleep($pause);
+        $missing = collect(['index'])->concat(collect(['en', 'tr'])->crossJoin(\App\Http\Controllers\SitemapController::TYPES)->map(fn ($p) => implode('-', $p)))
+            ->filter(fn ($name) => \App\Support\SitemapFiles::read($name) === null)->count();
+        if ($missing === 0 || microtime(true) > $deadline) {
+            return 0;
         }
+        $this->callSilently('sitemap:build', ['--missing' => true, '--pause' => (int) round($pause / 1000)]);
 
-        return $count;
+        return $missing;
     }
 }

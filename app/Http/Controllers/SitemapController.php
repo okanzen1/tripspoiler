@@ -6,6 +6,7 @@ use App\Models\Activity;
 use App\Models\Blog;
 use App\Models\City;
 use DateTimeInterface;
+use App\Support\SitemapFiles;
 use Illuminate\Support\Facades\Cache;
 use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
 use Spatie\Sitemap\Sitemap;
@@ -15,7 +16,8 @@ use Spatie\Sitemap\Tags\Url;
  * sitemap.xml = site haritası DİZİNİ: her dil ve içerik türü için ayrı, küçük bir harita (/sitemaps/en-blog.xml…).
  * Tek dosya 14 MB'ı bulmuştu (her sayfa her dilde + karşılıkları); arama motorları ve tarayıcılar küçük dosyaları
  * hızlı okur. Her adreste diğer dillerin hreflang karşılıkları durur (Google çok dilli siteler için önerir).
- * Yönlendiren adresler eklenmez. Her harita bir saat önbellekte tutulur.
+ * Yönlendiren adresler eklenmez. Haritalar hazır dosyadan verilir (App\Support\SitemapFiles; sitemap:build saatte bir
+ * yeniler): Google hiçbir zaman haritanın hazırlanmasını beklemez.
  */
 class SitemapController extends Controller
 {
@@ -32,32 +34,33 @@ class SitemapController extends Controller
 
     public function index()
     {
-        // v2: <lastmod> artık haritanın gerçek son değişikliği (eskiden her harita için oluşturulma anı yazılıyordu)
-        $xml = Cache::remember('sitemap-index:v2.xml', now()->addHour(), function () {
-            $e = fn ($v) => htmlspecialchars((string) $v, ENT_XML1 | ENT_QUOTES, 'UTF-8');
-            $out = '<?xml version="1.0" encoding="UTF-8"?>'."\n".'<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n";
-            $modified = [];
-            foreach (array_intersect(self::INDEX_LOCALES, $this->locales()) as $locale) {
-                foreach (self::TYPES as $type) {
-                    // Mağaza: yayında ürün yoksa haritada da yok
-                    if ($type === 'shop' && !\App\Support\Shop::available()) {
-                        continue;
-                    }
-                    // Tatil Takvimi: panelde bilgi yoksa haritada da yok
-                    if ($type === 'holidays' && !\App\Support\Holidays::available()) {
-                        continue;
-                    }
-                    $modified[$type] ??= self::lastModified($type);
-                    $out .= '  <sitemap><loc>'.$e(url("/sitemaps/{$locale}-{$type}.xml")).'</loc>'
-                        .($modified[$type] ? '<lastmod>'.$e($modified[$type]->toAtomString()).'</lastmod>' : '')
-                        .'</sitemap>'."\n";
+        return $this->xml(SitemapFiles::get('index', fn () => $this->renderIndex()));
+    }
+
+    /** Dizin (sitemap.xml) XML'i; <lastmod> haritanın gerçek son değişikliği */
+    public function renderIndex(): string
+    {
+        $e = fn ($v) => htmlspecialchars((string) $v, ENT_XML1 | ENT_QUOTES, 'UTF-8');
+        $out = '<?xml version="1.0" encoding="UTF-8"?>'."\n".'<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n";
+        $modified = [];
+        foreach (array_intersect(self::INDEX_LOCALES, $this->locales()) as $locale) {
+            foreach (self::TYPES as $type) {
+                // Mağaza: yayında ürün yoksa haritada da yok
+                if ($type === 'shop' && !\App\Support\Shop::available()) {
+                    continue;
                 }
+                // Tatil Takvimi: panelde bilgi yoksa haritada da yok
+                if ($type === 'holidays' && !\App\Support\Holidays::available()) {
+                    continue;
+                }
+                $modified[$type] ??= self::lastModified($type);
+                $out .= '  <sitemap><loc>'.$e(url("/sitemaps/{$locale}-{$type}.xml")).'</loc>'
+                    .($modified[$type] ? '<lastmod>'.$e($modified[$type]->toAtomString()).'</lastmod>' : '')
+                    .'</sitemap>'."\n";
             }
+        }
 
-            return $out.'</sitemapindex>';
-        });
-
-        return $this->xml($xml);
+        return $out.'</sitemapindex>';
     }
 
     /**
@@ -91,9 +94,13 @@ class SitemapController extends Controller
     {
         abort_unless(in_array($locale, $this->locales(), true) && in_array($type, self::TYPES, true), 404);
 
-        $xml = Cache::remember("sitemap:{$locale}:{$type}", now()->addHour(), fn () => $this->build($locale, $type)->render());
+        return $this->xml(SitemapFiles::get("{$locale}-{$type}", fn () => $this->render($locale, $type)));
+    }
 
-        return $this->xml($xml);
+    /** Bir dilin bir türünün harita XML'i (sitemap:build da bunu yazar) */
+    public function render(string $locale, string $type): string
+    {
+        return $this->build($locale, $type)->render();
     }
 
     /**
@@ -146,7 +153,7 @@ class SitemapController extends Controller
     }
 
     /** @return list<string> */
-    private function locales(): array
+    public function locales(): array
     {
         return array_keys(LaravelLocalization::getSupportedLocales());
     }
@@ -199,6 +206,8 @@ class SitemapController extends Controller
     {
         $add(route('home', [], false), 1.0, Url::CHANGE_FREQUENCY_DAILY);
         $add(route('activities.index', [], false), 0.8, Url::CHANGE_FREQUENCY_WEEKLY);
+        // bütün şehirlerin listesi (App\Support\CityDirectory)
+        $add(route('cities.index', [], false), 0.8, Url::CHANGE_FREQUENCY_WEEKLY);
         $add(route('blog.index', [], false), 0.7, Url::CHANGE_FREQUENCY_WEEKLY);
         $add(route('blog.news', [], false), 0.6, Url::CHANGE_FREQUENCY_DAILY);
         // şehirlerin yazı listeleri (/blog/city/…): yalnızca kendi yazısı olan şehirler

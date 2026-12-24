@@ -59,6 +59,7 @@ return [
     'high' => '最高',
     'low' => '最低',
     'page_city_title' => ':cityの天気：1時間ごと・7日間予報 | TripSpoiler',
+    'page_city_title_short' => ':cityの天気：7日間予報 | TripSpoiler',
     'page_city_sub' => 'の天気',
     'hourly' => '1時間ごとの予報',
     'daily_title' => ':cityの7日間予報',

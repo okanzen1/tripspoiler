@@ -59,6 +59,7 @@ return [
     'high' => 'Höchstwert',
     'low' => 'Tiefstwert',
     'page_city_title' => 'Wetter in :city: stündliche und 7-Tage-Vorhersage | TripSpoiler',
+    'page_city_title_short' => 'Wetter in :city: 7-Tage-Vorhersage | TripSpoiler',
     'page_city_sub' => 'Wetter',
     'hourly' => 'Stündliche Vorhersage',
     'daily_title' => '7-Tage-Vorhersage für :city',

@@ -19,6 +19,7 @@ return [
     'index_meta_description' => 'Gesetzliche Feiertage :year für :count Länder: Termine, Wochentage und lange Wochenenden. Planen Sie Ihre Reise rund um die Feiertage.',
     'title' => 'Feiertage :year :country',
     'meta_title' => 'Feiertage :year :country: Termine & Brückentage',
+    'meta_title_short' => 'Feiertage :year :country',
     'meta_description' => 'Alle :count gesetzlichen Feiertage :year in :country mit Datum und Wochentag, dazu lange Wochenenden und Brückentage für Ihre Reiseplanung.',
     'intro' => ':country hat :year :count gesetzliche Feiertage.',
     'next' => 'Nächster Feiertag',

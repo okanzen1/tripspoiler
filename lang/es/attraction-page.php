@@ -3,6 +3,7 @@
 // Yer sayfası (attractions/show) ve şehir sayfasındaki yer / karşılaştırma bölümleri
 return [
     'meta_title' => ':name: guía de visita y actividades :year | TripSpoiler',
+    'meta_title_short' => ':name: guía de visita :year | TripSpoiler',
     'eyebrow' => ':city · Lugares que visitar',
     'see_tickets' => 'Ver actividades',
     'plan_visit' => 'Planifica tu visita',

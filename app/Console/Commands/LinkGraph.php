@@ -32,7 +32,7 @@ use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
  * - Ana sayfanın popüler aktiviteleri her 30 dk karışır (şehir sırası rastgele): sayılmaz (sonuç alt sınırdır).
  * - Hava durumu bölümündeki aktivite önerileri havaya göre değişir: sayılmaz.
  * - Üst menü + alt bilgi (her sayfada) derinliğe sayılır, "bağlantı alan" sayısına sayılmaz.
- * - /cities seçimsiz açılınca varsayılan şehre yönlenir (CityController::defaultCity): yönlendirme tık sayılmaz.
+ * - /cities bütün şehirleri listeler (App\Support\CityDirectory; eskiden tek şehre yönleniyordu).
  *
  *   php artisan seo:link-graph                 özet + storage/app/link-graph.csv
  *   php artisan seo:link-graph --show=20       en zayıf 20 sayfayı da yaz
@@ -103,7 +103,7 @@ class LinkGraph extends Command
         $this->add('page:blog', 'hub', null, self::path(route('blog.index')), true, 'Blog');
         $this->add('page:news', 'hub', null, self::path(route('blog.news')), true, 'Travel News');
         $this->add('page:activities', 'hub', null, self::path(route('activities.index')), true, 'Activities');
-        $this->add('page:cities', 'hub', null, self::path(route('cities.index')), false, 'Cities (yönlendirme)');
+        $this->add('page:cities', 'hub', null, self::path(route('cities.index')), true, 'Cities');
 
         $blogCities = InternalLinks::blogCities()->pluck('id')->flip();
         foreach (City::visible()->whereNotNull('slug')->get() as $city) {
@@ -216,8 +216,8 @@ class LinkGraph extends Command
         $pickerCities = City::visible()->whereIn('id', InternalLinks::hubCityIds())->get(['id']);
 
         $this->home($guideCities);
-        $this->link('page:cities', $this->cityKey(CityController::defaultCity()));
-        $this->redirects['page:cities'] = 1;
+        // şehirler sayfası: her şehir rehberi + yapılacaklar + yazı listesi (resources/views/cities/index)
+        $this->cityDirectory();
 
         [$listCities] = BlogController::listCities();
         $this->blogList('page:blog', $listCities->first(), true);
@@ -251,6 +251,24 @@ class LinkGraph extends Command
         }
         $bar->finish();
         $this->newLine();
+    }
+
+    /** Şehirler sayfası (App\Support\CityDirectory): şehir rehberi, varsa yapılacaklar ve yazı listesi */
+    private function cityDirectory(): void
+    {
+        foreach (\App\Support\CityDirectory::build()['groups'] as $countries) {
+            foreach ($countries as $country) {
+                foreach ($country->cities as $row) {
+                    $this->link('page:cities', "city:{$row->city->id}");
+                    if ($row->things > 0) {
+                        $this->link('page:cities', "actlist:{$row->city->id}");
+                    }
+                    if ($row->guides > 0) {
+                        $this->link('page:cities', "bloglist:{$row->city->id}");
+                    }
+                }
+            }
+        }
     }
 
     /** Ana sayfa: hero düğmeleri + panelde açık bölümler (resources/views/home.blade.php) */

@@ -23,10 +23,8 @@
         // Marka eki çeviride bozulduysa ("Reisespoiler", "TripSpoiler'ı"…) "TripSpoiler" yazılır
         $pageTitle = \App\Support\Brand::fixTitle(trim($__env->yieldContent('title', 'TripSpoiler')));
         // Uzun başlıkta marka eki atılır: Google/Bing ~60 karakterden sonrasını keser ve Bing "başlık çok uzun" uyarısı verir.
-        // Kısa başlıklarda " | TripSpoiler" kalır.
-        if (mb_strlen(html_entity_decode($pageTitle, ENT_QUOTES)) > 60 && str_ends_with($pageTitle, ' | TripSpoiler')) {
-            $pageTitle = substr($pageTitle, 0, -strlen(' | TripSpoiler'));
-        }
+        // Kısa başlıklarda " | TripSpoiler" kalır (App\Support\SeoTitle; şablon başlıkları zaten 60'a sığacak şekilde seçilir).
+        $pageTitle = \App\Support\SeoTitle::finalize($pageTitle);
         $pageDescription = trim($__env->yieldContent('meta_description', 'Curated city experiences, museum guides and travel insights from around the world.'));
         // Paylaşım resmi (WhatsApp, Facebook…): sayfa vermediyse o sayfanın panelden yüklenen banner'ı,
         // o da yoksa anasayfa hero resmi (PageBanner::urls zinciri), en son varsayılan resim

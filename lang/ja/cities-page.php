@@ -3,6 +3,7 @@
 // Şehirler sayfası (cities/show)
 return [
     'meta_title' => ':city旅行ガイド：見どころ・グルメ・旅のヒント | TripSpoiler',
+    'meta_title_short' => ':city旅行ガイド：見どころ | TripSpoiler',
     'default_title' => ':city旅行ガイド',
     'default_description' => ':cityの見どころ、グルメ、宿泊エリア、移動方法、おすすめのチケットやツアーをまとめました。',
     'eyebrow' => 'シティガイド',

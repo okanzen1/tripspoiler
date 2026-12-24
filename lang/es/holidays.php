@@ -19,6 +19,7 @@ return [
     'index_meta_description' => 'Días festivos :year de :count países: fechas, días de la semana y puentes. Planea tu viaje en torno a los festivos.',
     'title' => 'Días festivos :year en :country',
     'meta_title' => 'Festivos :year en :country: fechas y puentes',
+    'meta_title_short' => 'Festivos :year en :country',
     'meta_description' => 'Los :count días festivos de :country en :year con fechas y días de la semana, además de puentes y fines de semana largos para planear tu viaje.',
     'intro' => ':country tiene :count días festivos en :year.',
     'next' => 'Próximo festivo',

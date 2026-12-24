@@ -25,6 +25,7 @@ return [
     'timezone' => 'Fuso horário',
     'day_length' => 'Duração do dia',
     'page_city_title' => 'Hora em :city: hora local e diferença horária | TripSpoiler',
+    'page_city_title_short' => 'Hora em :city | TripSpoiler',
     'page_city_description' => 'Que horas são em :city? Hora local ao vivo, diferença em relação a si, nascer e pôr do sol e conversor de fusos.',
     'page_meta_title' => 'Hora local e conversor de fusos | TripSpoiler',
     'page_meta_description' => 'Que horas são no seu destino? Hora local ao vivo, calculadora de diferença horária e planeador.',

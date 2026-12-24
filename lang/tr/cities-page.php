@@ -3,6 +3,7 @@
 // Şehirler sayfası (cities/show)
 return [
     'meta_title' => ':city gezi rehberi: gezilecek yerler, yeme içme ve ipuçları | TripSpoiler',
+    'meta_title_short' => ':city gezi rehberi: gezilecek yerler | TripSpoiler',
     'default_title' => ':city gezi rehberi',
     'default_description' => ':city için ihtiyacın olan her şey: neler görülür, nerede yenir ve kalınır, şehirde nasıl gezilir, hangi bilet ve turlar değer.',
     'eyebrow' => 'Şehir rehberi',

@@ -25,6 +25,7 @@ return [
     'timezone' => 'Fuso orario',
     'day_length' => 'Durata del giorno',
     'page_city_title' => 'Ora a :city: ora locale e differenza oraria | TripSpoiler',
+    'page_city_title_short' => 'Ora a :city | TripSpoiler',
     'page_city_description' => 'Che ore sono a :city? Ora locale in diretta, differenza con te, alba e tramonto e convertitore di fusi orari.',
     'page_meta_title' => 'Ora locale e convertitore di fusi | TripSpoiler',
     'page_meta_description' => 'Che ore sono nella tua meta? Ora locale in diretta, calcolo della differenza oraria e pianificatore.',

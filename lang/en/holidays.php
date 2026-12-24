@@ -19,6 +19,7 @@ return [
     'index_meta_description' => 'Public holidays :year for :count countries: dates, days of the week and long weekends. Plan your trip around the holidays.',
     'title' => ':country Public Holidays :year',
     'meta_title' => ':country Public Holidays :year: Dates & Long Weekends',
+    'meta_title_short' => ':country Public Holidays :year',
     'meta_description' => 'All :count public holidays in :country in :year with dates and days of the week, plus long weekends and bridge days for planning your trip.',
     'intro' => ':country has :count public holidays in :year.',
     'next' => 'Next holiday',

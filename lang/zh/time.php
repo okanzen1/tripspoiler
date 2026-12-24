@@ -25,6 +25,7 @@ return [
     'timezone' => '时区',
     'day_length' => '白昼时长',
     'page_city_title' => ':city现在几点：当地时间与时差 | TripSpoiler',
+    'page_city_title_short' => ':city现在几点 | TripSpoiler',
     'page_city_description' => ':city现在几点？实时当地时间、与你的时差、日出日落和时区换算。',
     'page_meta_title' => '当地时间与时区换算 | TripSpoiler',
     'page_meta_description' => '目的地现在几点？实时当地时间、时差计算器和会议规划。',

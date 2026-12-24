@@ -1,6 +1,10 @@
 @extends('layouts.app')
 
-@section('title', $city ? __('weather.page_city_title', ['city' => $city->name]) : \App\Support\PageSeo::title('weather', __('weather.page_meta_title')))
+@section('title', $city ? \App\Support\SeoTitle::pick(__('weather.page_city_title', ['city' => $city->name]), __('weather.page_city_title_short', ['city' => $city->name])) : \App\Support\PageSeo::title('weather', __('weather.page_meta_title')))
+{{-- paylaşım resmi: sayfanın üstündeki resim (şehrin / sayfanın banner'ı) --}}
+@if ($city && ($banner['desktop'] ?? null))
+    @section('og_image', $banner['desktop'])
+@endif
 @section('meta_description', \App\Support\PageSeo::description('weather', __('weather.page_meta_description')))
 
 {{--
@@ -49,6 +53,34 @@
             'tips' => \App\Support\Weather::tips([$day]),
         ])->values();
         $duration = fn (int $seconds) => __('weather.duration', ['h' => intdiv($seconds, 3600), 'm' => intdiv($seconds % 3600, 60)]);
+
+        // Bugün HTML'de; diğer 6 günün saatlik şeridi ve gün kutuları (gün parçaları, ne giysem, en iyi saatler) bu kısa
+        // listeden Alpine ile çizilir (gün seçilince). Eskiden 7 günün hepsi gizli HTML'di (sayfa ~950 KB'ın büyük kısmı).
+        // Sınıflar aşağıdaki bugünkü HTML ile aynı (görünüm değişmez).
+        $weatherDays = $dayViews->slice(1)->values()->map(function ($view) use ($mm, $city, $forecast) {
+            $tips = $view['tips'];
+            $times = \App\Support\Weather::bestTimes($city, $forecast, $view['date']);
+
+            return [
+                'n' => $view['name'], 'dl' => $view['label'],
+                // saatlik: [saat, ikon, gece, sıcaklık, yağış]
+                'h' => $view['hours']->map(fn ($h) => [substr($h['time'], 11, 5), \App\Support\Weather::iconId($h['condition'], (bool) ($h['night'] ?? false)), (bool) ($h['night'] ?? false), $h['temp'], $h['rain'] >= 0.1 ? $mm($h['rain']) . ' mm' : ''])->values()->all(),
+                // gün parçaları: [parça, başlık, saat aralığı, ikon, sıcaklık, durum, yağış, rüzgâr]
+                'p' => array_map(fn ($part) => [
+                    $part['part'], ($part['tomorrow'] ? __('weather.tomorrow') . ' · ' : '') . __('weather.part_' . $part['part']), $part['from'] . '–' . $part['to'],
+                    \App\Support\Weather::iconId($part['condition'], (bool) ($part['night'] ?? $part['part'] === 'night')), $part['temp'], __('weather.c_' . $part['condition']),
+                    $part['rain'] >= 0.2 ? $mm($part['rain']) . ' mm' : '', $part['wind'],
+                ], $view['parts']),
+                'tt' => $tips ? __('weather.wear_title_day', ['day' => $view['name']]) : null,
+                'tips' => array_map(fn ($tip) => [isset(\App\Support\Weather::TIP_ICONS[$tip]) ? $tip : 'tip_mild', ...\App\Support\Weather::tipParts($tip)], $tips),
+                'bc' => [3 => 'lg:grid-cols-3', 4 => 'lg:grid-cols-4'][count($times)] ?? '',
+                'best' => array_map(fn ($item) => [$item['kind'], \App\Support\Weather::bestNote($item), (bool) $item['tomorrow'], ($item['now'] ?? false) ? __('weather.now') : $item['time']], $times),
+            ];
+        });
+        $weatherLook = [
+            'tips' => \App\Support\Weather::TIP_ICONS,
+            'best' => collect(\App\Support\Weather::BEST_LOOK)->map(fn ($look, $kind) => [$look[1], __('weather.best_' . $kind)])->all(),
+        ];
     }
 @endphp
 
@@ -95,6 +127,7 @@
                                     'url' => fn ($c) => route('weather', ['city' => $c->slug]) . '#top',
                                     'meta' => fn ($c) => trim($countryName($c->country) . ' · ' . $forecasts[$c->id]['now']['temp'] . '° ' . __('weather.c_' . $forecasts[$c->id]['now']['condition'])),
                                     'group' => fn ($c) => in_array($c->id, $siteIds, true) ? __('weather.site_cities') : __('weather.world_cities'),
+                                    'lazy' => true,
                                 ])
                             </div>
                         @endif
@@ -135,7 +168,11 @@
         <x-activity-strip :activities="$picks" :title="__('activities-page.top_in_city', ['city' => $city->name])" :link="route('activities.city', ['city' => $city->slug])" />
 
         {{-- GÜN SEÇİCİ + SAATLİK + SEÇİLEN GÜN (gün parçaları, ne giysem, en iyi saatler). Alttaki 7 günlük listeden de gün seçilir (Alpine: sel) --}}
-        <div x-data="{ sel: 0, pick(i) { this.sel = i; document.getElementById('day-view').scrollIntoView({ behavior: 'smooth', block: 'start' }) } }" @weather-day.window="pick($event.detail)">
+        {{-- ikon çizimleri bir kez; sayfadaki bütün hava ikonları <use> ile (x-weather-icon sprite) --}}
+        <x-weather-icon-sprite />
+        {{-- diğer 6 günün kısa verisi (yukarıda $weatherDays) --}}
+        <script type="application/json" id="weather-days">{!! json_encode(['days' => $weatherDays, 'look' => $weatherLook], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
+        <div x-data="{ sel: 0, ...JSON.parse(document.getElementById('weather-days').textContent), get d() { return this.days[this.sel - 1] }, pick(i) { this.sel = i; document.getElementById('day-view').scrollIntoView({ behavior: 'smooth', block: 'start' }) } }" @weather-day.window="pick($event.detail)">
         <section id="day-view" class="scroll-mt-24 border-b border-slate-200 bg-white py-10 md:py-12">
             <div class="mx-auto max-w-7xl px-4">
                 <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-[#C62E2E]">{{ __('weather.pick_day') }}</p>
@@ -147,7 +184,7 @@
                             class="flex w-[5.5rem] shrink-0 snap-start cursor-pointer flex-col items-center rounded-2xl px-2 py-3 text-center ring-1 transition md:w-auto">
                             <span :class="sel === {{ $i }} ? 'text-amber-300' : 'text-slate-900'" class="text-sm font-extrabold capitalize">{{ $view['short'] }}</span>
                             <span :class="sel === {{ $i }} ? 'text-white/50' : 'text-slate-400'" class="text-[11px] tabular-nums">{{ $view['label'] }}</span>
-                            <x-weather-icon :condition="$view['day']['condition']" class="my-2 size-9" />
+                            <x-weather-icon sprite :condition="$view['day']['condition']" class="my-2 size-9" />
                             <span class="text-sm tabular-nums">
                                 <strong class="font-extrabold">{{ $view['day']['max'] }}°</strong>
                                 <span :class="sel === {{ $i }} ? 'text-white/45' : 'text-slate-400'">{{ $view['day']['min'] }}°</span>
@@ -158,27 +195,40 @@
 
                 {{-- saatlik (seçilen gün; bugün şu andan itibaren 24 saat) --}}
                 <h2 class="mt-9 text-[11px] font-bold uppercase tracking-[0.2em] text-[#C62E2E]">{{ __('weather.hourly') }}</h2>
-                @foreach ($dayViews as $i => $view)
+                @foreach ($dayViews->take(1) as $i => $view)
                     <ul x-show="sel === {{ $i }}" @if ($i) x-cloak @endif class="mt-5 flex snap-x gap-2.5 overflow-x-auto pb-2 [scrollbar-width:thin]">
                         @foreach ($view['hours'] as $hour)
                             @php $live = $i === 0 && $loop->first; @endphp
                             <li @class(['flex w-20 shrink-0 snap-start flex-col items-center rounded-2xl px-2 py-3.5 text-center',
                                 'bg-slate-950 text-white' => $live, 'bg-slate-900 text-white ring-1 ring-slate-800' => !$live && ($hour['night'] ?? false), 'bg-slate-50 ring-1 ring-slate-200/70' => !$live && !($hour['night'] ?? false)])>
                                 <span @class(['text-xs font-bold tabular-nums', 'text-amber-300' => $live, 'text-white/55' => !$live && ($hour['night'] ?? false), 'text-slate-500' => !$live && !($hour['night'] ?? false)])>{{ $live ? __('weather.now') : substr($hour['time'], 11, 5) }}</span>
-                                <x-weather-icon :condition="$hour['condition']" :night="$hour['night'] ?? false" class="my-2 size-9" />
+                                <x-weather-icon sprite :condition="$hour['condition']" :night="$hour['night'] ?? false" class="my-2 size-9" />
                                 <span class="text-base font-extrabold tabular-nums">{{ $hour['temp'] }}°</span>
                                 <span @class(['mt-0.5 h-4 text-[10px] font-semibold tabular-nums', 'text-sky-300' => $live || ($hour['night'] ?? false), 'text-sky-600' => !$live && !($hour['night'] ?? false)])>{{ $hour['rain'] >= 0.1 ? $mm($hour['rain']) . ' mm' : '' }}</span>
                             </li>
                         @endforeach
                     </ul>
                 @endforeach
+                {{-- diğer günler: kısa listeden (h: saat, ikon, gece, sıcaklık, yağış); sınıflar yukarıdakiyle aynı --}}
+                <template x-if="sel > 0">
+                    <ul class="mt-5 flex snap-x gap-2.5 overflow-x-auto pb-2 [scrollbar-width:thin]">
+                        <template x-for="h in d.h" :key="h[0]">
+                            <li :class="h[2] ? 'bg-slate-900 text-white ring-1 ring-slate-800' : 'bg-slate-50 ring-1 ring-slate-200/70'" class="flex w-20 shrink-0 snap-start flex-col items-center rounded-2xl px-2 py-3.5 text-center">
+                                <span :class="h[2] ? 'text-white/55' : 'text-slate-500'" class="text-xs font-bold tabular-nums" x-text="h[0]"></span>
+                                <svg class="shrink-0 my-2 size-9" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use :href="'#' + h[1]"/></svg>
+                                <span class="text-base font-extrabold tabular-nums" x-text="h[3] + '°'"></span>
+                                <span :class="h[2] ? 'text-sky-300' : 'text-sky-600'" class="mt-0.5 h-4 text-[10px] font-semibold tabular-nums" x-text="h[4]"></span>
+                            </li>
+                        </template>
+                    </ul>
+                </template>
             </div>
         </section>
 
         {{-- SEÇİLEN GÜN: gün parçaları + ne giysem + günün en iyi saatleri --}}
         <section class="bg-slate-50 py-14 md:py-20">
             <div class="mx-auto max-w-7xl px-4">
-                @foreach ($dayViews as $i => $view)
+                @foreach ($dayViews->take(1) as $i => $view)
                     @php [$parts, $tips] = [$view['parts'], $view['tips']]; @endphp
                     <div x-show="sel === {{ $i }}" @if ($i) x-cloak @endif>
                         <p class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-[#C62E2E]">
@@ -200,7 +250,7 @@
                                                 @if ($part['tomorrow']){{ __('weather.tomorrow') }} · @endif{{ __('weather.part_' . $part['part']) }}
                                             </p>
                                             <p @class(['mt-0.5 text-[11px] tabular-nums', 'text-white/45' => $night, 'text-slate-400' => !$night])>{{ $part['from'] }}–{{ $part['to'] }}</p>
-                                            <x-weather-icon :condition="$part['condition']" :night="$part['night'] ?? $night" class="my-4 size-14" />
+                                            <x-weather-icon sprite :condition="$part['condition']" :night="$part['night'] ?? $night" class="my-4 size-14" />
                                             <p @class(['text-3xl font-extrabold tracking-tight tabular-nums', 'text-white' => $night, 'text-slate-900' => !$night])>{{ $part['temp'] }}°</p>
                                             <p @class(['mt-1 text-sm font-medium', 'text-white/60' => $night, 'text-slate-500' => !$night])>{{ __('weather.c_' . $part['condition']) }}</p>
                                             <p class="mt-4 flex flex-wrap justify-center gap-1.5">
@@ -233,6 +283,7 @@
                         <x-weather-best-times :city="$city" :forecast="$forecast" :dark="false" :date="$i ? $view['date'] : null" class="mt-4" />
                     </div>
                 @endforeach
+                @include('other.partials.weather-day')
             </div>
         </section>
 
@@ -398,7 +449,7 @@
                             @endif
                             {{-- gün --}}
                             <div class="flex min-w-0 items-center gap-3 md:block">
-                                <x-weather-icon :condition="$day['condition']" class="size-11 shrink-0 md:hidden" />
+                                <x-weather-icon sprite :condition="$day['condition']" class="size-11 shrink-0 md:hidden" />
                                 <div class="min-w-0">
                                     <p @class(['truncate font-extrabold capitalize', 'text-amber-300' => $first, 'text-slate-900' => !$first])>{{ $first ? __('weather.today') : $d->isoFormat('dddd') }}</p>
                                     <p @class(['text-xs', 'text-white/50' => $first, 'text-slate-400' => !$first])>{{ $d->isoFormat('D MMMM') }}</p>
@@ -406,7 +457,7 @@
                             </div>
                             {{-- hava --}}
                             <div class="hidden min-w-0 items-center gap-3 md:flex">
-                                <x-weather-icon :condition="$day['condition']" class="size-11 shrink-0" />
+                                <x-weather-icon sprite :condition="$day['condition']" class="size-11 shrink-0" />
                                 <span @class(['truncate text-sm font-semibold', 'text-white/80' => $first, 'text-slate-600' => !$first])>{{ __('weather.c_' . $day['condition']) }}</span>
                             </div>
                             {{-- yağış / rüzgâr / güneş --}}
@@ -577,39 +628,46 @@
                         </div>
                     </div>
 
-                    <ul class="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-                        @foreach ($cities as $item)
-                            @php
-                                $f = $forecasts[$item->id];
-                                $itemToday = collect($f['days'])->firstWhere('date', \Illuminate\Support\Carbon::now($f['tz'])->toDateString()) ?? $f['days'][0];
-                                $selected = $item->is($city);
-                            @endphp
-                            <li x-show="(!country || country === @js($item->country?->code)) && (!q || @js(mb_strtolower($item->name . ' ' . $countryName($item->country))).includes(q.toLowerCase()))">
-                                <a href="{{ route('weather', ['city' => $item->slug]) }}#top"
-                                    @class(['group relative isolate flex h-full flex-col overflow-hidden rounded-3xl p-4 transition sm:p-5',
-                                        'bg-slate-950 text-white shadow-[0_24px_50px_-30px_rgba(15,23,42,0.8)]' => $selected,
-                                        'bg-white ring-1 ring-slate-200/80 hover:ring-[#C62E2E]/40 hover:shadow-[0_20px_44px_-30px_rgba(198,46,46,0.55)]' => !$selected])>
-                                    @if ($selected)
+                    {{-- şehir kartları kısa listeden çizilir (eskiden her şehir ~2 KB HTML + ikon; yüzlerce şehir). Adresler ?city= sayfaları
+                         (noindex, haritada yok); sınıflar eskisiyle aynı. c: [slug, bayrak + ad, ülke · saat, sıcaklık, ikon, durum, en yüksek, en düşük, ülke kodu, arama metni] --}}
+                    @php
+                        $grid = $cities->map(function ($item) use ($forecasts, $flag, $countryName) {
+                            $f = $forecasts[$item->id];
+                            $itemToday = collect($f['days'])->firstWhere('date', \Illuminate\Support\Carbon::now($f['tz'])->toDateString()) ?? $f['days'][0];
+
+                            return [$item->slug, trim($flag($item->country?->code) . ' ' . $item->name), $countryName($item->country) . ' · ' . \Illuminate\Support\Carbon::now($f['tz'])->format('H:i'),
+                                $f['now']['temp'], \App\Support\Weather::iconId($f['now']['condition']), __('weather.c_' . $f['now']['condition']), $itemToday['max'], $itemToday['min'],
+                                $item->country?->code, mb_strtolower($item->name . ' ' . $countryName($item->country))];
+                        })->values();
+                    @endphp
+                    <script type="application/json" id="weather-cities">{!! json_encode(['url' => route('weather'), 'sel' => $city->slug, 'list' => $grid], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
+                    <ul class="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" x-data="JSON.parse(document.getElementById('weather-cities').textContent)">
+                        <template x-for="c in list" :key="c[0]">
+                            <li x-show="(!country || country === c[8]) && (!q || c[9].includes(q.toLowerCase()))">
+                                <a :href="url + '?city=' + c[0] + '#top'"
+                                    :class="c[0] === sel ? 'bg-slate-950 text-white shadow-[0_24px_50px_-30px_rgba(15,23,42,0.8)]' : 'bg-white ring-1 ring-slate-200/80 hover:ring-[#C62E2E]/40 hover:shadow-[0_20px_44px_-30px_rgba(198,46,46,0.55)]'"
+                                    class="group relative isolate flex h-full flex-col overflow-hidden rounded-3xl p-4 transition sm:p-5">
+                                    <template x-if="c[0] === sel">
                                         <span class="pointer-events-none absolute -right-16 -top-20 -z-10 size-56 rounded-full bg-[radial-gradient(circle,rgba(198,46,46,0.5),transparent_65%)]" aria-hidden="true"></span>
-                                    @endif
+                                    </template>
                                     <span class="flex items-start justify-between gap-3">
                                         <span class="min-w-0">
-                                            <span @class(['block truncate text-base font-extrabold sm:text-lg', 'text-white' => $selected, 'text-slate-900 group-hover:text-[#C62E2E]' => !$selected])>{{ $flag($item->country?->code) }} {{ $item->name }}</span>
-                                            <span @class(['block truncate text-xs', 'text-white/50' => $selected, 'text-slate-400' => !$selected])>{{ $countryName($item->country) }} · {{ \Illuminate\Support\Carbon::now($f['tz'])->format('H:i') }}</span>
+                                            <span :class="c[0] === sel ? 'text-white' : 'text-slate-900 group-hover:text-[#C62E2E]'" class="block truncate text-base font-extrabold sm:text-lg" x-text="c[1]"></span>
+                                            <span :class="c[0] === sel ? 'text-white/50' : 'text-slate-400'" class="block truncate text-xs" x-text="c[2]"></span>
                                         </span>
-                                        <span aria-hidden="true" @class(['mt-1 hidden transition-transform group-hover:translate-x-1 sm:inline rtl:rotate-180', 'text-amber-300' => $selected, 'text-[#C62E2E]' => !$selected])>→</span>
+                                        <span aria-hidden="true" :class="c[0] === sel ? 'text-amber-300' : 'text-[#C62E2E]'" class="mt-1 hidden transition-transform group-hover:translate-x-1 sm:inline rtl:rotate-180">→</span>
                                     </span>
                                     <span class="mt-4 flex items-center justify-between gap-2 sm:mt-5 sm:gap-3">
-                                        <span @class(['text-4xl font-extrabold leading-none tracking-tighter tabular-nums sm:text-5xl', 'text-white' => $selected, 'text-slate-900' => !$selected])>{{ $f['now']['temp'] }}°</span>
-                                        <x-weather-icon :condition="$f['now']['condition']" class="size-10 shrink-0 sm:size-14" />
+                                        <span :class="c[0] === sel ? 'text-white' : 'text-slate-900'" class="text-4xl font-extrabold leading-none tracking-tighter tabular-nums sm:text-5xl" x-text="c[3] + '°'"></span>
+                                        <svg class="shrink-0 size-10 sm:size-14" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use :href="'#' + c[4]"/></svg>
                                     </span>
-                                    <span @class(['mt-4 flex flex-col gap-0.5 border-t pt-3 text-xs sm:flex-row sm:items-center sm:justify-between sm:gap-3', 'border-white/10' => $selected, 'border-slate-100' => !$selected])>
-                                        <span @class(['truncate font-semibold', 'text-amber-300' => $selected, 'text-slate-600' => !$selected])>{{ __('weather.c_' . $f['now']['condition']) }}</span>
-                                        <span @class(['shrink-0 tabular-nums', 'text-white/60' => $selected, 'text-slate-400' => !$selected])>↑ {{ $itemToday['max'] }}° · ↓ {{ $itemToday['min'] }}°</span>
+                                    <span :class="c[0] === sel ? 'border-white/10' : 'border-slate-100'" class="mt-4 flex flex-col gap-0.5 border-t pt-3 text-xs sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+                                        <span :class="c[0] === sel ? 'text-amber-300' : 'text-slate-600'" class="truncate font-semibold" x-text="c[5]"></span>
+                                        <span :class="c[0] === sel ? 'text-white/60' : 'text-slate-400'" class="shrink-0 tabular-nums" x-text="'↑ ' + c[6] + '° · ↓ ' + c[7] + '°'"></span>
                                     </span>
                                 </a>
                             </li>
-                        @endforeach
+                        </template>
                     </ul>
                 </div>
             </section>

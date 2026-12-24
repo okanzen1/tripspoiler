@@ -16,6 +16,7 @@ return [
     'index_meta_description' => 'Distance, approximate flight time and time difference between :count cities. Pick two cities and compare.',
     'title' => ':from to :to',
     'meta_title' => ':from to :to: Distance, Flight Time & Time Difference',
+    'meta_title_short' => ':from to :to: Distance & Flight Time',
     'meta_description' => 'The distance from :from to :to is :km km (:mi miles) as the crow flies. See the approximate flight time, the time difference and the best time to call.',
     'distance' => 'Distance',
     'straight' => 'as the crow flies',

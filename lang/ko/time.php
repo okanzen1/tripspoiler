@@ -25,6 +25,7 @@ return [
     'timezone' => '시간대',
     'day_length' => '낮 길이',
     'page_city_title' => ':city 현재 시간과 시차 | TripSpoiler',
+    'page_city_title_short' => ':city 현재 시간 | TripSpoiler',
     'page_city_description' => ':city 지금 몇 시? 실시간 현지 시간, 나와의 시차, 일출·일몰, 시간대 변환기.',
     'page_meta_title' => '현지 시간 및 시간대 변환기 | TripSpoiler',
     'page_meta_description' => '여행지는 지금 몇 시? 실시간 현지 시간, 시차 계산기, 일정 플래너.',

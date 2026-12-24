@@ -16,6 +16,7 @@ return [
     'index_meta_description' => 'Distância, tempo de voo aproximado e diferença de fuso entre :count cidades. Escolha duas cidades e compare.',
     'title' => ':from – :to',
     'meta_title' => ':from – :to: distância, tempo de voo e fuso horário',
+    'meta_title_short' => ':from – :to: distância e tempo de voo',
     'meta_description' => 'A distância entre :from e :to é de :km km (:mi milhas) em linha reta. Tempo de voo aproximado, diferença de horário e o melhor horário para ligar.',
     'distance' => 'Distância',
     'straight' => 'em linha reta',

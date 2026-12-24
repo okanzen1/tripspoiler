@@ -3,6 +3,7 @@
 // Şehirler sayfası (cities/show)
 return [
     'meta_title' => ':city Reiseführer: Sehenswürdigkeiten, Essen und Tipps | TripSpoiler',
+    'meta_title_short' => ':city Reiseführer: Sehenswürdigkeiten | TripSpoiler',
     'default_title' => ':city Reiseführer',
     'default_description' => 'Alles für :city: was du sehen solltest, wo du isst und übernachtest, wie du dich fortbewegst und die besten Tickets und Touren.',
     'eyebrow' => 'Stadtführer',

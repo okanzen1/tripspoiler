@@ -10,31 +10,21 @@ use Illuminate\Support\Str;
 class CityController extends Controller
 {
     /**
-     * Seçili şehir (aktiviteler sayfasıyla ortak: session "selected_city_id"), yoksa en kalabalık şehir.
+     * Şehirler sayfası (/cities): sayfasında bir şey olan bütün şehirler kıta › ülke › şehir, her biri rehberine bağlı;
+     * sayılar ve şehrin "yapılacaklar" / yazı listesi bağlantıları (App\Support\CityDirectory). Eskiden burası seçili ya da
+     * en kalabalık şehre 302 ile yönleniyordu (her sayfadaki menü bağlantısı Google için tek şehre giden yönlendirmeydi).
+     * Seçili şehir (session "selected_city_id") burada değişmez; aktiviteler / şehir sayfalarındaki davranış aynı.
      */
     public function index()
     {
-        $withGuide = City::visible()->whereIn('id', self::guideCityIds());
-        $city = (clone $withGuide)->find(session('selected_city_id'));
+        $directory = \App\Support\CityDirectory::build();
+        abort_if($directory['total'] === 0, 404);
 
-        // Seçili şehrin rehberi yoksa rehberi olan ilk şehir; ama kullanıcının seçimi (aktivitelerdeki şehir) değişmez
-        if (!$city) {
-            $city = self::defaultCity();
-
-            if (!$city) {
-                // Veritabanında henüz şehir yok (sıfır kurulum): ana sayfaya yönlendir
-                return redirect()->route('home');
-            }
-
-            return redirect()->route('cities.show', ['slug' => $city->slug])->with('keep_selected_city', true);
-        }
-
-        return redirect()->route('cities.show', ['slug' => $city->slug]);
+        return view('cities.index', $directory);
     }
 
     /**
-     * Seçim yokken /cities'in açtığı şehir: rehberi olan en kalabalık şehir, yoksa en kalabalık şehir
-     * (Google seçimsiz gelir; seo:link-graph de bunu okur).
+     * Rehberi olan en kalabalık şehir, yoksa en kalabalık şehir (eskiden /cities buraya yönleniyordu).
      */
     public static function defaultCity(): ?City
     {
@@ -187,7 +177,8 @@ class CityController extends Controller
             'guideSections' => $guideSections,
             'guideNav' => $guideNav,
             'guide' => $guide,
-            'metaTitle' => __('cities-page.meta_title', ['city' => $city->name]),
+            // 60 karakteri geçerse kısa kalıp, o da geçerse "X travel guide" (App\Support\SeoTitle)
+            'metaTitle' => \App\Support\SeoTitle::pick(__('cities-page.meta_title', ['city' => $city->name]), __('cities-page.meta_title_short', ['city' => $city->name]), __('cities-page.default_title', ['city' => $city->name])),
             'metaDescription' => Str::limit(strip_tags($description), 155),
             'citySchema' => $citySchema,
             // rehberi, gezilecek yeri ve aktivitesi olmayan şehir: "yakında" sayfası, Google'a zayıf sayfa gitmesin (haritada da yok)

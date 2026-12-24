@@ -61,6 +61,12 @@ class Attraction extends Model
     {
         $title = trim((string) $this->meta_title);
 
-        return $title !== '' ? \App\Support\SeoYear::add($title) : __('attraction-page.meta_title', ['name' => $this->name, 'year' => now()->year]);
+        if ($title !== '') {
+            return \App\Support\SeoYear::add($title); // panelde yazılan başlık olduğu gibi (yalnızca yıl, sığıyorsa)
+        }
+        // hazır kalıp 60 karakteri geçiyorsa kısa kalıp, o da geçiyorsa ad + yıl (App\Support\SeoTitle)
+        $params = ['name' => $this->name, 'year' => now()->year];
+
+        return \App\Support\SeoTitle::pick(__('attraction-page.meta_title', $params), __('attraction-page.meta_title_short', $params), $this->name . ' ' . now()->year);
     }
 }

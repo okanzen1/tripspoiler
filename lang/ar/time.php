@@ -25,6 +25,7 @@ return [
     'timezone' => 'المنطقة الزمنية',
     'day_length' => 'طول النهار',
     'page_city_title' => 'الوقت في :city الآن: التوقيت المحلي وفرق التوقيت | TripSpoiler',
+    'page_city_title_short' => 'الوقت في :city الآن | TripSpoiler',
     'page_city_description' => 'كم الساعة في :city الآن؟ التوقيت المحلي مباشرة، فرق التوقيت معك، الشروق والغروب، ومحول المناطق الزمنية.',
     'page_meta_title' => 'التوقيت المحلي ومحول المناطق الزمنية | TripSpoiler',
     'page_meta_description' => 'كم الساعة في وجهتك؟ التوقيت المحلي مباشرة وحاسبة فرق التوقيت ومخطط المواعيد.',

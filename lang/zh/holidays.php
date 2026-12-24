@@ -19,6 +19,7 @@ return [
     'index_meta_description' => ':count个国家的:year年公共假日：日期、星期和长周末。根据假期规划您的旅行。',
     'title' => ':country:year年公共假日',
     'meta_title' => ':country:year年公共假日：日期和长周末',
+    'meta_title_short' => ':country:year年公共假日',
     'meta_description' => ':country:year年全部:count个公共假日的日期和星期，以及长周末和调休日，帮助您规划旅行。',
     'intro' => ':country在:year年有:count个公共假日。',
     'next' => '下一个假日',

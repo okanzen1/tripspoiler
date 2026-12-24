@@ -59,6 +59,7 @@ return [
     'high' => 'Máx.',
     'low' => 'Mín.',
     'page_city_title' => 'El tiempo en :city: pronóstico por horas y de 7 días | TripSpoiler',
+    'page_city_title_short' => 'El tiempo en :city: 7 días | TripSpoiler',
     'page_city_sub' => 'el tiempo',
     'hourly' => 'Pronóstico por horas',
     'daily_title' => 'Pronóstico de 7 días para :city',

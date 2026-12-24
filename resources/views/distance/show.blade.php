@@ -14,8 +14,12 @@
     $diffText = $diff === 0 ? __('distance.same') : __($diff > 0 ? 'distance.ahead' : 'distance.behind', ['city' => $b->name, 'diff' => $dur($diff)]);
 @endphp
 
-@section('title', __('distance.meta_title', ['from' => $a->name, 'to' => $b->name]) . ' | TripSpoiler')
+@section('title', \App\Support\SeoTitle::pick(__('distance.meta_title', ['from' => $a->name, 'to' => $b->name]) . ' | TripSpoiler', __('distance.meta_title_short', ['from' => $a->name, 'to' => $b->name]) . ' | TripSpoiler', $a->name . ' – ' . $b->name))
 @section('meta_description', __('distance.meta_description', ['from' => $a->name, 'to' => $b->name, 'km' => $num($km), 'mi' => $num($miles)]))
+{{-- paylaşım resmi: iki şehirden birinin kendi banner'ı; yoksa layout'un zinciri (ana sayfa resmi) --}}
+@if ($ogCity = \App\Models\PageBanner::cityImage([$a->id, $b->id]))
+    @section('og_image', $ogCity)
+@endif
 {{-- Google'a yalnızca seçilmiş çiftler, tek yönde (alfabetik): diğerleri açılır ama dizine girmez --}}
 @if (!$indexed || $canonicalReversed)
     @section('robots', 'noindex, follow')

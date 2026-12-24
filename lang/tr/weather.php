@@ -59,6 +59,7 @@ return [
     'high' => 'En yüksek',
     'low' => 'En düşük',
     'page_city_title' => ':city hava durumu: saatlik ve 7 günlük tahmin | TripSpoiler',
+    'page_city_title_short' => ':city hava durumu: 7 günlük tahmin | TripSpoiler',
     'page_city_sub' => 'hava durumu',
     'hourly' => 'Saatlik tahmin',
     'daily_title' => ':city için 7 günlük tahmin',
