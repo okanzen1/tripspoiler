@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Sabit sayfaların (anasayfa, aktiviteler, iletişim…) SEO başlığı ve açıklaması: panelde Yönetim › Sayfalar'da yazılır
- * (pages tablosu, dile göre JSON). Panelde o dil boşsa İngilizcesi, o da boşsa sitedeki varsayılan metin kullanılır.
+ * (pages tablosu, dile göre JSON). Panelde o dil boşsa sitedeki varsayılan metin (dil dosyası, o dilde) kullanılır.
  */
 class PageSeo
 {
@@ -54,7 +54,9 @@ class PageSeo
             }
         });
         $values = $pages[$key][$field] ?? [];
-        $value = trim((string) ($values[$locale] ?? '')) ?: trim((string) ($values['en'] ?? ''));
+        // Bu dilde panel metni yoksa sitedeki varsayılan (dil dosyası, çevrili) kullanılır, İngilizce panel metni DEĞİL:
+        // /de sayfasında İngilizce başlık, İngilizce sayfayla aynı başlık demekti (Yandex: aynı başlık / açıklama, 2026-12)
+        $value = trim((string) ($values[$locale] ?? ''));
 
         return $value !== '' ? $value : null;
     }

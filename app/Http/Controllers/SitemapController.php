@@ -118,7 +118,8 @@ class SitemapController extends Controller
             foreach ($posts as $post) {
                 foreach (array_intersect(self::INDEX_LOCALES, $this->locales()) as $locale) {
                     $title = $post->getTranslation('title', $locale, false);
-                    if (blank($title)) {
+                    // Bu dilde tam çevrilmemiş yazı (App\Support\Translated) haritaya girmez: sayfası noindex
+                    if (blank($title) || !\App\Support\Translated::isComplete($post, $locale)) {
                         continue;
                     }
                     $url = LaravelLocalization::getLocalizedURL($locale, route('blog.show', ['slug' => $post->localSlug($locale)], false), [], true);
@@ -158,8 +159,13 @@ class SitemapController extends Controller
         // $images: Google Görseller için sayfadaki resimler (mutlak adres)
         // $path: adres ya da dile göre adres veren fonksiyon (yazı / aktivite: her dilin kendi slug'ı)
         // Bu haritaya yalnızca $only dilinin adresi yazılır; diğer diller hreflang karşılığı olarak eklenir.
-        $add = function (string|\Closure $path, float $priority, string $frequency, ?DateTimeInterface $modified = null, array $images = []) use ($sitemap, $locales, $only) {
-            $urls = collect($locales)->mapWithKeys(fn ($locale) => [$locale => LaravelLocalization::getLocalizedURL($locale, $path instanceof \Closure ? $path($locale) : $path, [], true)]);
+        // $complete: kaydın tam çevrildiği diller (App\Support\Translated). Verilirse $only bu dilde değilse adres yazılmaz,
+        // hreflang'da yalnızca bu diller (+ x-default en) durur; sayfadaki hreflang listesiyle aynı.
+        $add = function (string|\Closure $path, float $priority, string $frequency, ?DateTimeInterface $modified = null, array $images = [], ?array $complete = null) use ($sitemap, $locales, $only) {
+            if ($complete !== null && !in_array($only, $complete, true)) {
+                return;
+            }
+            $urls = collect($complete === null ? $locales : array_values(array_intersect($locales, $complete)))->mapWithKeys(fn ($locale) => [$locale => LaravelLocalization::getLocalizedURL($locale, $path instanceof \Closure ? $path($locale) : $path, [], true)]);
 
             $tag = Url::create($urls[$only])->setPriority($priority)->setChangeFrequency($frequency);
             if ($modified) {
@@ -206,7 +212,7 @@ class SitemapController extends Controller
         if (\App\Support\PlanTrip::available()) {
             $add(route('plan', [], false), 0.6, Url::CHANGE_FREQUENCY_MONTHLY);
         }
-        $add(route('privacy', [], false), 0.3, Url::CHANGE_FREQUENCY_YEARLY);
+        $add(route('privacy', [], false), 0.3, Url::CHANGE_FREQUENCY_YEARLY, complete: \App\Support\Translated::langFileLocales('privacy-page'));
         $add(route('rates', [], false), 0.4, Url::CHANGE_FREQUENCY_DAILY);
         $add(route('weather', [], false), 0.5, Url::CHANGE_FREQUENCY_DAILY);
         $add(route('time', [], false), 0.5, Url::CHANGE_FREQUENCY_MONTHLY);
@@ -244,20 +250,26 @@ class SitemapController extends Controller
             ->filter(fn ($section) => $section->topic && $section->isWritten())
             ->groupBy('city_id');
 
+        // Rehber çevirisi (Translated::cityLocales): şehrin girişi ve açık, İngilizcesi yazılmış bölümleri
+        $guides = \App\Models\CityGuide::all()->keyBy('city_id');
+        $written = \App\Support\Translated::writtenSections(\App\Models\CityGuideSection::where('active', true)->with('topic')->get())->groupBy('city_id');
+
         foreach (City::visible()->whereNotNull('slug')->get(['id', 'slug', 'latitude', 'updated_at']) as $city) {
             // Şehre özel hava durumu ve saat sayfaları (?city=) haritaya yazılmaz: satış getirmiyorlar ve
             // Google'ın siteye ayırdığı az zamanı şehir, yer, ürün ve blog sayfalarına bırakıyoruz.
             $images = collect([$banners->has($city->id) ? \App\Models\ActivityImage::mediaUrl($banners[$city->id], 'md') : null])
                 ->merge(($sections[$city->id] ?? collect())->map(fn ($section) => $section->imageUrl()))
                 ->filter()->unique()->take(10)->all();
-            $add(route('cities.show', ['slug' => $city->slug], false), 0.7, Url::CHANGE_FREQUENCY_MONTHLY, $city->updated_at, $images);
+            $add(route('cities.show', ['slug' => $city->slug], false), 0.7, Url::CHANGE_FREQUENCY_MONTHLY, $city->updated_at, $images,
+                \App\Support\Translated::cityLocales($guides->get($city->id), $written->get($city->id, collect())));
         }
     }
 
     private function attractions(\Closure $add): void
     {
-        foreach (\App\Models\Attraction::visible()->get(['id', 'slug', 'image_path', 'updated_at']) as $place) {
-            $add(route('attractions.show', ['slug' => $place->slug], false), 0.8, Url::CHANGE_FREQUENCY_WEEKLY, $place->updated_at, [$place->imageUrl()]);
+        foreach (\App\Models\Attraction::visible()->get() as $place) {
+            $add(route('attractions.show', ['slug' => $place->slug], false), 0.8, Url::CHANGE_FREQUENCY_WEEKLY, $place->updated_at, [$place->imageUrl()],
+                \App\Support\Translated::locales($place));
         }
     }
 
@@ -268,7 +280,8 @@ class SitemapController extends Controller
         foreach (Blog::published()->whereNotNull('slug')->when($gallery, fn ($q) => $q->with('images'))->get() as $post) {
             // galeri sayfada yalnızca kapak varsa görünür (blog/show)
             $images = collect([$post->coverUrl()])->merge($gallery && $post->coverUrl() ? $post->images->map(fn ($image) => $image->url()) : [])->filter()->unique()->take(10)->all();
-            $add(fn ($locale) => route('blog.show', ['slug' => $post->localSlug($locale)], false), 0.6, Url::CHANGE_FREQUENCY_MONTHLY, $post->updated_at ?? $post->published_at, $images);
+            $add(fn ($locale) => route('blog.show', ['slug' => $post->localSlug($locale)], false), 0.6, Url::CHANGE_FREQUENCY_MONTHLY, $post->updated_at ?? $post->published_at, $images,
+                \App\Support\Translated::locales($post));
         }
     }
 
@@ -280,7 +293,7 @@ class SitemapController extends Controller
         $add(route('shop.index', [], false), 0.6, Url::CHANGE_FREQUENCY_WEEKLY);
         foreach (\App\Models\ShopProduct::visible()->with('images')->get() as $product) {
             $add(fn ($locale) => route('shop.show', ['slug' => $product->localSlug($locale)], false), 0.6, Url::CHANGE_FREQUENCY_WEEKLY, $product->updated_at,
-                $product->images->take(10)->map(fn ($image) => $image->url())->all());
+                $product->images->take(10)->map(fn ($image) => $image->url())->all(), \App\Support\Translated::locales($product));
         }
     }
 
@@ -302,7 +315,7 @@ class SitemapController extends Controller
 
         foreach (Activity::visible()->with('images')->whereNotNull('slug')->get() as $activity) {
             $add(fn ($locale) => route('activities.show', ['slug' => $activity->localSlug($locale)], false), 0.7, Url::CHANGE_FREQUENCY_WEEKLY, $activity->updated_at,
-                $activity->images->take(10)->map(fn ($image) => $image->url())->all());
+                $activity->images->take(10)->map(fn ($image) => $image->url())->all(), \App\Support\Translated::locales($activity));
         }
     }
 }

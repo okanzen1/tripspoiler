@@ -1,5 +1,8 @@
 @extends('layouts.app')
 
+{{-- Metin dil dosyasından: dosya bu dilde yoksa sayfa İngilizce görünür → noindex + canonical İngilizce, hreflang'da yok --}}
+@php \App\Support\Translated::forLangFile('privacy-page'); @endphp
+
 @section('title', \App\Support\PageSeo::title('privacy', __('privacy-page.meta_title')))
 @section('meta_description', \App\Support\PageSeo::description('privacy', __('privacy-page.meta_description')))
 

@@ -16,6 +16,8 @@ class LocalUrl
     public static function current(string $routeName, Model $model): void
     {
         self::$current = [$routeName, $model];
+        // Kaydın tam çevrildiği diller: hreflang / canonical / robots (App\Support\Translated)
+        Translated::forPage($model);
     }
 
     public static function to(string $locale): string

@@ -99,6 +99,9 @@ class CityController extends Controller
             ->orderByDesc('population')
             ->get();
 
+        // Rehberi bu dilde tam çevrilmemişse sayfa noindex + canonical İngilizce (App\Support\Translated)
+        \App\Support\Translated::forPage($city);
+
         $guide = CityGuide::where('city_id', $city->id)->first();
 
         // Bu şehirde açık ve yazılmış alanlar: topic id → bölüm

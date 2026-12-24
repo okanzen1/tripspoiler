@@ -15,7 +15,11 @@
         // @section('title', …) kısa formu içeriği zaten e() ile kaçırır: aşağıda {!! !!} ile basılır (çift kaçış olmasın)
         $currentLocale = app()->getLocale();
         $locales = LaravelLocalization::getSupportedLocales();
-        $canonical = \App\Support\Schema::canonical();
+        // Kayıt (yazı, aktivite, yer, şehir…) bu dile tam çevrilmemişse sayfa İngilizcenin kopyası: noindex, follow +
+        // canonical İngilizce adres; hreflang'da yalnızca tam çevrildiği diller (App\Support\Translated)
+        $seoLocales = \App\Support\Translated::pageLocales();
+        $untranslated = \App\Support\Translated::pageUntranslated($currentLocale);
+        $canonical = \App\Support\Schema::canonical($untranslated ? 'en' : null);
         // Marka eki çeviride bozulduysa ("Reisespoiler", "TripSpoiler'ı"…) "TripSpoiler" yazılır
         $pageTitle = \App\Support\Brand::fixTitle(trim($__env->yieldContent('title', 'TripSpoiler')));
         // Uzun başlıkta marka eki atılır: Google/Bing ~60 karakterden sonrasını keser ve Bing "başlık çok uzun" uyarısı verir.
@@ -42,7 +46,7 @@
     <title>{!! $pageTitle !!}</title>
     <meta name="description" content="{!! $pageDescription !!}" />
     {{-- Parametreli adres (?city=, ?type=, ?tag=…) her zaman noindex, follow: App\Support\PageSeo::robots --}}
-    <meta name="robots" content="{{ \App\Support\PageSeo::robots(trim($__env->yieldContent('robots', 'index, follow, max-image-preview:large, max-snippet:-1'))) }}" />
+    <meta name="robots" content="{{ $untranslated ? 'noindex, follow' : \App\Support\PageSeo::robots(trim($__env->yieldContent('robots', 'index, follow, max-image-preview:large, max-snippet:-1'))) }}" />
     <meta name="theme-color" content="#C62E2E" />
     <meta name="p:domain_verify" content="8b263291d9f5e7d042415fd68edaf422" />
     <meta name="yandex-verification" content="a7cedc75b9464208" />
@@ -56,6 +60,7 @@
 
     {{-- Hreflang --}}
     @foreach ($locales as $locale => $properties)
+        @continue(!in_array($locale, $seoLocales, true))
         <link rel="alternate" hreflang="{{ $locale }}" href="{{ \App\Support\Schema::canonical($locale) }}">
     @endforeach
     <link rel="alternate" hreflang="x-default" href="{{ \App\Support\Schema::canonical('en') }}">
