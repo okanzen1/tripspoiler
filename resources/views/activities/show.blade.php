@@ -82,7 +82,8 @@
         'itinerary' => $places ? ['@type' => 'ItemList', 'itemListElement' => collect($places)->map(fn ($p, $i) => ['@type' => 'ListItem', 'position' => $i + 1, 'item' => $p])->all()] : $cityPlace,
         'about' => $places ?: null,
         'provider' => $activity->partner ? ['@type' => 'Organization', 'name' => $activity->partner->name] : null,
-        'subjectOf' => ['@type' => 'WebPage', '@id' => $pageUrl, 'isPartOf' => ['@id' => \App\Support\Schema::websiteId()], 'publisher' => \App\Support\Schema::organizationRef()],
+        // dateModified: ürün sayfasının son güncellenme tarihi
+        'subjectOf' => array_filter(['@type' => 'WebPage', '@id' => $pageUrl, 'isPartOf' => ['@id' => \App\Support\Schema::websiteId()], 'publisher' => \App\Support\Schema::organizationRef(), 'dateModified' => $activity->updated_at?->toIso8601String()]),
     ];
     // Onaylı yorumlardan puan özeti (yıldız ve yorum sayısı)
     $ratingStats = $activity->reviews()->reorder()->selectRaw('COUNT(*) as total, AVG(rating) as average')->first();

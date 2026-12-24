@@ -55,7 +55,14 @@ class WeatherController extends Controller
             $banner = PageBanner::urls($hasOwn ? 'weather' : 'cities', $city->id);
         }
 
+        // Sitedeki şehirde: popüler 3 ürün havanın hemen altında (aşağıdaki "bu havada ne yapılır" ile çakışanlar çıkar)
+        $picks = $city && in_array($city->id, $siteIds, true)
+            ? Activity::visible()->where('city_id', $city->id)->whereNotIn('id', $suggestions->pluck('id'))->with(['cover', 'city'])
+                ->orderByDesc('is_popular')->orderBy('sort_order')->orderBy('id')->take(3)->get()
+            : collect();
+
         return view('other.weather', [
+            'picks' => $picks,
             'cities' => $cities,
             'forecasts' => $forecasts,
             'city' => $city,

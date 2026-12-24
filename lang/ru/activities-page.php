@@ -46,6 +46,7 @@ return [
     'city_selected' => 'Вы здесь',
     'city_see' => 'Смотреть впечатления',
     'hero_see' => 'Активности: :city',
+    'top_in_city' => 'Лучшее в :city',
     'hero_guide' => 'Путеводитель',
     'hero_blog' => 'Блог',
     'search_city' => 'Найти город…',

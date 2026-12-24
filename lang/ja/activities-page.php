@@ -46,6 +46,7 @@ return [
     'city_selected' => '選択中',
     'city_see' => 'アクティビティを見る',
     'hero_see' => ':cityのアクティビティを見る',
+    'top_in_city' => ':cityのおすすめアクティビティ',
     'hero_guide' => '都市ガイド',
     'hero_blog' => 'ブログ',
     'search_city' => '都市を検索…',

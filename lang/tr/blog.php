@@ -33,4 +33,5 @@ return array (
   'editorial_team' => 'TripSpoiler Editör Ekibi',
   'byline' => 'Yazan: :team',
   'updated' => 'Güncellendi: :date',
+  'in_short' => 'Kısaca',
 );

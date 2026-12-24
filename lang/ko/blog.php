@@ -33,4 +33,5 @@ return array (
   'editorial_team' => 'TripSpoiler 편집팀',
   'byline' => '작성: :team',
   'updated' => '업데이트: :date',
+  'in_short' => '핵심 요약',
 );

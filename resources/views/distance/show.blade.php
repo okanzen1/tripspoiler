@@ -109,6 +109,9 @@
             </div>
         </section>
 
+        {{-- kartların hemen altında iki şehrin öne çıkan ürünleri (alttaki kaydırıcının ilk 3'ü) --}}
+        <x-activity-strip :activities="$activities" :title="__('distance.tours_title', ['a' => $a->name, 'b' => $b->name])" :link="$tourCity ? route('activities.city', ['city' => $tourCity->slug]) : route('activities.index')" />
+
         {{-- KARŞILAŞTIRMA TABLOSU: iki şehir yan yana --}}
         <section class="bg-white py-12 md:py-16">
             <div class="mx-auto max-w-5xl px-4">
