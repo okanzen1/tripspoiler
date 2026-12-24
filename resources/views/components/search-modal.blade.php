@@ -200,7 +200,7 @@
                                 <p class="px-2 pb-1 pt-1 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">{{ __('search-modal.popular') }}</p>
                                 @foreach ($suggestions['activities'] as $activity)
                                     <a href="{{ $activity['url'] }}" class="group flex items-center gap-3.5 rounded-2xl p-2.5 transition hover:bg-slate-50">
-                                        <img src="{{ $activity['image'] }}" alt="" loading="lazy" class="h-12 w-12 shrink-0 rounded-xl bg-slate-100 object-cover">
+                                        <img src="{{ $activity['image'] }}" alt="{{ $activity['name'] }}" loading="lazy" class="h-12 w-12 shrink-0 rounded-xl bg-slate-100 object-cover">
                                         <div class="min-w-0 flex-1">
                                             <p class="truncate text-[15px] font-semibold text-slate-900">{{ $activity['name'] }}</p>
                                             <p class="mt-0.5 truncate text-[13px] text-slate-500">{{ $activity['subtitle'] }}</p>

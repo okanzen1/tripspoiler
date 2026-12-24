@@ -178,7 +178,7 @@
                         @foreach ($others as $other)
                             <li>
                                 <a href="{{ route('attractions.show', $other->slug) }}" class="group relative isolate flex h-40 flex-col justify-end overflow-hidden rounded-3xl p-5 text-white">
-                                    @if ($other->image_path)<img src="{{ $other->imageUrl('sm') }}" alt="" loading="lazy" class="absolute inset-0 -z-10 h-full w-full object-cover transition duration-700 group-hover:scale-105">@endif
+                                    @if ($other->image_path)<img src="{{ $other->imageUrl('sm') }}" alt="{{ $other->name }}" loading="lazy" class="absolute inset-0 -z-10 h-full w-full object-cover transition duration-700 group-hover:scale-105">@endif
                                     <span class="absolute inset-0 -z-10 bg-gradient-to-t from-slate-950/90 via-slate-950/40 to-slate-950/10"></span>
                                     <span class="text-lg font-extrabold">{{ $other->name }}</span>
                                     <span class="text-xs font-semibold text-white/75">{{ __('attraction-page.see_place') }} →</span>

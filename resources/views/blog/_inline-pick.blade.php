@@ -16,7 +16,7 @@
                         <div class="flex flex-col gap-3 rounded-2xl bg-white p-3 ring-1 ring-slate-200/80 sm:flex-row sm:items-center">
                             <a href="{{ $activityUrl($activity) }}" class="flex min-w-0 flex-1 items-center gap-3">
                                 @if ($activity->cover)
-                                    <img src="{{ $activity->cover->url('sm') }}" alt="" loading="lazy" decoding="async" class="size-16 shrink-0 rounded-xl object-cover">
+                                    <img src="{{ $activity->cover->url('sm') }}" alt="{{ $activity->name }}" loading="lazy" decoding="async" class="size-16 shrink-0 rounded-xl object-cover">
                                 @endif
                                 <span class="line-clamp-2 text-[15px] font-extrabold leading-snug text-slate-900 transition hover:text-[#C62E2E]">{{ $activity->name }}</span>
                             </a>

@@ -60,7 +60,7 @@
                                 @if ($isBest)<span class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-amber-400 to-amber-500" aria-hidden="true"></span>@endif
                                 <a href="{{ $url }}" class="flex items-start gap-3.5">
                                     <span class="size-16 shrink-0 overflow-hidden rounded-2xl bg-slate-100 ring-1 ring-slate-200">
-                                        @if ($img = $bundle->cover?->url('sm'))<img src="{{ $img }}" alt="" loading="lazy" class="size-full object-cover">@endif
+                                        @if ($img = $bundle->cover?->url('sm'))<img src="{{ $img }}" alt="{{ $bundle->name }}" loading="lazy" class="size-full object-cover">@endif
                                     </span>
                                     <span class="min-w-0 flex-1">
                                         <span class="flex flex-wrap items-center gap-1.5">
@@ -120,7 +120,7 @@
                                         @foreach ($columns as $col)
                                             <th scope="col" class="px-3 py-4 text-center align-bottom">
                                                 <span class="mx-auto block size-11 overflow-hidden rounded-full bg-white/10 ring-2 ring-white/25">
-                                                    @if ($col->image_path)<img src="{{ $col->imageUrl('sm') }}" alt="" loading="lazy" class="size-full object-cover">@endif
+                                                    @if ($col->image_path)<img src="{{ $col->imageUrl('sm') }}" alt="{{ $col->name }}" loading="lazy" class="size-full object-cover">@endif
                                                 </span>
                                                 <span class="mt-2 block text-[12px] font-bold leading-tight">{{ $col->name }}</span>
                                             </th>
@@ -141,7 +141,7 @@
                                                 @if ($isBest)<span class="absolute inset-y-0 start-0 w-1 bg-gradient-to-b from-amber-400 to-amber-500" aria-hidden="true"></span>@endif
                                                 <a href="{{ $url }}" class="flex items-center gap-3.5">
                                                     <span class="size-14 shrink-0 overflow-hidden rounded-2xl bg-slate-100 ring-1 ring-slate-200">
-                                                        @if ($img = $bundle->cover?->url('sm'))<img src="{{ $img }}" alt="" loading="lazy" class="size-full object-cover transition duration-500 group-hover:scale-110">@endif
+                                                        @if ($img = $bundle->cover?->url('sm'))<img src="{{ $img }}" alt="{{ $bundle->name }}" loading="lazy" class="size-full object-cover transition duration-500 group-hover:scale-110">@endif
                                                     </span>
                                                     <span class="min-w-0">
                                                         <span class="flex flex-wrap items-center gap-1.5">

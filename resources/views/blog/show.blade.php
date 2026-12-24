@@ -90,7 +90,7 @@
         $html = '<span class="flex shrink-0 -space-x-3 rtl:space-x-reverse">';
         foreach ($blog->activities->take(3) as $activity) {
             $html .= $activity->cover
-                ? '<img src="' . e($activity->cover->url('sm')) . '" alt="" loading="lazy" class="' . $size . ' rounded-xl object-cover ring-2 ring-white">'
+                ? '<img src="' . e($activity->cover->url('sm')) . '" alt="' . e($activity->name) . '" loading="lazy" class="' . $size . ' rounded-xl object-cover ring-2 ring-white">'
                 : '<span class="' . $size . ' rounded-xl bg-slate-200 ring-2 ring-white"></span>';
         }
         if ($activityCount > 3) {
@@ -171,7 +171,7 @@
                         <div @class(['absolute inset-0 overflow-clip transition-opacity duration-700', 'opacity-0' => $i > 0]) data-slide @if ($i > 0) aria-hidden="true" @endif>
                             @if ($slide['contain'])
                                 <img src="{{ $slide['url'] }}" alt="" aria-hidden="true" @if ($i > 0) loading="lazy" @endif class="absolute inset-0 h-full w-full scale-110 object-cover blur-2xl brightness-90">
-                                <img src="{{ $slide['url'] }}" alt="{{ $i === 0 ? $blog->title : '' }}" @if ($i === 0) fetchpriority="high" @else loading="lazy" @endif
+                                <img src="{{ $slide['url'] }}" alt="{{ $i === 0 ? $blog->title : $blog->title . ' (' . ($i + 1) . ')' }}" @if ($i === 0) fetchpriority="high" @else loading="lazy" @endif
                                     class="absolute inset-x-0 top-0 bottom-14 mx-auto h-[calc(100%-3.5rem)] w-full object-contain sm:bottom-16 sm:h-[calc(100%-4rem)] md:bottom-20 md:h-[calc(100%-5rem)]">
                             @else
                                 <img src="{{ $slide['url'] }}" alt="{{ $blog->title }}" fetchpriority="high" class="absolute inset-0 h-full w-full object-cover object-center">
@@ -671,7 +671,7 @@
             <div class="mx-3 mb-3 flex items-center justify-between gap-3 rounded-[20px] bg-white/95 p-3 shadow-[0_18px_50px_-18px_rgba(15,23,42,0.4)] ring-1 ring-slate-200 backdrop-blur">
                 <div class="flex min-w-0 items-center gap-3">
                     @if ($singleActivity?->cover)
-                        <img src="{{ $singleActivity->cover->url('sm') }}" alt="" class="size-11 shrink-0 rounded-xl object-cover">
+                        <img src="{{ $singleActivity->cover->url('sm') }}" alt="{{ $singleActivity->name }}" class="size-11 shrink-0 rounded-xl object-cover">
                     @elseif (!$singleActivity)
                         {!! $pickStack('size-10') !!}
                     @endif
@@ -712,7 +712,7 @@
                 <div class="mx-auto flex max-w-7xl items-center justify-between gap-6 px-4 py-3.5">
                     <div class="flex min-w-0 items-center gap-4">
                         @if ($singleActivity?->cover)
-                            <img src="{{ $singleActivity->cover->url('sm') }}" alt="" class="size-12 shrink-0 rounded-xl object-cover" loading="lazy">
+                            <img src="{{ $singleActivity->cover->url('sm') }}" alt="{{ $singleActivity->name }}" class="size-12 shrink-0 rounded-xl object-cover" loading="lazy">
                         @elseif (!$singleActivity)
                             {!! $pickStack('size-12') !!}
                         @endif

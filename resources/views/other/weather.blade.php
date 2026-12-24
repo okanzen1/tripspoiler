@@ -445,7 +445,7 @@
                                     <li>
                                         <a href="{{ route('activities.show', $activity->localSlug()) }}" class="group flex items-center gap-3 rounded-2xl p-2 transition hover:bg-slate-50">
                                             @if ($cover = $activity->cover?->url('sm'))
-                                                <img src="{{ $cover }}" alt="" loading="lazy" class="size-14 shrink-0 rounded-xl object-cover">
+                                                <img src="{{ $cover }}" alt="{{ $activity->name }}" loading="lazy" class="size-14 shrink-0 rounded-xl object-cover">
                                             @endif
                                             <span class="line-clamp-2 text-sm font-bold leading-snug text-slate-900 group-hover:text-[#C62E2E]">{{ $activity->name }}</span>
                                         </a>

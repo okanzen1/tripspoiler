@@ -138,7 +138,7 @@
                                     @foreach ($images as $image)
                                         <button type="button" @click="active = {{ $loop->index }}" :class="active === {{ $loop->index }} ? 'ring-2 ring-[#C62E2E] ring-offset-2' : 'opacity-70 hover:opacity-100'"
                                             class="aspect-square overflow-hidden rounded-2xl bg-slate-100 transition" aria-label="{{ __('activity-show.photos', ['count' => $loop->iteration]) }}">
-                                            <img src="{{ $image->url('sm') }}" alt="" loading="lazy" class="h-full w-full object-cover">
+                                            <img src="{{ $image->url('sm') }}" alt="{{ $name }}" loading="lazy" class="h-full w-full object-cover">
                                         </button>
                                     @endforeach
                                 </div>

@@ -206,10 +206,19 @@ class SitemapController extends Controller
 
     private function cities(\Closure $add): void
     {
+        // Google Görseller: şehrin kendi üst resmi (genel resim değil) + yazılmış rehber bölümlerinin resimleri
+        $banners = \App\Models\PageBanner::where('page_key', 'cities')->whereNotNull('city_id')->whereNotNull('image')->pluck('image', 'city_id');
+        $sections = \App\Models\CityGuideSection::where('active', true)->whereNotNull('image_path')->with('topic')->get()
+            ->filter(fn ($section) => $section->topic && $section->isWritten())
+            ->groupBy('city_id');
+
         foreach (City::visible()->whereNotNull('slug')->get(['id', 'slug', 'latitude', 'updated_at']) as $city) {
             // Şehre özel hava durumu ve saat sayfaları (?city=) haritaya yazılmaz: satış getirmiyorlar ve
             // Google'ın siteye ayırdığı az zamanı şehir, yer, ürün ve blog sayfalarına bırakıyoruz.
-            $add(route('cities.show', ['slug' => $city->slug], false), 0.7, Url::CHANGE_FREQUENCY_MONTHLY, $city->updated_at);
+            $images = collect([$banners->has($city->id) ? \App\Models\ActivityImage::mediaUrl($banners[$city->id], 'md') : null])
+                ->merge(($sections[$city->id] ?? collect())->map(fn ($section) => $section->imageUrl()))
+                ->filter()->unique()->take(10)->all();
+            $add(route('cities.show', ['slug' => $city->slug], false), 0.7, Url::CHANGE_FREQUENCY_MONTHLY, $city->updated_at, $images);
         }
     }
 
@@ -222,8 +231,12 @@ class SitemapController extends Controller
 
     private function blog(\Closure $add): void
     {
-        foreach (Blog::published()->whereNotNull('slug')->get() as $post) {
-            $add(fn ($locale) => route('blog.show', ['slug' => $post->localSlug($locale)], false), 0.6, Url::CHANGE_FREQUENCY_MONTHLY, $post->updated_at ?? $post->published_at, [$post->coverUrl()]);
+        // Google Görseller: kapak + yazının resim galerisi
+        $gallery = Blog::hasGallery();
+        foreach (Blog::published()->whereNotNull('slug')->when($gallery, fn ($q) => $q->with('images'))->get() as $post) {
+            // galeri sayfada yalnızca kapak varsa görünür (blog/show)
+            $images = collect([$post->coverUrl()])->merge($gallery && $post->coverUrl() ? $post->images->map(fn ($image) => $image->url()) : [])->filter()->unique()->take(10)->all();
+            $add(fn ($locale) => route('blog.show', ['slug' => $post->localSlug($locale)], false), 0.6, Url::CHANGE_FREQUENCY_MONTHLY, $post->updated_at ?? $post->published_at, $images);
         }
     }
 

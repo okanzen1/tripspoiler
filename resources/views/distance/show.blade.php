@@ -40,7 +40,7 @@
             <div class="absolute inset-0 -z-20 grid grid-cols-2">
                 @foreach ([$imageA, $imageB] as $img)
                     <div class="relative overflow-hidden">
-                        @if ($img)<img src="{{ $img }}" alt="" class="h-full w-full object-cover" fetchpriority="high">@endif
+                        @if ($img)<img src="{{ $img }}" alt="{{ $loop->first ? $a->name : $b->name }}" class="h-full w-full object-cover" fetchpriority="high">@endif
                     </div>
                 @endforeach
             </div>

@@ -162,7 +162,7 @@
                                 '-bottom-6 left-4 sm:left-6 lg:-left-10' => $loop->first,
                                 'right-4 top-6 hidden sm:flex lg:-right-6' => !$loop->first])>
                             @if ($section->image_path)
-                                <img src="{{ $section->imageUrl('sm') }}" alt="" loading="lazy" class="size-14 shrink-0 rounded-xl object-cover">
+                                <img src="{{ $section->imageUrl('sm') }}" alt="{{ $section->title }}" loading="lazy" class="size-14 shrink-0 rounded-xl object-cover">
                             @else
                                 <span class="grid size-14 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#FF6B6E] to-[#C62E2E] text-white">{!! \App\Support\FeatureIcons::svg($section->topic->icon, 'size-6') !!}</span>
                             @endif

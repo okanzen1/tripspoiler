@@ -68,7 +68,7 @@
                            hover:-translate-y-1 hover:shadow-[0_24px_50px_-26px_rgba(15,23,42,0.4)] lg:col-span-5">
                     <span class="relative aspect-[4/3] w-32 shrink-0 self-start overflow-hidden rounded-2xl bg-slate-100 sm:w-40">
                         @if ($blog->cover_path)
-                            <img src="{{ $blog->coverUrl('sm') }}" alt="" loading="lazy" decoding="async" class="h-full w-full object-cover transition duration-700 group-hover:scale-105">
+                            <img src="{{ $blog->coverUrl('sm') }}" alt="{{ $blog->title }}" loading="lazy" decoding="async" class="h-full w-full object-cover transition duration-700 group-hover:scale-105">
                         @endif
                     </span>
                     <span class="flex min-w-0 flex-col py-1 pr-2">
