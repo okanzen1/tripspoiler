@@ -27,7 +27,7 @@
         return mb_strtoupper(mb_substr($parts[0], 0, 1) . (count($parts) > 1 ? mb_substr(end($parts), 0, 1) : ''));
     };
     $stars = fn ($value, $class = 'size-4') => collect(range(1, 5))->map(fn ($i) =>
-        '<svg class="' . $class . ' ' . ($i <= round($value) ? 'text-amber-400' : 'text-slate-200') . '" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>')->join('');
+        '<svg class="' . $class . ' ' . ($i <= round($value) ? 'text-amber-400' : 'text-slate-200') . '" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#i-star"/></svg>')->join('');
     $readAll = '<form action="' . route('reviews.go') . '" method="POST" class="contents">' . csrf_field()
         . '<input type="hidden" name="source" value="' . e($source) . '"><input type="hidden" name="source_id" value="' . e($sourceId) . '">';
 @endphp
@@ -37,6 +37,10 @@
         update() { const s = $refs.track; if (!s) return; const x = Math.abs(s.scrollLeft); this.atStart = x < 8; this.atEnd = x + s.clientWidth >= s.scrollWidth - 8 },
         go(dir) { const s = $refs.track; const c = s.querySelector('li'); if (!c) return; const rtl = getComputedStyle(s).direction === 'rtl';
         s.scrollBy({ left: (c.offsetWidth + 20) * dir * (rtl ? -1 : 1), behavior: 'smooth' }) } }">
+    {{-- yıldız bir kez tanımlanır, her yıldız <use href="#i-star"> (sayfada ~35 yıldız ayrı ayrı yol yazıyordu) --}}
+    @once
+        <svg aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden"><symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></symbol></svg>
+    @endonce
     <div class="mx-auto grid max-w-7xl gap-10 px-4 lg:grid-cols-12 lg:gap-12">
 
         {{-- SOL: BAŞLIK + PUAN --}}

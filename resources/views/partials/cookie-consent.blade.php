@@ -5,29 +5,7 @@
      - "Sadece gerekli": Google Analytics çerezleri silinir; sayaç çerezlerini sunucu bir sonraki sayfada siler.
      - Sitenin altındaki "Çerez ayarları" kutuyu tekrar açar (window event "cookie-settings").
 --}}
-<div data-cookie-consent x-data="{
-        open: false,
-        init() {
-            this.open = !document.cookie.split('; ').some((c) => c.startsWith('ts_consent='));
-            window.addEventListener('cookie-settings', () => this.open = true);
-        },
-        choose(value) {
-            const secure = location.protocol === 'https:' ? '; Secure' : '';
-            document.cookie = 'ts_consent=' + value + '; Max-Age=31536000; Path=/; SameSite=Lax' + secure;
-            if (value === 'all') {
-                window.tsLoadAnalytics?.();
-            } else {
-                // Google Analytics çerezleri (_ga, _ga_XXXX, _gid): hem bu alan adı hem üst alan adı için sil
-                const host = location.hostname.replace(/^www\./, '');
-                document.cookie.split('; ').map((c) => c.split('=')[0]).filter((n) => /^_ga|^_gid|^_gat/.test(n)).forEach((name) => {
-                    ['', '; Domain=' + host, '; Domain=.' + host].forEach((domain) => {
-                        document.cookie = name + '=; Max-Age=0; Path=/' + domain;
-                    });
-                });
-            }
-            this.open = false;
-        },
-    }" x-cloak x-show="open" x-transition.opacity.duration.200ms
+<div data-cookie-consent x-data="cookieConsent()" x-cloak x-show="open" x-transition.opacity.duration.200ms
     role="dialog" aria-modal="false" aria-labelledby="cookie-consent-title"
     class="fixed inset-x-4 bottom-4 z-[80] sm:inset-x-auto sm:bottom-6 sm:left-6 sm:max-w-md rtl:sm:left-auto rtl:sm:right-6">
     <div class="rounded-3xl bg-white p-5 shadow-[0_24px_60px_-20px_rgba(15,23,42,0.45)] ring-1 ring-slate-200 sm:p-6">

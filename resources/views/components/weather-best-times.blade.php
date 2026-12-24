@@ -7,14 +7,7 @@
 @php
     // date: seçilen gün (boş = bugün, şu andan itibaren)
     $times = \App\Support\Weather::bestTimes($city, $forecast, $date);
-    $look = [
-        'photo' => ['from-amber-300 to-amber-500 text-slate-950', '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'],
-        'sport' => ['from-[#FF6B6E] to-[#C62E2E] text-white', '<circle cx="12" cy="14" r="7"/><path d="M12 14v-3.5M10 2.5h4M18.5 7.5 20 6"/>'],
-        'coffee' => ['from-amber-300 to-amber-500 text-slate-950', '<path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9ZM16 10h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3v2.5M12 3v2.5"/>'],
-        'dinner' => ['from-[#FF6B6E] to-[#C62E2E] text-white', '<path d="M7 3v8a2 2 0 0 0 2 2v8M5 3v5M9 3v5M17 21V3c-2 1.5-3 4-3 7v3h3"/>'],
-        'rain' => ['from-[#FF6B6E] to-[#C62E2E] text-white', '<path d="M7 15a4 4 0 0 1-.6-8A5.5 5.5 0 0 1 17 8a3.5 3.5 0 0 1 .5 7"/><path d="M9 18l-1 2.5M13 18l-1 2.5M17 18l-1 2.5"/>'],
-    ];
-    $mm = fn ($v) => rtrim(rtrim(number_format($v, 1, ',', ''), '0'), ',');
+    $look = \App\Support\Weather::BEST_LOOK;
 @endphp
 
 @if ($times && !$dark)
@@ -34,11 +27,7 @@
                 $icon = $look[$item['kind']][1];
                 [$bg, $tile, $faint] = $tone[$item['kind']];
                 $dim = $item['kind'] === 'dinner';
-                $note = match ($item['kind']) {
-                    'photo' => __('weather.best_photo_note', ['time' => $item['sunset']]),
-                    'rain' => __('weather.best_rain_note', ['mm' => $mm($item['rain'])]),
-                    default => $item['temp'] . '° · ' . __('weather.c_' . $item['condition']),
-                };
+                $note = \App\Support\Weather::bestNote($item);
             @endphp
             <div class="relative isolate overflow-hidden rounded-3xl p-5 ring-1 ring-slate-200/70 sm:p-6 {{ $bg }}">
                 {{-- köşede büyük soluk ikon --}}
@@ -65,11 +54,7 @@
             @php
                 [$tile, $icon] = $look[$item['kind']];
                 $label = __('weather.best_' . $item['kind']);
-                $note = match ($item['kind']) {
-                    'photo' => __('weather.best_photo_note', ['time' => $item['sunset']]),
-                    'rain' => __('weather.best_rain_note', ['mm' => $mm($item['rain'])]),
-                    default => $item['temp'] . '° · ' . __('weather.c_' . $item['condition']),
-                };
+                $note = \App\Support\Weather::bestNote($item);
             @endphp
             <div class="flex items-center gap-4 rounded-2xl bg-white/[0.06] p-4 ring-1 ring-white/10">
                 <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-gradient-to-br {{ $tile }} shadow-lg">

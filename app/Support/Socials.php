@@ -45,6 +45,12 @@ class Socials
         ];
     }
 
+    /** İkonun sayfadaki sprite kimliği (resources/js/social-icons.js): "Instagram" → "si-instagram" */
+    public static function id(string $name): string
+    {
+        return 'si-' . strtolower($name);
+    }
+
     /** Dar yerler için en önemli hesaplar */
     public static function primary(): array
     {

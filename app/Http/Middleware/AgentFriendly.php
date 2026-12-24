@@ -11,12 +11,24 @@ use Symfony\Component\HttpFoundation\Response;
  * Yapay zekâ ajanları ve tarayıcılar için (Hostinger "AI görünürlüğü" önerileri):
  *  - Link başlığı: llms.txt (site özeti), site haritası ve sayfanın Markdown hali (RFC 8288)
  *  - "Accept: text/markdown" isteyene sayfanın ana içeriği Markdown olarak döner (HTML'den çok daha az token)
- *  - HTML'de iki etiket arasındaki boşluklar sıkıştırılır (etiket içleri ve metinler, script / style / pre /
- *    textarea olduğu gibi kalır: Alpine kodundaki satır sonları ve yorumlar bozulmasın)
+ *  - HTML'de iki etiket arasındaki boşluklar sıkıştırılır (metinler, script / style / pre / textarea ve HTML yorumları
+ *    olduğu gibi kalır: Alpine kodundaki satır sonları ve yorumlar bozulmasın)
+ *  - Açılış etiketlerinin içinde öznitelikler arasındaki boşluk (Blade'in çok satırlı etiketleri) ve class="…"
+ *    değerlerindeki satır sonu/girinti tek boşluğa iner. Diğer öznitelik değerlerine (x-data, @click… içindeki JS)
+ *    hiç dokunulmaz: oradaki satır sonları // yorumlarını bitirir
  */
 class AgentFriendly
 {
-    private const PROTECTED = '#<(script|style|pre|textarea)\b[^>]*>.*?</\1>#is';
+    private const PROTECTED = '#<(script|style|pre|textarea)\b[^>]*>.*?</\1>|<!--.*?-->#is';
+
+    /**
+     * Açılış etiketi, tarayıcının okuduğu gibi: ad, sonra öznitelikler (değer tırnaklı ya da tırnaksız), sonda > ya da />.
+     * Tırnak içindeki ">" (ör. Alpine'deki "=>") etiketi bitirmez.
+     */
+    private const START_TAG = '#<[a-zA-Z][^\s/>]*+(?:\s++[^\s"\'>/=]++(?:\s*+=\s*+(?:"[^"]*+"|\'[^\']*+\'|[^\s"\'>]++))?+)*+\s*+/?>#';
+
+    /** Etiket içinde: class değeri | başka tırnaklı değer (dokunulmaz) | boşluk dizisi */
+    private const TAG_PARTS = '#(?<=\s)class="([^"]*+)"|"[^"]*+"|\'[^\']*+\'|\s{2,}+|[\t\r\n\f]#';
 
     public function handle(Request $request, Closure $next): Response
     {
@@ -98,6 +110,18 @@ class AgentFriendly
         }
 
         $html = preg_replace('/>\s{2,}</u', '> <', $html);
+        if ($html === null) {
+            return $original;
+        }
+
+        // açılış etiketlerinin içi: öznitelikler arası boşluk ve class değerleri
+        $html = preg_replace_callback(self::START_TAG, fn ($tag) => preg_replace_callback(self::TAG_PARTS, function ($part) {
+            if (isset($part[1])) {
+                return 'class="' . trim(preg_replace('/\s+/', ' ', $part[1])) . '"';
+            }
+
+            return $part[0][0] === '"' || $part[0][0] === "'" ? $part[0] : ' ';
+        }, $tag[0]) ?? $tag[0], $html);
         if ($html === null) {
             return $original;
         }

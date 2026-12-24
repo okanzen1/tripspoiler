@@ -6,8 +6,7 @@
 @if ($rates && $rates['items'])
     @php
         $repeat = (int) ceil(10 / count($rates['items']));
-        $items = collect(array_fill(0, $repeat, $rates['items']))->flatten(1);
-        $duration = max(30, $items->count() * 4);
+        $duration = max(30, count($rates['items']) * $repeat * 4);
         $key = 'ts-rates-hidden';
     @endphp
 
@@ -44,28 +43,15 @@
             {{-- kayan kurlar --}}
             <div class="min-w-0 flex-1 overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_24px,#000_calc(100%-24px),transparent)]" dir="ltr">
                 <div class="announcement-track flex h-full w-max" style="--announcement-duration: {{ $duration }}s">
-                    {{-- tek kopya yazılır; kesintisiz kayma için ikinci kopyayı tarayıcı üretir (hemen alttaki küçük betik): HTML yarıya iner --}}
-                        <ul class="flex shrink-0 items-center" data-marquee>
-                            @foreach ($items as $item)
-                                <li class="flex items-center gap-2.5 whitespace-nowrap px-5 text-[12.5px] tabular-nums">
-                                    @if ($item['country'])
-                                        <span class="text-sm leading-none" aria-hidden="true">{{ $item['flag'] }}</span>
-                                        <span @class(['font-semibold', 'text-white' => $item['current'], 'text-white/75' => !$item['current']])>{{ $item['country'] }}</span>
-                                    @endif
-                                    @foreach ($item['parts'] as $part)
-                                        @unless ($loop->first)<span class="text-white/25" aria-hidden="true">·</span>@endunless
-                                        <span class="font-medium text-white/90">{{ $part }}</span>
-                                    @endforeach
-                                    @if ($item['change'] !== null && $item['change'] != 0)
-                                        <span @class(['text-[11px] font-semibold', 'text-emerald-400' => $item['change'] > 0, 'text-[#FF8A8C]' => $item['change'] < 0])>
-                                            {{ $item['change'] > 0 ? '▲' : '▼' }} {{ number_format(abs($item['change']), 2) }}%
-                                        </span>
-                                    @endif
-                                    <span class="ml-2.5 text-[#E04848]/70" aria-hidden="true">✦</span>
-                                </li>
-                            @endforeach
-                        </ul>
-<script>(s=>{const u=s.previousElementSibling,c=u.cloneNode(true);c.removeAttribute("data-marquee");c.setAttribute("aria-hidden","true");c.querySelectorAll("a,button").forEach(e=>e.tabIndex=-1);u.after(c)})(document.currentScript)</script>
+                    {{-- Kurlar kısa bir listeyle (JSON) gelir, satırları hemen alttaki küçük betik sayfa çizilmeden kurar; kesintisiz kayma
+                         için ikinci kopyayı da o üretir. Her satırın HTML'i (~550 bayt) yazılmaz; HTML'de veri ~%25'e iner.
+                         Satır: [bayrak, ülke, bu ülke mi, [kurlar], değişim yazısı ya da null, değişim yönü] --}}
+                        <ul class="flex shrink-0 items-center" data-marquee></ul>
+<script>(s=>{const u=s.previousElementSibling,e=t=>String(t).replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";"),r={!! json_encode(collect($rates['items'])->map(fn ($item) => [
+    $item['flag'], (string) $item['country'], (bool) $item['current'], array_values($item['parts']),
+    $item['change'] !== null && $item['change'] != 0 ? ($item['change'] > 0 ? '▲' : '▼') . ' ' . number_format(abs($item['change']), 2) . '%' : null,
+    $item['change'] > 0,
+])->values(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!},h=([f,n,a,p,c,g])=>'<li class="flex items-center gap-2.5 whitespace-nowrap px-5 text-[12.5px] tabular-nums">'+(n?'<span class="text-sm leading-none" aria-hidden="true">'+e(f)+'</span><span class="font-semibold '+(a?"text-white":"text-white/75")+'">'+e(n)+"</span>":"")+p.map((x,i)=>(i?'<span class="text-white/25" aria-hidden="true">·</span>':"")+'<span class="font-medium text-white/90">'+e(x)+"</span>").join("")+(c?'<span class="text-[11px] font-semibold '+(g?"text-emerald-400":"text-[#FF8A8C]")+'">'+e(c)+"</span>":"")+'<span class="ml-2.5 text-[#E04848]/70" aria-hidden="true">✦</span></li>';u.innerHTML=Array({{ $repeat }}).fill(r.map(h).join("")).join("");const c=u.cloneNode(true);c.removeAttribute("data-marquee");c.setAttribute("aria-hidden","true");c.querySelectorAll("a,button").forEach(e=>e.tabIndex=-1);u.after(c)})(document.currentScript)</script>
                 </div>
             </div>
 

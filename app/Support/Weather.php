@@ -554,6 +554,48 @@ class Weather
         return $tips;
     }
 
+    /** "Ne giysem" ipuçlarının ikonları (components/weather-tips ve weather-section'daki diğer günler) */
+    public const TIP_ICONS = [
+        'tip_snow' => '<path d="M12 2v20M4.9 4.9l14.2 14.2M2 12h20M4.9 19.1 19.1 4.9"/><path d="m9 4 3 3 3-3M9 20l3-3 3 3"/>',
+        'tip_umbrella' => '<path d="M12 3a9 9 0 0 1 9 9H3a9 9 0 0 1 9-9Z"/><path d="M12 12v7a2 2 0 0 0 4 0"/>',
+        'tip_dry' => '<circle cx="6.5" cy="14" r="3.5"/><circle cx="17.5" cy="14" r="3.5"/><path d="M10 14h4M3 13l2-6h2M21 13l-2-6h-2"/>',
+        'tip_windy' => '<path d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/>',
+        'tip_gale' => '<path d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/><path d="M19 4v3M21 5.5h-3"/>',
+        'tip_hot' => '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+        'tip_cold' => '<path d="M14 14.8V4.5a2 2 0 0 0-4 0v10.3a4 4 0 1 0 4 0Z"/><path d="M12 10v6"/>',
+        'tip_jacket' => '<path d="M8 3 4 6v15h5v-6M16 3l4 3v15h-5v-6M8 3l4 4 4-4M12 7v14"/>',
+        'tip_mild' => '<path d="M8 3 3 6l2 4 3-1v12h8V9l3 1 2-4-5-3a4 4 0 0 1-8 0Z"/>',
+    ];
+
+    /** En iyi saatler: kutu rengi + ikon (components/weather-best-times ve weather-section'daki diğer günler) */
+    public const BEST_LOOK = [
+        'photo' => ['from-amber-300 to-amber-500 text-slate-950', '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'],
+        'sport' => ['from-[#FF6B6E] to-[#C62E2E] text-white', '<circle cx="12" cy="14" r="7"/><path d="M12 14v-3.5M10 2.5h4M18.5 7.5 20 6"/>'],
+        'coffee' => ['from-amber-300 to-amber-500 text-slate-950', '<path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9ZM16 10h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3v2.5M12 3v2.5"/>'],
+        'dinner' => ['from-[#FF6B6E] to-[#C62E2E] text-white', '<path d="M7 3v8a2 2 0 0 0 2 2v8M5 3v5M9 3v5M17 21V3c-2 1.5-3 4-3 7v3h3"/>'],
+        'rain' => ['from-[#FF6B6E] to-[#C62E2E] text-white', '<path d="M7 15a4 4 0 0 1-.6-8A5.5 5.5 0 0 1 17 8a3.5 3.5 0 0 1 .5 7"/><path d="M9 18l-1 2.5M13 18l-1 2.5M17 18l-1 2.5"/>'],
+    ];
+
+    /** "Yağmur bekleniyor: şemsiye…" → [kalın başlık, açıklama] ya da tek parça [metin] (components/weather-tips) */
+    public static function tipParts(string $tip): array
+    {
+        $parts = preg_split('/\s*[:：]\s*/u', __('weather.' . $tip), 2);
+
+        return count($parts) === 2 ? [$parts[0], \Illuminate\Support\Str::ucfirst($parts[1])] : [$parts[0]];
+    }
+
+    /** En iyi saat kutusunun alt satırı (components/weather-best-times) */
+    public static function bestNote(array $item): string
+    {
+        $mm = rtrim(rtrim(number_format($item['rain'] ?? 0, 1, ',', ''), '0'), ',');
+
+        return match ($item['kind']) {
+            'photo' => __('weather.best_photo_note', ['time' => $item['sunset']]),
+            'rain' => __('weather.best_rain_note', ['mm' => $mm]),
+            default => $item['temp'] . '° · ' . __('weather.c_' . $item['condition']),
+        };
+    }
+
     /** Önümüzdeki 3 gün çoğunlukla yağışlı mı ("bu havada ne yapılır" için) */
     public static function isWet(array $days): bool
     {

@@ -3,40 +3,52 @@
     geçilince) sağda belirir. Telefon/tablette yok; orada header sabit kalır.
 --}}
 @php
-    // Küçük yuvarlaklar; en altta büyük kırmızı Aktiviteler
+    // Küçük yuvarlaklar; en altta büyük kırmızı Aktiviteler. İkonlar resources/js/section-nav-icons.js'te ("dock:" + route adı)
     $dock = [
-        [__('navbar.home'), route('home'), 'home', '<path d="M3.5 10.2 12 3.5l8.5 6.7V19a1.5 1.5 0 0 1-1.5 1.5h-4v-6h-6v6H5A1.5 1.5 0 0 1 3.5 19z" fill="currentColor" fill-opacity=".14"/><path d="M3.5 10.2 12 3.5l8.5 6.7V19a1.5 1.5 0 0 1-1.5 1.5h-4v-6h-6v6H5A1.5 1.5 0 0 1 3.5 19z"/>'],
-        [__('navbar.cities'), route('cities.index'), 'cities.*', '<path d="M9 4.5 3.5 6.6v13l5.5-2.1 6 2.1 5.5-2.1v-13L15 6.6z" fill="currentColor" fill-opacity=".14"/><path d="M9 4.5 3.5 6.6v13l5.5-2.1 6 2.1 5.5-2.1v-4.2M9 4.5v13M9 4.5l3.2 1.1M15 13.5v6.1"/><path d="M17.5 12.3s-3.2-2.7-3.2-5.3a3.2 3.2 0 0 1 6.4 0c0 2.6-3.2 5.3-3.2 5.3z" fill="currentColor" fill-opacity=".14"/><path d="M17.5 12.3s-3.2-2.7-3.2-5.3a3.2 3.2 0 0 1 6.4 0c0 2.6-3.2 5.3-3.2 5.3z"/><circle cx="17.5" cy="7" r="1"/>'],
-        [__('navbar.blog'), route('blog.index'), 'blog.*', '<path d="M12 7c-1.6-1.7-4.3-2.5-8-2.5v13c3.7 0 6.4.8 8 2.5 1.6-1.7 4.3-2.5 8-2.5v-13c-3.7 0-6.4.8-8 2.5z" fill="currentColor" fill-opacity=".14"/><path d="M12 7c-1.6-1.7-4.3-2.5-8-2.5v13c3.7 0 6.4.8 8 2.5 1.6-1.7 4.3-2.5 8-2.5v-13c-3.7 0-6.4.8-8 2.5zM12 7v13M7 8.5h2M7 11.5h2M15 8.5h2M15 11.5h2"/>'],
-        ...(\App\Support\PlanTrip::available() ? [[__('navbar.plan'), route('plan'), 'plan', '<path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z" fill="currentColor" fill-opacity=".14"/><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8L19 21l-.8-2.4-2-.8 2-.8z"/>']] : []),
+        [__('navbar.home'), route('home'), 'home'],
+        [__('navbar.cities'), route('cities.index'), 'cities.*'],
+        [__('navbar.blog'), route('blog.index'), 'blog.*'],
+        ...(\App\Support\PlanTrip::available() ? [[__('navbar.plan'), route('plan'), 'plan']] : []),
     ];
     // Gezgin araçları: hava durumu, yerel saat, döviz kurları (biraz daha küçük yuvarlaklar)
     $tools = [
-        [__('footer.weather'), route('weather'), 'weather', '<circle cx="9" cy="9" r="3.4" fill="currentColor" fill-opacity=".14"/><circle cx="9" cy="9" r="3.4"/><path d="M9 2.8v1.4M2.8 9h1.4M4.6 4.6l1 1M13.4 4.6l-1 1"/><path d="M9.5 20h8.6a3.4 3.4 0 0 0 .4-6.8 5 5 0 0 0-9.6-.6A3.7 3.7 0 0 0 9.5 20z" fill="currentColor" fill-opacity=".14"/><path d="M9.5 20h8.6a3.4 3.4 0 0 0 .4-6.8 5 5 0 0 0-9.6-.6A3.7 3.7 0 0 0 9.5 20z"/>'],
-        [__('footer.time'), route('time'), 'time', '<circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity=".14"/><circle cx="12" cy="12" r="9"/><path d="M12 7v5.2l3.3 2"/>'],
-        [__('footer.rates'), route('rates'), 'rates', '<circle cx="9" cy="9" r="5.5" fill="currentColor" fill-opacity=".14"/><circle cx="9" cy="9" r="5.5"/><circle cx="15" cy="15" r="5.5"/><path d="M7.6 7.7c.3-.5.8-.8 1.5-.8.9 0 1.5.5 1.5 1.1 0 1.4-3 .8-3 2.2 0 .6.6 1.1 1.5 1.1.7 0 1.2-.3 1.5-.8M9 5.8v.9M9 11.3v.9"/>'],
-        [__('footer.contact'), route('contact'), 'contact', '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" fill="currentColor" fill-opacity=".14"/><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/>'],
+        [__('footer.weather'), route('weather'), 'weather'],
+        [__('footer.time'), route('time'), 'time'],
+        [__('footer.rates'), route('rates'), 'rates'],
+        [__('footer.contact'), route('contact'), 'contact'],
     ];
+    // x-for için: adres, yazı, ikon adı (resources/js/section-nav-icons.js), bu sayfada mı, yuvarlağın sınıfları, ikonun boyutu
+    $items = [];
+    foreach ($dock as [$label, $url, $match]) {
+        $active = request()->routeIs($match);
+        $items[] = ['u' => $url, 'l' => $label, 'n' => 'dock:' . $match, 'a' => $active, 's' => 'size-[22px]', 'c' => \Illuminate\Support\Arr::toCssClasses([
+            'group relative grid size-12 place-items-center rounded-full transition duration-300 hover:-translate-x-1 rtl:hover:translate-x-1',
+            // renkli ikon, beyaz zemin; seçili sayfada yuvarlak o renkle dolar (App\Support\NavColors)
+            \App\Support\NavColors::active($match) . ' ring-2 ring-white' => $active,
+            'bg-white ring-1 ring-slate-200/80 shadow-[0_10px_26px_-12px_rgba(15,23,42,0.35)] ' . \App\Support\NavColors::icon($match) => !$active,
+        ])];
+    }
+    // gezgin araçları: biraz küçük
+    foreach ($tools as [$label, $url, $match]) {
+        $active = request()->routeIs($match);
+        $colored = $match === 'contact';
+        $items[] = ['u' => $url, 'l' => $label, 'n' => 'dock:' . $match, 'a' => $active, 's' => 'size-[19px]', 'c' => \Illuminate\Support\Arr::toCssClasses([
+            'group relative grid size-10 place-items-center rounded-full ring-1 shadow-[0_10px_26px_-12px_rgba(15,23,42,0.35)] transition duration-300 hover:-translate-x-1 rtl:hover:translate-x-1',
+            // İletişim: renkli (mavi) yuvarlak
+            'bg-gradient-to-br from-sky-400 to-blue-700 text-white ring-white shadow-[0_12px_26px_-10px_rgba(29,78,216,0.8)]' => $colored,
+            'ring-offset-2 !ring-2 !ring-[#C62E2E]' => $colored && $active,
+            \App\Support\NavColors::active($match) . ' ring-white' => $active && !$colored,
+            'bg-white ring-slate-200/80 ' . \App\Support\NavColors::icon($match) => !$active && !$colored,
+        ])];
+    }
     $activitiesActive = request()->routeIs('activities.*');
     // Bulunduğun sayfanın bağlantısına tıklanınca sayfa yenilenmez, yumuşakça en üste çıkar
     $toTop = "\$event.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' })";
 @endphp
 
-<nav aria-label="TripSpoiler" x-data="{
-        show: false,
-        update() {
-            // Anasayfa: hero bitmeden az önce ([data-dock-start]); data-dock-at verilen banner: o oranda kaydırılınca (0.3 = üçte biri);
-            // diğer sayfalar: sayfanın ilk bölümü (banner) üçte bir kaydırılınca — hiçbir banner'ın üstünde çıkmaz
-            const hero = document.querySelector('[data-dock-start]');
-            const banner = hero ?? document.querySelector('main section');
-            if (!banner) { this.show = window.scrollY > 200; return; }
-            const at = hero ? parseFloat(hero.dataset.dockAt) : 0.3;
-            const top = banner.getBoundingClientRect().top + window.scrollY;
-            this.show = window.scrollY > (at ? top + banner.offsetHeight * at : top + banner.offsetHeight - 120);
-        },
-    }" x-init="update()" @scroll.window.throttle.100ms="update()" @resize.window.throttle.200ms="update()"
+<nav aria-label="TripSpoiler" x-data="sideDock()" x-init="update()" @scroll.window.throttle.100ms="update()" @resize.window.throttle.200ms="update()"
     class="pointer-events-none fixed right-5 top-1/2 z-40 hidden -translate-y-1/2 lg:block rtl:left-5 rtl:right-auto">
-    <div x-show="show" x-cloak
+    <div x-show="show" x-cloak x-data='{ items: {!! json_encode($items, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_APOS | JSON_HEX_AMP) !!} }'
         x-transition:enter="transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]" x-transition:enter-start="opacity-0 translate-x-8" x-transition:enter-end="opacity-100 translate-x-0"
         x-transition:leave="transition duration-300 ease-in" x-transition:leave-start="opacity-100 translate-x-0" x-transition:leave-end="opacity-0 translate-x-8"
         class="pointer-events-auto relative flex flex-col items-center gap-4">
@@ -60,38 +72,17 @@
             </a>
         @endif
 
-        @foreach ($dock as [$label, $url, $match, $icon])
-            @php $active = request()->routeIs($match); @endphp
-            <a href="{{ $url }}" aria-label="{{ $label }}" @if ($active) aria-current="page" @click="{{ $toTop }}" @endif
-                @class(['group relative grid size-12 place-items-center rounded-full transition duration-300 hover:-translate-x-1 rtl:hover:translate-x-1',
-                    // renkli ikon, beyaz zemin; seçili sayfada yuvarlak o renkle dolar (App\Support\NavColors)
-                    \App\Support\NavColors::active($match) . ' ring-2 ring-white' => $active,
-                    'bg-white ring-1 ring-slate-200/80 shadow-[0_10px_26px_-12px_rgba(15,23,42,0.35)] ' . \App\Support\NavColors::icon($match) => !$active])>
-                <svg class="size-[22px] transition-transform duration-300 group-hover:scale-110" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">{!! $icon !!}</svg>
-                @if ($active)
+        {{-- sayfalar ve gezgin araçları: liste bir kez (JSON) yazılır, yuvarlakları Alpine çizer (yan menü zaten Alpine ile
+             görünür; her yuvarlağın uzun HTML'i 8 kez tekrarlanmasın). Aynı bağlantılar footer'da gerçek <a> olarak var. --}}
+        <template x-for="d in items" :key="d.u">
+            <a :href="d.u" :aria-label="d.l" :aria-current="d.a ? 'page' : null" @click="d.a && ($event.preventDefault(), window.scrollTo({ top: 0, behavior: 'smooth' }))" :class="d.c">
+                <svg :class="d.s" class="transition-transform duration-300 group-hover:scale-110" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" x-html="tsNavIcons[d.n]"></svg>
+                <template x-if="d.a">
                     <span class="absolute -right-3.5 top-1/2 size-2 -translate-y-1/2 rounded-full bg-[#C62E2E] rtl:-left-3.5 rtl:right-auto"></span>
-                @endif
-                <span class="pointer-events-none absolute right-full mr-3 translate-x-1 whitespace-nowrap rounded-lg bg-slate-900/90 px-2.5 py-1.5 text-xs font-semibold text-white opacity-0 shadow-lg transition duration-200 group-hover:translate-x-0 group-hover:opacity-100 rtl:left-full rtl:right-auto rtl:ml-3 rtl:mr-0">{{ $label }}</span>
+                </template>
+                <span class="pointer-events-none absolute right-full mr-3 translate-x-1 whitespace-nowrap rounded-lg bg-slate-900/90 px-2.5 py-1.5 text-xs font-semibold text-white opacity-0 shadow-lg transition duration-200 group-hover:translate-x-0 group-hover:opacity-100 rtl:left-full rtl:right-auto rtl:ml-3 rtl:mr-0" x-text="d.l"></span>
             </a>
-        @endforeach
-
-        {{-- gezgin araçları: biraz küçük --}}
-        @foreach ($tools as [$label, $url, $match, $icon])
-            @php $active = request()->routeIs($match); $colored = $match === 'contact'; @endphp
-            <a href="{{ $url }}" aria-label="{{ $label }}" @if ($active) aria-current="page" @click="{{ $toTop }}" @endif
-                @class(['group relative grid size-10 place-items-center rounded-full ring-1 shadow-[0_10px_26px_-12px_rgba(15,23,42,0.35)] transition duration-300 hover:-translate-x-1 rtl:hover:translate-x-1',
-                    // İletişim: renkli (mavi) yuvarlak
-                    'bg-gradient-to-br from-sky-400 to-blue-700 text-white ring-white shadow-[0_12px_26px_-10px_rgba(29,78,216,0.8)]' => $colored,
-                    'ring-offset-2 !ring-2 !ring-[#C62E2E]' => $colored && $active,
-                    \App\Support\NavColors::active($match) . ' ring-white' => $active && !$colored,
-                    'bg-white ring-slate-200/80 ' . \App\Support\NavColors::icon($match) => !$active && !$colored])>
-                <svg class="size-[19px] transition-transform duration-300 group-hover:scale-110" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">{!! $icon !!}</svg>
-                @if ($active)
-                    <span class="absolute -right-3.5 top-1/2 size-2 -translate-y-1/2 rounded-full bg-[#C62E2E] rtl:-left-3.5 rtl:right-auto"></span>
-                @endif
-                <span class="pointer-events-none absolute right-full mr-3 translate-x-1 whitespace-nowrap rounded-lg bg-slate-900/90 px-2.5 py-1.5 text-xs font-semibold text-white opacity-0 shadow-lg transition duration-200 group-hover:translate-x-0 group-hover:opacity-100 rtl:left-full rtl:right-auto rtl:ml-3 rtl:mr-0">{{ $label }}</span>
-            </a>
-        @endforeach
+        </template>
 
         {{-- Dil: yuvarlağa tıklayınca diller solda açılır (en üste çıkmadan dil değiştirmek için) --}}
         <div x-data="{ lang: false }" @click.outside="lang = false" @keydown.escape.window="lang = false" class="relative">
@@ -110,13 +101,15 @@
                 x-transition:leave="transition duration-150 ease-in" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
                 class="absolute right-full top-1/2 mr-4 w-72 -translate-y-1/2 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-2xl rtl:left-full rtl:right-auto rtl:ml-4 rtl:mr-0">
                 <div class="grid grid-cols-2 gap-0.5">
-                    @foreach (LaravelLocalization::getSupportedLocales() as $localeCode => $properties)
-                        <a href="{{ \App\Support\LocalUrl::to($localeCode) }}" hreflang="{{ $localeCode }}" lang="{{ $localeCode }}"
-                            @class(['flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm', 'bg-red-50 font-semibold text-[#C62E2E]' => app()->getLocale() == $localeCode, 'text-slate-700 hover:bg-slate-50' => app()->getLocale() != $localeCode])>
-                            <span class="flex min-w-0 items-center gap-2"><span class="size-2.5 shrink-0 rounded-full ring-1 ring-black/10" style="{{ \App\Support\LocaleColors::gradient($localeCode) }}"></span><span class="truncate">{{ \Illuminate\Support\Str::ucfirst($properties['native']) }}</span></span>
-                            <span class="text-[10px] font-semibold uppercase text-slate-400">{{ $localeCode }}</span>
+                    {{-- diller layouts/app'teki tek listeden (window.tsLangs) --}}
+                    <template x-for="l in tsLangs" :key="l.c">
+                        <a :href="l.u" :hreflang="l.c" :lang="l.c"
+                            class="flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm"
+                            :class="l.a ? 'bg-red-50 font-semibold text-[#C62E2E]' : 'text-slate-700 hover:bg-slate-50'">
+                            <span class="flex min-w-0 items-center gap-2"><span class="size-2.5 shrink-0 rounded-full ring-1 ring-black/10" :style="l.g"></span><span class="truncate" x-text="l.N"></span></span>
+                            <span class="text-[10px] font-semibold uppercase text-slate-400" x-text="l.c"></span>
                         </a>
-                    @endforeach
+                    </template>
                 </div>
             </div>
         </div>

@@ -9,7 +9,6 @@
         // Tahmini genişlik: harf başına ~8 px + her öğede nokta ve boşluk ~70 px
         $oneRound = max(1, $announcements->sum(fn ($a) => mb_strlen($a->text) * 8 + 70));
         $repeat = max(1, (int) ceil(2400 / $oneRound));
-        $items = collect(array_fill(0, $repeat, $announcements))->flatten(1);
         // hız sabit kalsın: kopya ne kadar uzunsa süre o kadar uzun (~70 px/sn)
         $duration = max(25, round($oneRound * $repeat / 70));
         $key = 'ts-announce-' . md5($announcements->map(fn ($a) => $a->id . $a->updated_at)->join('|'));
@@ -36,9 +35,10 @@
 
         <div class="overflow-hidden pr-10 rtl:pl-10 rtl:pr-0" dir="ltr">
             <div class="announcement-track flex w-max" style="--announcement-duration: {{ $duration }}s">
-                {{-- tek kopya yazılır; kesintisiz kayma için ikinci kopyayı tarayıcı üretir (hemen alttaki küçük betik): HTML yarıya iner --}}
-                    <ul class="flex shrink-0 items-center" data-marquee>
-                        @foreach ($items as $announcement)
+                {{-- her duyuru bir kez yazılır; ekranı dolduracak tekrarları ($repeat) ve kesintisiz kayma için ikinci kopyayı
+                     tarayıcı üretir (hemen alttaki küçük betik, sayfa çizilmeden çalışır): HTML'de aynı bağlantı onlarca kez yazılmaz --}}
+                    <ul class="flex shrink-0 items-center" data-marquee data-repeat="{{ $repeat }}">
+                        @foreach ($announcements as $announcement)
                             <li class="flex items-center h-9 text-[13px] font-semibold tracking-wide whitespace-nowrap">
                                 <span class="mx-6 inline-block size-1.5 rounded-full bg-[#E04848]"></span>
                                 @if ($announcement->url())
@@ -54,7 +54,7 @@
                             </li>
                         @endforeach
                     </ul>
-<script>(s=>{const u=s.previousElementSibling,c=u.cloneNode(true);c.removeAttribute("data-marquee");c.setAttribute("aria-hidden","true");c.querySelectorAll("a,button").forEach(e=>e.tabIndex=-1);u.after(c)})(document.currentScript)</script>
+<script>(s=>{const u=s.previousElementSibling,k=[...u.children];for(let i=1;i<u.dataset.repeat;i++)k.forEach(e=>u.append(e.cloneNode(true)));u.removeAttribute("data-repeat");const c=u.cloneNode(true);c.removeAttribute("data-marquee");c.setAttribute("aria-hidden","true");c.querySelectorAll("a,button").forEach(e=>e.tabIndex=-1);u.after(c)})(document.currentScript)</script>
             </div>
         </div>
 

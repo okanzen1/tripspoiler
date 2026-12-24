@@ -120,6 +120,18 @@
 
 <body class="bg-white text-slate-900 antialiased min-h-screen flex flex-col">
 
+    {{-- 12 dil bir kez yazılır: header, telefon menüsü ve yan menüdeki dil açılır listeleri bundan çizilir (Alpine x-for).
+         Eskiden her liste 12 bağlantıyı ayrı ayrı basıyordu (sayfa başına ~25 KB). Arama motorlarının izlediği dil
+         bağlantıları footer'da ve <head>'deki hreflang'larda gerçek <a> / <link> olarak durur. --}}
+    <script>window.tsLangs = {!! json_encode(collect($locales)->map(fn ($p, $code) => [
+        'c' => $code,
+        'u' => \App\Support\LocalUrl::to($code),
+        'n' => $p['native'],
+        'N' => \Illuminate\Support\Str::ucfirst($p['native']),
+        'g' => \App\Support\LocaleColors::gradient($code),
+        'a' => $code === $currentLocale,
+    ])->values(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!};</script>
+
     @include('partials.announcement-bar')
     @include('partials.rates-bar')
     @include('partials.header')
@@ -140,28 +152,7 @@
     @include('partials.footer')
     @include('partials.cookie-consent')
 
-    {{-- Dil değişince sayfa aynı yerde kalsın: tıklanan dil bağlantısında kaydırma konumu saklanır, yeni sayfada geri yüklenir --}}
-    <script>
-        (() => {
-            const key = 'ts-lang-scroll';
-            const path = (url) => new URL(url, location.href).pathname.replace(/^\/[a-z]{2}(?=\/|$)/, '') || '/';
-            document.addEventListener('click', (e) => {
-                const link = e.target.closest('a[hreflang]');
-                if (!link || e.metaKey || e.ctrlKey) return;
-                try { sessionStorage.setItem(key, JSON.stringify({ path: path(link.href), y: window.scrollY })); } catch (err) {}
-            });
-            try {
-                const saved = JSON.parse(sessionStorage.getItem(key) || 'null');
-                sessionStorage.removeItem(key);
-                if (saved && saved.path === path(location.href)) {
-                    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-                    const restore = () => window.scrollTo({ top: saved.y, behavior: 'instant' });
-                    restore();
-                    window.addEventListener('load', restore, { once: true });
-                }
-            } catch (err) {}
-        })();
-    </script>
+    {{-- Dil değişince sayfa aynı yerde kalsın: kodu resources/js/components.js'te (önbelleğe alınır) --}}
 
 </body>
 
