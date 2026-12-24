@@ -35,7 +35,7 @@ Route::post('/t/leave', [\App\Http\Controllers\TrackLeaveController::class, 'sto
 Route::get('/w/ticker', [\App\Http\Controllers\WeatherTickerController::class, 'index'])->middleware('throttle:60,1')->name('weather.ticker');
 // Gömülebilir araçlar (başka siteler iframe ile koyar, App\Http\Controllers\EmbedController): dil öneki yok (?lang=),
 // "web" grubu yok: oturum / çerez / CSRF yazılmaz, hazır HTML dosya önbelleğinden verilir. iframe izni SecurityHeaders'ta
-Route::withoutMiddleware('web')->prefix('embed')->name('embed.')->group(function () {
+Route::withoutMiddleware('web')->middleware(\App\Http\Middleware\RecordEmbedUse::class)->prefix('embed')->name('embed.')->group(function () {
     Route::get('/holidays/{country}/{year?}', [\App\Http\Controllers\EmbedController::class, 'holidays'])->where(['country' => '[a-z0-9-]+', 'year' => '20[0-9]{2}'])->name('holidays');
     Route::get('/time/{city}', [\App\Http\Controllers\EmbedController::class, 'time'])->where('city', '[a-z0-9-]+')->name('time');
     Route::get('/distance/{from}/{to}', [\App\Http\Controllers\EmbedController::class, 'distance'])->where(['from' => '[a-z0-9-]+', 'to' => '[a-z0-9-]+'])->name('distance');

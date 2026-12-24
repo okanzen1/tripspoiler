@@ -22,3 +22,7 @@ Illuminate\Support\Facades\Schedule::command('page-cache:warm')->cron('5-59/10 *
 // Dosya önbelleğinde süresi dolmuş kayıtlar (hazır sayfalar 3 gün, gömülü araçlar 1 gün…) yalnızca biri onları tekrar okuyunca
 // silinir; hiç açılmayan sayfaların dosyası diskte birikmesin diye her gece süresi geçmişler silinir (App\Console\Commands\PruneFileCache)
 Illuminate\Support\Facades\Schedule::command('cache:prune-files')->dailyAt('04:40')->withoutOverlapping(30);
+
+// Gömülü araçların kullanıldığı siteler (App\Support\EmbedUsage): istekler tampon dosyaya satır yazar, bu komut 10 dakikada bir
+// sırayla günlük toplamlara işler (en fazla 50.000 satır). Tablolar panelde; yoksa tampon saklanır. Diğer işlerle çakışmasın diye 3, 13, 23…
+Illuminate\Support\Facades\Schedule::command('embeds:aggregate')->cron('3-59/10 * * * *')->withoutOverlapping(10);
