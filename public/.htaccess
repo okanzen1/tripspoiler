@@ -14,9 +14,10 @@
     RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
 
     # Redirect Trailing Slashes If Not A Folder...
+    # Kök .htaccess istekleri public/ klasörüne verdiği için REQUEST_URI "/public/en/" olur; eski kural /en/ adresini
+    # /public/en'e yönlendiriyordu. Klasöre göre yol ($1) kullanılır: /en/ → /en (2026-12-24)
     RewriteCond %{REQUEST_FILENAME} !-d
-    RewriteCond %{REQUEST_URI} (.+)/$
-    RewriteRule ^ %1 [L,R=301]
+    RewriteRule ^(.+)/$ /$1 [L,R=301]
 
     # Send Requests To Front Controller...
     RewriteCond %{REQUEST_FILENAME} !-d
