@@ -192,7 +192,7 @@
 
         @include('embed.box', ['type' => 'distance', 'values' => ['a' => [$a->slug, $a->name], 'b' => [$b->slug, $b->name]], 'indexed' => $indexed ? [\App\Support\CityPairs::key($a->slug, $b->slug)] : []])
 
-        <x-activity-slider :activities="$activities" :eyebrow="__('distance.eyebrow')" :title="__('distance.tours_title', ['a' => $a->name, 'b' => $b->name])" :link="route('activities.index', ['city' => $b->slug])" />
+        <x-activity-slider :activities="$activities" :eyebrow="__('distance.eyebrow')" :title="__('distance.tours_title', ['a' => $a->name, 'b' => $b->name])" :link="$tourCity ? route('activities.city', ['city' => $tourCity->slug]) : route('activities.index')" />
 
         <x-blog-slider :blogs="$blogs" :title="__('distance.blogs_title', ['a' => $a->name, 'b' => $b->name])" />
 

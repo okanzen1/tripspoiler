@@ -2,7 +2,7 @@
 
 // Şehirler sayfası (cities/show)
 return [
-    'meta_title' => 'دليل السفر إلى :city: ماذا تفعل، الطعام والنصائح | TripSpoiler',
+    'meta_title' => 'دليل السفر إلى :city: أبرز المعالم، الطعام والنصائح | TripSpoiler',
     'default_title' => 'دليل السفر إلى :city',
     'default_description' => 'كل ما تحتاجه لزيارة :city: ماذا ترى، أين تأكل وتقيم، كيف تتنقل وأفضل التذاكر والجولات.',
     'eyebrow' => 'دليل المدينة',

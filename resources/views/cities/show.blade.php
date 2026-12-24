@@ -122,7 +122,7 @@
                     @php
                         // düğmeler: ilki kırmızı (asıl iş), diğerleri çerçeveli; tek kalan satırı doldurur
                         $heroButtons = array_values(array_filter([
-                            $city->activities_count ? [route('activities.index', ['city' => $city->slug]), __('cities-page.see_activities', ['city' => $city->name]), 'right'] : null,
+                            $city->activities_count ? [route('activities.city', ['city' => $city->slug]), __('cities-page.see_activities', ['city' => $city->name]), 'right'] : null,
                             $guideNav->isNotEmpty() ? ['#' . $guideNav->first()->topic->key, __('cities-page.start_guide'), 'down'] : null,
                             $city->blogs_count ? [route('blog.city', ['city' => $city->slug]), __('cities-page.read_blog', ['city' => $city->name]), 'right'] : null,
                         ]));
@@ -232,7 +232,7 @@
                     <p class="mt-5 text-xl font-extrabold text-slate-900">{{ __('cities-page.coming_soon_title', ['city' => $city->name]) }}</p>
                     <p class="mx-auto mt-2 max-w-md text-slate-500">{{ __('cities-page.coming_soon_text', ['city' => $city->name]) }}</p>
                     @if ($city->activities_count)
-                        <a href="{{ route('activities.index', ['city' => $city->slug]) }}" class="mt-6 inline-flex items-center gap-2 rounded-2xl bg-[#C62E2E] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#A82424]">
+                        <a href="{{ route('activities.city', ['city' => $city->slug]) }}" class="mt-6 inline-flex items-center gap-2 rounded-2xl bg-[#C62E2E] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#A82424]">
                             {{ __('cities-page.see_activities', ['city' => $city->name]) }} →
                         </a>
                     @endif

@@ -105,7 +105,7 @@
             <x-breadcrumbs :items="[
                 ['label' => __('activity-show.home'), 'url' => route('home')],
                 ['label' => __('activities-page.eyebrow'), 'url' => route('activities.index')],
-                ['label' => $city->name, 'url' => route('activities.index', ['city' => $city->slug])],
+                ['label' => $city->name, 'url' => route('activities.city', ['city' => $city->slug])],
                 ['label' => $name, 'url' => url()->current()],
             ]" />
 

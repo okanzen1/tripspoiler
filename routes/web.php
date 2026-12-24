@@ -80,6 +80,10 @@ Route::group(
 
             Route::get('/', [ActivityController::class, 'index'])->name('index');
 
+            // şehrin ürün listesi ("Things to do in …"; kalıcı adres, eski ?city= buraya yönlenir). {slug} yakalayıcısından
+            // önce durmalı. Ürün adresleri Str::slug ile üretildiği için "/" içermez: city/… hiçbir ürünün adresi olamaz
+            Route::get('city/{city}', [ActivityController::class, 'city'])->name('city')->where('city', '[a-z0-9-]+');
+
             Route::get('{slug}', [ActivityController::class, 'show'])
                 ->name('show')
                 ->where('slug', '.*');

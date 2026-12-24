@@ -128,6 +128,8 @@ class DistanceController extends Controller
             'indexed' => CityPairs::isIndexed($a->slug, $b->slug),
             'canonicalReversed' => strcmp($a->slug, $b->slug) > 0,
             'activities' => $activities,
+            // "tümünü gör": varış şehrinin ürün listesi; ürünü yoksa öbür şehrinki (boş şehir adresi yönlenir)
+            'tourCity' => $tours->has($b->id) ? $b : ($tours->has($a->id) ? $a : null),
             'blogs' => $blogs,
             'moreA' => $partners($a),
             'moreB' => $partners($b),

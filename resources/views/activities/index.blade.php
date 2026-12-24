@@ -69,7 +69,7 @@
             <x-breadcrumbs dark :items="[
                 ['label' => __('activity-show.home'), 'url' => route('home')],
                 ['label' => __('activities-page.eyebrow'), 'url' => route('activities.index')],
-                ...($city ? [['label' => $city->name, 'url' => route('activities.index', ['city' => $city->slug])]] : []),
+                ...($city ? [['label' => $city->name, 'url' => route('activities.city', ['city' => $city->slug])]] : []),
             ]" />
         </div>
         {{-- içerik alta oturur: resmin üst kısmı açık kalsın --}}
@@ -88,7 +88,7 @@
                 <p class="mt-3 max-w-xl text-base leading-relaxed text-white/75 md:mt-4 md:text-lg">{{ $hero['description'] }}</p>
                 {{-- ŞEHİR SEÇİMİ: başlığın hemen altında, aranabilir liste (components/city-select) --}}
                 @if ($cities->isNotEmpty())
-                    <x-city-select class="mt-7" :cities="$cities" :current="$city" :url="fn ($c) => route('activities.index', ['city' => $c->slug])" loading-event="acts-loading" />
+                    <x-city-select class="mt-7" :cities="$cities" :current="$city" :url="fn ($c) => route('activities.city', ['city' => $c->slug])" loading-event="acts-loading" />
                 @endif
                 {{-- DÜĞMELER: seçicinin hemen altında, aynı genişlikte tek sıra; ana düğme listeye kaydırır --}}
                 @if ($city)

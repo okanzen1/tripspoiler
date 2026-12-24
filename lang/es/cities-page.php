@@ -2,7 +2,7 @@
 
 // Şehirler sayfası (cities/show)
 return [
-    'meta_title' => 'Guía de viaje de :city: qué hacer, comida y consejos | TripSpoiler',
+    'meta_title' => 'Guía de viaje de :city: qué ver, comida y consejos | TripSpoiler',
     'default_title' => 'Guía de viaje de :city',
     'default_description' => 'Todo lo que necesitas para :city: qué ver, dónde comer y alojarse, cómo moverse y las mejores entradas y tours.',
     'eyebrow' => 'Guía de la ciudad',

@@ -13,7 +13,8 @@ use Throwable;
  * Sayfa önbelleği: herkese aynı görünen sayfaların hazır HTML'i saklanır, sonraki ziyaretçiye veritabanına gitmeden
  * verilir (sunucu sayfayı her seferinde ~0,7 sn'de hazırlıyordu).
  *
- * - Sadece ROUTES'taki sayfalar (ziyaretçinin seçtiği şehre göre değişen liste sayfaları önbelleğe girmez).
+ * - Sadece ROUTES'taki sayfalar (ziyaretçinin seçtiği şehre göre değişen liste sayfaları önbelleğe girmez; şehrin kalıcı
+ *   adresli listeleri /blog/city/…, /activities/city/… girer: şehir adreste).
  * - Formların güvenlik kodu (CSRF) saklanmaz: hazır sayfa verilirken her ziyaretçinin kendi koduyla değiştirilir.
  * - Panelde bir içerik kaydedilince panel Setting page_cache_version'ı değiştirir: bütün hazır sayfalar eskimiş sayılır.
  *   Ayrıca en geç TTL sonra yeniden hazırlanır.
@@ -22,7 +23,7 @@ use Throwable;
 class PageCache
 {
     /** Önbelleğe giren sayfalar (route adı) */
-    private const ROUTES = ['home', 'activities.show', 'attractions.show', 'blog.show', 'blog.news', 'blog.city', 'cities.show', 'about', 'privacy', 'widgets'];
+    private const ROUTES = ['home', 'activities.show', 'activities.city', 'attractions.show', 'blog.show', 'blog.news', 'blog.city', 'cities.show', 'about', 'privacy', 'widgets'];
 
     /** Adreste bulunsa da sayfayı değiştirmeyen parametreler (reklam / paylaşım izleri) */
     private const IGNORED_QUERY = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'fbclid', 'gclid', 'msclkid', 'ref'];

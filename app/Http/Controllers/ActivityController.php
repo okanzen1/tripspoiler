@@ -8,7 +8,46 @@ use App\Models\Activity;
 
 class ActivityController extends Controller
 {
+    /**
+     * Aktiviteler: seçili şehrin ürünleri. Şehrin listesinin kalıcı adresi /activities/city/{şehir} (city());
+     * /activities ziyaretçinin son seçtiği şehri gösterir. Eski ?city= adresleri kalıcı adrese 301 ile yönlenir, diğer
+     * parametreler (?page=, ?type=…) korunur: Google çerez taşımadığı ve ?city= adresleri haritada olmadığı için
+     * "Things to do in …" sayfalarını neredeyse hiç görmüyordu (blogdaki d3af8ae ile aynı düzen).
+     */
     public function index(Request $request)
+    {
+        if ($request->has('city')) {
+            $requested = $request->query('city');
+            $old = is_string($requested) && $requested !== '' ? City::visible()->where('slug', $requested)->first() : null;
+            $rest = \Illuminate\Support\Arr::except($request->query(), ['city']);
+            $query = $rest ? '?' . http_build_query($rest) : '';
+            // ürünü olan şehir: kalıcı adrese (tek adımda); ürünü olmayan şehir: şimdilik aktiviteler sayfasına (geçici,
+            // ürün eklenince kalıcı adres açılır); olmayan / gizli şehir: parametresiz aktiviteler sayfasına
+            if ($old && Activity::visible()->where('city_id', $old->id)->exists()) {
+                return redirect()->to(route('activities.city', ['city' => $old->slug]) . $query, 301);
+            }
+
+            return redirect()->to(route('activities.index') . $query, $old ? 302 : 301);
+        }
+
+        return $this->listing(null);
+    }
+
+    /** Şehrin ürün listesi (kalıcı adres): olmayan şehir 404, ürünü olmayan (görünür) şehir aktiviteler sayfasına */
+    public function city(string $city)
+    {
+        return $this->listing($city);
+    }
+
+    /** Kalıcı şehir adresi (iç bağlantılar): ürünü olmayan şehirde (yönlendirme olmasın) aktiviteler sayfası */
+    public static function cityUrl(?City $city): string
+    {
+        return $city && Activity::visible()->where('city_id', $city->id)->exists()
+            ? route('activities.city', ['city' => $city->slug])
+            : route('activities.index');
+    }
+
+    private function listing(?string $slug)
     {
         // Sadece aktivitesi olan şehirler (boş şehir seçenek olarak çıkmasın)
         $cities = City::visible()
@@ -18,20 +57,28 @@ class ActivityController extends Controller
             ->orderByDesc('population')
             ->get();
 
-        $requested = $request->get('city');
-        $city = ($requested ? $cities->firstWhere('slug', $requested) : null)
-            ?? $cities->firstWhere('id', (int) session('selected_city_id'))
-            ?? $cities->first();
+        if ($slug !== null) {
+            // kalıcı şehir adresi: olmayan şehir 404, ürünü olmayan (görünür) şehir aktiviteler sayfasına (geçici yönlendirme:
+            // ürün eklenince bu adres açılır; haritada da yok)
+            $city = $cities->firstWhere('slug', $slug);
+            if (!$city) {
+                abort_unless(City::visible()->where('slug', $slug)->exists(), 404);
 
-        // Hiçbir şehirde aktivite yoksa da bir şehir seçili olsun: başlık şehirsiz yarım kalmasın ("Things to do in …"),
-        // sayfa "bu şehirde henüz aktivite yok" der
-        $city ??= City::visible()->with('country')
-            ->when($requested, fn ($q) => $q->where('slug', $requested))
-            ->orderByDesc('population')->first()
-            ?? City::visible()->with('country')->orderByDesc('population')->first();
-
-        if ($city && $cities->contains('id', $city->id)) {
+                return redirect()->route('activities.index');
+            }
             session(['selected_city_id' => $city->id]);
+            // sayfa önbelleğinden verilen ziyaretçinin seçimi de bu şehir olur (PageCache)
+            request()->attributes->set('page_cache_session', ['selected_city_id' => $city->id]);
+        } else {
+            $city = $cities->firstWhere('id', (int) session('selected_city_id')) ?? $cities->first();
+
+            // Hiçbir şehirde aktivite yoksa da bir şehir seçili olsun: başlık şehirsiz yarım kalmasın ("Things to do in …"),
+            // sayfa "bu şehirde henüz aktivite yok" der
+            $city ??= City::visible()->with('country')->orderByDesc('population')->first();
+
+            if ($city && $cities->contains('id', $city->id)) {
+                session(['selected_city_id' => $city->id]);
+            }
         }
 
         $activities = $city

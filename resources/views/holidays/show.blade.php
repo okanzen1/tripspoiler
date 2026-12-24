@@ -127,7 +127,7 @@
     @include('embed.box', ['type' => 'holidays', 'values' => ['country' => [$country->slug, $name]]])
 
     <x-activity-slider :activities="$activities" :eyebrow="__('holidays.eyebrow')"
-        :link="route('activities.index', $activityScope === 'country' && $cities->count() === 1 ? ['city' => $cities->first()->slug] : [])"
+        :link="$activityScope === 'country' && $cities->count() === 1 ? route('activities.city', ['city' => $cities->first()->slug]) : route('activities.index')"
         :title="match ($activityScope) {
             'country' => __('holidays.things_title', ['country' => $name]),
             'continent' => __('holidays.popular_region', ['region' => __('holidays.continent_' . $continent)]),

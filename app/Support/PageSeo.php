@@ -23,22 +23,18 @@ class PageSeo
 
     /**
      * Sayfanın robots değeri. Adreste içerik parametresi varsa (?city=, ?type=, ?tag=, ?sort=, ?q=…) sayfa "noindex, follow":
-     * /weather?city=rome, /activities?city=…&type=pass, /blog?tag=… gibi sürümler ya ana sayfanın kopyası ya da süzülmüş
+     * /weather?city=rome, /activities/city/rome?type=pass, /blog?tag=… gibi sürümler ya ana sayfanın kopyası ya da süzülmüş
      * hali; haritada yoklar ama iç bağlantılardan bulunuyorlar ve Google'ın az zamanını yiyorlardı (2026-12 denetimi).
      * Bağlantıları izlenir (follow). İzleme parametreleri (utm_…, gclid…) zaten canonical'dan atıldığı için sayılmaz;
      * ?page=N sayfalı listenin kendi sayfası (Google sayfalamayı noindex yapmamayı önerir).
+     * Şehrin ürün listesinin kalıcı adresi /activities/city/{şehir} parametresiz olduğu için dizinde kalır; eski
+     * /activities?city= istisnası kalktı (o adresler artık kalıcı adrese yönleniyor).
      */
     public static function robots(string $fromView): string
     {
         $query = parse_url(Schema::stripTracking(request()->fullUrl()), PHP_URL_QUERY);
         parse_str((string) $query, $params);
         unset($params['page']);
-
-        // İstisna: şehrin ürün listesi (/activities?city=prague → "Things to do in Prague", a5ab984) kendi başlığıyla
-        // aranan bir sayfa; tek başına ?city= varsa dizinde kalır. Tür süzgeci (?type=) eklenirse yine noindex.
-        if (array_keys($params) === ['city'] && request()->is('activities', '*/activities')) {
-            return $fromView;
-        }
 
         return $params ? 'noindex, follow' : $fromView;
     }

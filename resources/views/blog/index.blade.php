@@ -106,7 +106,7 @@
                             @if ($hasActivities || $hasGuide)
                                 <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
                                     @if ($hasActivities)
-                                        <a href="{{ route('activities.index', ['city' => $city->slug]) }}"
+                                        <a href="{{ route('activities.city', ['city' => $city->slug]) }}"
                                             @class(['group inline-flex min-h-[52px] items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#C62E2E] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#A82424]', 'sm:col-span-2 lg:col-span-1 xl:col-span-2' => !$hasGuide])>
                                             {{ __('blog-page.city_activities', ['city' => $city->name]) }}
                                             <svg class="size-4 transition group-hover:translate-x-0.5 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>

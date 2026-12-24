@@ -58,7 +58,7 @@
                             <a href="{{ $focusCity ? route('cities.show', $focusCity->slug) : route('cities.index') }}" class="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-slate-900 transition hover:bg-[#C62E2E] hover:text-white active:scale-[0.98]">
                                 {{ $focusCity ? __('city-entry-section.city_button', ['city' => $focusCity->name]) : __('city-entry-section.button') }} <span aria-hidden="true" class="rtl:rotate-180">→</span>
                             </a>
-                            <a href="{{ \App\Support\PageSections::activitiesLink($focusCity ? ['city' => $focusCity->slug] : []) }}" class="inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-white ring-1 ring-white/40 transition hover:bg-white/10">
+                            <a href="{{ \App\Support\PageSections::activitiesLink($focusCity) }}" class="inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-white ring-1 ring-white/40 transition hover:bg-white/10">
                                 {{ __('city-entry-section.secondary') }}
                             </a>
                         </div>

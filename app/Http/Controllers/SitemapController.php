@@ -284,8 +284,22 @@ class SitemapController extends Controller
         }
     }
 
+    /**
+     * Ürünler + şehirlerin ürün listeleri (/activities/city/{şehir}, "Things to do in …"). Listeler ayrı harita yerine
+     * buraya yazılır: sayfa ürünlerden oluşur, tarihi de şehrin en son değişen ürünü. Böylece dizindeki tarih (bütün
+     * ürünlerin en sonu) iki tür sayfa için de doğru kalır. Yalnızca görünür ürünü olan şehirler (boş şehir yönlenir).
+     */
     private function activities(\Closure $add): void
     {
+        // Google Görseller: şehrin aktiviteler sayfası için yüklenmiş kendi banner'ı (genel resim değil)
+        $banners = \App\Models\PageBanner::where('page_key', 'activities')->whereNotNull('city_id')->whereNotNull('image')->pluck('image', 'city_id');
+        $latest = Activity::visible()->groupBy('city_id')->selectRaw('city_id, MAX(activities.updated_at) as latest')->pluck('latest', 'city_id');
+        foreach (City::visible()->whereNotNull('slug')->whereIn('id', $latest->keys())->orderBy('id')->get(['id', 'slug']) as $city) {
+            $add(route('activities.city', ['city' => $city->slug], false), 0.8, Url::CHANGE_FREQUENCY_WEEKLY,
+                $latest[$city->id] ? \Illuminate\Support\Carbon::parse($latest[$city->id]) : null,
+                [$banners->has($city->id) ? \App\Models\ActivityImage::mediaUrl($banners[$city->id], 'md') : null]);
+        }
+
         foreach (Activity::visible()->with('images')->whereNotNull('slug')->get() as $activity) {
             $add(fn ($locale) => route('activities.show', ['slug' => $activity->localSlug($locale)], false), 0.7, Url::CHANGE_FREQUENCY_WEEKLY, $activity->updated_at,
                 $activity->images->take(10)->map(fn ($image) => $image->url())->all());

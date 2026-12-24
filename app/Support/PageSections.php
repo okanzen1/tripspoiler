@@ -47,6 +47,7 @@ class PageSections
     /** Route adı → sayfa anahtarı */
     public const ROUTES = [
         'activities.index' => 'activities',
+        'activities.city' => 'activities',
         'activities.show' => 'activity',
         'blog.index' => 'blog',
         'blog.show' => 'post',
@@ -143,11 +144,14 @@ class PageSections
     }
 
     /**
-     * Aktiviteler bağlantısı: aktiviteler sayfasındaysak listeye kaydırır (#activities-list), değilse sayfaya gider.
+     * Aktiviteler bağlantısı: aktiviteler sayfasındaysak listeye kaydırır (#activities-list), değilse sayfaya gider
+     * (şehir verilirse şehrin kalıcı listesi /activities/city/…; ürünü yoksa aktiviteler sayfası).
      */
-    public static function activitiesLink(array $params = []): string
+    public static function activitiesLink(?\App\Models\City $city = null): string
     {
-        return Route::currentRouteName() === 'activities.index' ? '#activities-list' : route('activities.index', $params);
+        return in_array(Route::currentRouteName(), ['activities.index', 'activities.city'], true)
+            ? '#activities-list'
+            : \App\Http\Controllers\ActivityController::cityUrl($city);
     }
 
     /**
