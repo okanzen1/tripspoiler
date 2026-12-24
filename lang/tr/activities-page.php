@@ -46,6 +46,7 @@ return [
     'city_selected' => 'Şu an buradasın',
     'city_see' => 'Aktiviteleri gör',
     'hero_see' => ':city aktivitelerini gör',
+    'top_in_city' => ':city: öne çıkan turlar ve aktiviteler',
     'hero_guide' => 'Şehir rehberi',
     'hero_blog' => 'Blog yazıları',
     'search_city' => 'Şehir ara…',

@@ -36,7 +36,8 @@ class AttractionController extends Controller
             'sameAs' => $attraction->official_url ?: null,
             'containedInPlace' => $attraction->city ? ['@type' => 'City', 'name' => $attraction->city->name] : null,
             'publicAccess' => true,
-            'subjectOf' => ['@type' => 'WebPage', '@id' => $url, 'isPartOf' => ['@id' => Schema::websiteId()], 'publisher' => Schema::organizationRef()],
+            // dateModified: sayfanın son güncellenme tarihi (yapay zekâ ve Google tazeliğe bakar)
+            'subjectOf' => array_filter(['@type' => 'WebPage', '@id' => $url, 'isPartOf' => ['@id' => Schema::websiteId()], 'publisher' => Schema::organizationRef(), 'dateModified' => $attraction->updated_at?->toIso8601String()]),
         ], fn ($v) => $v !== null && $v !== '');
 
         return view('attractions.show', [

@@ -119,6 +119,9 @@
             </div>
         </section>
 
+        {{-- şehrin popüler ürünleri: saatin hemen altında --}}
+        <x-activity-strip :activities="$picks" :title="__('activities-page.top_in_city', ['city' => $city->name])" :link="route('activities.city', ['city' => $city->slug])" />
+
         {{-- SAAT FARKI HESAPLAYICI + PLANLAYICI --}}
         <section class="bg-slate-50 py-14 md:py-20"
             x-data="{

@@ -33,4 +33,5 @@ return array (
   'editorial_team' => 'فريق تحرير TripSpoiler',
   'byline' => 'بقلم :team',
   'updated' => 'حُدّث في :date',
+  'in_short' => 'باختصار',
 );

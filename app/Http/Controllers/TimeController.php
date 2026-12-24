@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Activity;
 use App\Models\City;
 use App\Models\PageBanner;
 use App\Support\LocalTime;
@@ -34,7 +35,12 @@ class TimeController extends Controller
             $banner = PageBanner::urls($hasOwn ? 'time' : 'cities', $city->id);
         }
 
+        // Saate bakmaya gelen çoğunlukla o şehre gidiyor: şehrin popüler 3 ürünü saatin hemen altında
+        $picks = $city ? Activity::visible()->where('city_id', $city->id)->with(['cover', 'city'])
+            ->orderByDesc('is_popular')->orderBy('sort_order')->orderBy('id')->take(3)->get() : collect();
+
         return view('other.time', [
+            'picks' => $picks,
             'cities' => $cities,
             'city' => $city,
             'facts' => $city ? LocalTime::facts($city) : null,

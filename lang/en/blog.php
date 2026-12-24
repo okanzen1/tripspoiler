@@ -42,4 +42,5 @@ return [
     'editorial_team' => 'TripSpoiler Editorial Team',
     'byline' => 'By :team',
     'updated' => 'Updated :date',
+    'in_short' => 'In short',
 ];

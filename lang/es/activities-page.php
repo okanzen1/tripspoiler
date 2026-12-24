@@ -46,6 +46,7 @@ return [
     'city_selected' => 'Estás aquí',
     'city_see' => 'Ver actividades',
     'hero_see' => 'Ver actividades en :city',
+    'top_in_city' => 'Lo mejor que hacer en :city',
     'hero_guide' => 'Guía de la ciudad',
     'hero_blog' => 'Blog',
     'search_city' => 'Buscar una ciudad…',

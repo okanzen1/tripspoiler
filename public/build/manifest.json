@@ -1,6 +1,6 @@
 {
   "resources/css/app.css": {
-    "file": "assets/app-C46CYCBS.css",
+    "file": "assets/app-C5KcMFt4.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -9,18 +9,9 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-CAFdVrlO.js",
+    "file": "assets/app-BaaicTXp.js",
     "name": "app",
     "src": "resources/js/app.js",
-    "isEntry": true,
-    "dynamicImports": [
-      "resources/js/xmas.js"
-    ]
-  },
-  "resources/js/xmas.js": {
-    "file": "assets/xmas-CJPnE36L.js",
-    "name": "xmas",
-    "src": "resources/js/xmas.js",
-    "isDynamicEntry": true
+    "isEntry": true
   }
 }

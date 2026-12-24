@@ -33,4 +33,5 @@ return array (
   'editorial_team' => 'Equipo editorial de TripSpoiler',
   'byline' => 'Por :team',
   'updated' => 'Actualizado el :date',
+  'in_short' => 'En resumen',
 );

@@ -33,4 +33,5 @@ return array (
   'editorial_team' => 'TripSpoiler編集部',
   'byline' => '執筆：:team',
   'updated' => '更新日：:date',
+  'in_short' => '要点',
 );

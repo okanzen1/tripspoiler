@@ -46,6 +46,7 @@ return [
     'city_selected' => '현재 도시',
     'city_see' => '액티비티 보기',
     'hero_see' => ':city 액티비티 보기',
+    'top_in_city' => ':city 인기 액티비티',
     'hero_guide' => '도시 가이드',
     'hero_blog' => '블로그',
     'search_city' => '도시 검색…',

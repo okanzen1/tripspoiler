@@ -131,6 +131,9 @@
             </div>
         </section>
 
+        {{-- şehrin popüler ürünleri: havanın hemen altında (sitedeki şehirlerde) --}}
+        <x-activity-strip :activities="$picks" :title="__('activities-page.top_in_city', ['city' => $city->name])" :link="route('activities.city', ['city' => $city->slug])" />
+
         {{-- GÜN SEÇİCİ + SAATLİK + SEÇİLEN GÜN (gün parçaları, ne giysem, en iyi saatler). Alttaki 7 günlük listeden de gün seçilir (Alpine: sel) --}}
         <div x-data="{ sel: 0, pick(i) { this.sel = i; document.getElementById('day-view').scrollIntoView({ behavior: 'smooth', block: 'start' }) } }" @weather-day.window="pick($event.detail)">
         <section id="day-view" class="scroll-mt-24 border-b border-slate-200 bg-white py-10 md:py-12">

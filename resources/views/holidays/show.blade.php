@@ -59,6 +59,12 @@
         </div>
     </section>
 
+    {{-- ülkede ürünümüz varsa tablonun üstünde kısa şerit (alttaki kaydırıcıya inmeden de görünsün); kıta / genel önerilerde yok --}}
+    @if ($activityScope === 'country')
+        <x-activity-strip :activities="$activities" :title="__('holidays.things_title', ['country' => $name])"
+            :link="$cities->count() === 1 ? route('activities.city', ['city' => $cities->first()->slug]) : route('activities.index')" color="bg-white" />
+    @endif
+
     <section class="bg-white py-12 md:py-16">
         <div class="mx-auto grid max-w-7xl gap-10 px-4 lg:grid-cols-12">
             {{-- TATİLLER --}}

@@ -46,6 +46,7 @@ return [
     'city_selected' => '当前城市',
     'city_see' => '查看活动',
     'hero_see' => '查看:city的活动',
+    'top_in_city' => ':city热门活动',
     'hero_guide' => '城市指南',
     'hero_blog' => '博客',
     'search_city' => '搜索城市…',

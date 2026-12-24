@@ -96,6 +96,8 @@
         'headline' => Str::limit($headline, 110, '…'),
         'name' => $headline,
         'description' => $schemaDescription ?: null,
+        // Sayfadaki "Kısaca" kutusu: yazının kısa cevabı
+        'abstract' => trim(strip_tags((string) $blog->excerpt)) ?: null,
         'image' => $coverImage ? [$coverImage] : [\App\Support\Schema::logoUrl()],
         // Google: author.name + author.url (yazarı tanıtan sayfa) önerilir; ekip TripSpoiler'ın bir parçası
         'author' => \App\Support\Schema::editorialTeam(),
@@ -208,8 +210,13 @@
                                 <time datetime="{{ $modifiedAt->toIso8601String() }}">{{ __('blog.updated', ['date' => $modifiedAt->locale($locale)->isoFormat('LL')]) }}</time>
                             @endif
                         </p>
+                        {{-- KISACA: özet, başlığın hemen altında kısa cevap kutusu. Okur (ve yapay zekâ asistanları) cevabı ilk bakışta bulur;
+                             id'si BlogPosting'de "abstract" olarak da verilir --}}
                         @if ($blog->excerpt)
-                            <p class="mt-4 max-w-3xl text-[15px] leading-relaxed text-slate-500 md:text-[17px]">{{ $blog->excerpt }}</p>
+                            <div id="quick-answer" class="mt-5 max-w-3xl rounded-2xl border-l-4 border-[#C62E2E] bg-slate-50 px-4 py-3.5 ring-1 ring-slate-200/70 sm:px-5 rtl:border-l-0 rtl:border-r-4">
+                                <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-[#C62E2E]">{{ __('blog.in_short') }}</p>
+                                <p class="mt-1.5 text-[15px] leading-relaxed text-slate-700 md:text-[17px]">{{ $blog->excerpt }}</p>
+                            </div>
                         @endif
 
                         <div class="mt-6 flex flex-wrap items-center gap-2">
@@ -416,6 +423,10 @@
                         </div>
                     </section>
                     @if ($activityCount && $loop->first && $parts['intro'] === '') @include('blog._inline-pick', ['activities' => $blog->activities]) @endif
+                    {{-- uzun yazıda (4+ bölüm) ortada ikinci kutu: okurların çoğu yazının ortasında ayrılıyor. Üçüncü ürün varsa önce o gelir (tekrar olmasın) --}}
+                    @if ($activityCount && $loop->count >= 4 && $loop->iteration === intdiv($loop->count, 2) + 1)
+                        @include('blog._inline-pick', ['activities' => $activityCount > 2 ? $blog->activities->slice(2)->concat($blog->activities->take(2))->values() : $blog->activities])
+                    @endif
                 @endforeach
             </div>
 

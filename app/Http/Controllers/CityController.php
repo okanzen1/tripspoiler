@@ -137,6 +137,8 @@ class CityController extends Controller
         $title = $guide?->title ?: $hero['title'];
         $description = $guide?->description ?: $hero['description'];
 
+        $guideUpdated = collect([$guide?->updated_at, $guideSections->max('updated_at')])->filter()->max();
+
         // TouristDestination: şehir ve rehberdeki konular (Google: turistik yer verisi).
         $pageUrl = \App\Support\Schema::canonical();
         $citySchema = [
@@ -151,7 +153,8 @@ class CityController extends Controller
             'geo' => $city->latitude && $city->longitude
                 ? ['@type' => 'GeoCoordinates', 'latitude' => (float) $city->latitude, 'longitude' => (float) $city->longitude]
                 : null,
-            'subjectOf' => ['@type' => 'WebPage', '@id' => $pageUrl, 'isPartOf' => ['@id' => \App\Support\Schema::websiteId()], 'publisher' => \App\Support\Schema::organizationRef()],
+            // dateModified: rehberin (giriş, kısa bilgiler ya da açık bölümlerden biri) en son değiştiği gün
+            'subjectOf' => array_filter(['@type' => 'WebPage', '@id' => $pageUrl, 'isPartOf' => ['@id' => \App\Support\Schema::websiteId()], 'publisher' => \App\Support\Schema::organizationRef(), 'dateModified' => $guideUpdated?->toIso8601String()]),
             // Kısa bilgiler (en iyi zaman, para birimi…) yer bilgisi olarak
             'additionalProperty' => collect($guide?->facts() ?? [])->map(fn (array $fact) => ['@type' => 'PropertyValue', 'name' => $fact['label'], 'value' => $fact['value']])->all() ?: null,
             'includesAttraction' => $guideNav->map(fn (CityGuideSection $section) => [
