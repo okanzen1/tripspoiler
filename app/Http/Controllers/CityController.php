@@ -190,6 +190,8 @@ class CityController extends Controller
             'metaTitle' => __('cities-page.meta_title', ['city' => $city->name]),
             'metaDescription' => Str::limit(strip_tags($description), 155),
             'citySchema' => $citySchema,
+            // rehberi, gezilecek yeri ve aktivitesi olmayan şehir: "yakında" sayfası, Google'a zayıf sayfa gitmesin (haritada da yok)
+            'thin' => !\App\Support\InternalLinks::hubHasContent($city),
         ]);
     }
 }

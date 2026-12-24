@@ -1,6 +1,9 @@
 @extends('layouts.app')
 
 @section('title', $metaTitle)
+@if ($thin ?? false)
+    @section('robots', 'noindex, follow')
+@endif
 @section('meta_description', $metaDescription)
 @if ($banner)
     @section('og_image', $banner)

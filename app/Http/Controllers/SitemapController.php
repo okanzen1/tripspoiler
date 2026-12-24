@@ -254,7 +254,9 @@ class SitemapController extends Controller
         $guides = \App\Models\CityGuide::all()->keyBy('city_id');
         $written = \App\Support\Translated::writtenSections(\App\Models\CityGuideSection::where('active', true)->with('topic')->get())->groupBy('city_id');
 
-        foreach (City::visible()->whereNotNull('slug')->get(['id', 'slug', 'latitude', 'updated_at']) as $city) {
+        // içi boş şehir (rehber, yer, aktivite yok) noindex: haritaya da yazılmaz (InternalLinks::hubCityIds)
+        $hubs = \App\Support\InternalLinks::hubCityIds();
+        foreach (City::visible()->whereNotNull('slug')->whereIn('id', $hubs)->get(['id', 'slug', 'latitude', 'updated_at']) as $city) {
             // Şehre özel hava durumu ve saat sayfaları (?city=) haritaya yazılmaz: satış getirmiyorlar ve
             // Google'ın siteye ayırdığı az zamanı şehir, yer, ürün ve blog sayfalarına bırakıyoruz.
             $images = collect([$banners->has($city->id) ? \App\Models\ActivityImage::mediaUrl($banners[$city->id], 'md') : null])

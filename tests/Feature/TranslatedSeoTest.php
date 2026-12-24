@@ -486,11 +486,15 @@ class TranslatedSeoTest extends TestCase
         $this->assertStringContainsString('<loc>http://localhost/tr/attractions/colosseum</loc>', $trPlaces);
         $this->assertStringNotContainsString('/de/attractions/colosseum<', $dePlaces);
 
+        Attraction::forceCreate(['city_id' => DB::table('cities')->where('slug', 'florence')->value('id'), 'slug' => 'uffizi', 'active' => true,
+            'image_path' => 'u.webp', 'name' => ['en' => 'Uffizi'], 'content' => ['en' => self::LONG_EN]]);
+        \Illuminate\Support\Facades\Cache::flush();
+
         $deCities = $this->sitemap('/sitemaps/de-cities.xml');
         $trCities = $this->sitemap('/sitemaps/tr-cities.xml');
         $this->assertStringContainsString('<loc>http://localhost/de/cities/rome</loc>', $deCities);
         $this->assertStringNotContainsString('<loc>http://localhost/tr/cities/rome</loc>', $trCities);
-        // rehberi olmayan Floransa her dilde
+        // rehberi olmayan Floransa her dilde (içi boş şehir haritaya hiç girmediği için bir gezilecek yeri var)
         $this->assertStringContainsString('<loc>http://localhost/tr/cities/florence</loc>', $trCities);
         $this->assertStringContainsString('<loc>http://localhost/de/cities/florence</loc>', $deCities);
     }
