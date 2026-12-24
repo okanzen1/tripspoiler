@@ -38,12 +38,12 @@
 
             <div class="lg:col-span-7 xl:col-span-7 lg:row-start-1">
 
-                {{-- EYEBROW = sayfanın H1'i: aramada aranan konu (rehber, bilet, şehir kartı) burada görünür yazıyla durur;
+                {{-- EYEBROW = sayfanın H1'i (panel › Anasayfa hero › üst satır; boşsa home-hero.eyebrow): aranan konu (rehber, bilet, şehir kartı) burada görünür yazıyla durur;
                      büyük slogan aşağıda aynı görünümle ama başlık etiketi olmadan (SEO: tek ve anlamlı H1).
                      Kelime bölme ayarları (app.css'te h1-h3 için) eski hâliyle aynı kalsın diye sınıfla verilir --}}
                 <h1 style="--d: 0ms" class="hero-reveal [overflow-wrap:normal]! [hyphens:manual]! flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] md:text-xs font-bold uppercase tracking-[0.2em] text-white/75">
                     <span class="inline-block w-6 h-px bg-[#E0393E]"></span>
-                    {{ __('home-hero.h1') }}
+                    {{ $texts['eyebrow'] }}
                 </h1>
 
                 {{-- HEADLINE (slogan; panelden) --}}

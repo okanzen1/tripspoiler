@@ -2,7 +2,7 @@
 
 return [
 
-    'eyebrow' => 'Unabhängige Reiseführer',
+    'eyebrow' => 'Reiseführer, Eintrittskarten & City-Pässe',
     'title_1' => 'Mehr sehen.',
     'title_2' => 'Weniger warten.',
     'title_3' => 'Klüger',

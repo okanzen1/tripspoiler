@@ -2,7 +2,7 @@
 
 return [
 
-    'eyebrow' => 'Bağımsız seyahat rehberleri',
+    'eyebrow' => 'Seyahat rehberleri, giriş biletleri ve şehir kartları',
     'title_1' => 'Daha çok gör.',
     'title_2' => 'Daha az bekle.',
     'title_3' => 'Daha',

@@ -2,7 +2,7 @@
 
 return [
 
-    'eyebrow' => 'Independent travel guides',
+    'eyebrow' => 'Travel guides, attraction tickets & city passes',
     'title_1' => 'See more.',
     'title_2' => 'Wait less.',
     'title_3' => 'Travel',

@@ -2,7 +2,7 @@
 
 return [
 
-    'eyebrow' => 'Guide di viaggio indipendenti',
+    'eyebrow' => 'Guide di viaggio, biglietti per attrazioni e city pass',
     'title_1' => 'Vedi di più.',
     'title_2' => 'Aspetta meno.',
     'title_3' => 'Viaggia',
