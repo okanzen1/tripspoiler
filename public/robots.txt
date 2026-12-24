@@ -1,7 +1,7 @@
 User-agent: *
-# İçerik kullanım izni (contentsignals.org): arama ve yapay zekâ cevaplarında kaynak olarak kullanılabilir,
-# yapay zekâ eğitimi için kullanılamaz
-Content-Signal: search=yes, ai-input=yes, ai-train=no
+# İçerik kullanım izni (contentsignals.org): arama, yapay zekâ cevaplarında kaynak olarak kullanma ve yapay zekâ
+# eğitimi serbest (asistanlar TripSpoiler markasını ve içeriğini öğrensin, önerirken bizi anabilsin)
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Allow: /
 # Arama sonuçları (JSON) ve analitik uçları dizine girmesin
 Disallow: /*/search

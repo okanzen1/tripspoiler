@@ -43,11 +43,121 @@ class Tracker
         return now(self::TIMEZONE)->format('Y-m-d H:i:s');
     }
 
+    /**
+     * Yapay zekâ tarayıcıları (sayfayı okuyan bot) → panelde görünen ad. Sıra önemli: ilk eşleşen kazanır.
+     * Bunlar JavaScript çalıştırmadığı için ziyaret sayılmaz; sunucu tarafında ai_crawler_hits'e günlük toplam olarak
+     * yazılır (App\Http\Middleware\RecordAiCrawlers, panel › Analitik › Yapay zekâ).
+     * Not: "Google-Extended" ve "Applebot-Extended" ayrı tarayıcı değil, robots.txt izin adı; okuma Googlebot / Applebot ile olur.
+     */
+    public const AI_BOTS = [
+        'gptbot' => 'GPTBot',
+        'oai-searchbot' => 'OAI-SearchBot',
+        'chatgpt-user' => 'ChatGPT-User',
+        'chatgpt' => 'ChatGPT',
+        'claudebot' => 'ClaudeBot',
+        'claude-searchbot' => 'Claude-SearchBot',
+        'claude-user' => 'Claude-User',
+        'claude-web' => 'Claude-Web',
+        'anthropic-ai' => 'Anthropic',
+        'perplexitybot' => 'PerplexityBot',
+        'perplexity-user' => 'Perplexity-User',
+        'google-cloudvertexbot' => 'Google-CloudVertexBot',
+        'googleother' => 'GoogleOther',
+        'google-extended' => 'Google-Extended',
+        'applebot-extended' => 'Applebot-Extended',
+        'applebot' => 'Applebot',
+        'bingbot' => 'Bingbot',
+        'bytespider' => 'Bytespider',
+        'ccbot' => 'CCBot',
+        'amazonbot' => 'Amazonbot',
+        'meta-externalagent' => 'Meta-ExternalAgent',
+        'meta-externalfetcher' => 'Meta-ExternalFetcher',
+        'facebookbot' => 'FacebookBot',
+        'duckassistbot' => 'DuckAssistBot',
+        'mistralai-user' => 'MistralAI-User',
+        'cohere-ai' => 'Cohere',
+        'youbot' => 'YouBot',
+        'deepseekbot' => 'DeepSeekBot',
+        'ai2bot' => 'AI2Bot',
+        'diffbot' => 'Diffbot',
+        'timpibot' => 'Timpibot',
+    ];
+
+    /** Kullanıcı ajanından yapay zekâ tarayıcısının adı (yoksa null) */
+    public static function aiBot(?string $agent): ?string
+    {
+        $agent = strtolower((string) $agent);
+        if ($agent === '') {
+            return null;
+        }
+        foreach (self::AI_BOTS as $needle => $name) {
+            if (str_contains($agent, $needle)) {
+                return $name;
+            }
+        }
+
+        return null;
+    }
+
+    /** ai_crawler_hits tablosu var mı (panelde migrate yapılınca gelir). Yoksa tarayıcılar yazılmaz, site eskisi gibi çalışır */
+    public static function aiCrawlersReady(): bool
+    {
+        return once(fn () => (bool) rescue(fn () => \Illuminate\Support\Facades\Cache::remember('track:ai-crawlers-ready', 600,
+            fn () => \Illuminate\Support\Facades\Schema::hasTable('ai_crawler_hits') ? 1 : 0), 0, false));
+    }
+
+    /**
+     * Yapay zekâ asistanlarından gelen ziyaretler: yönlendiren adres (ya da utm_source) → tek, sabit kaynak adı.
+     * Aynı asistanın farklı adresleri (chat.openai.com, Android uygulaması "com.openai.chatgpt") tek kaynakta toplanır;
+     * panel bu adları "ChatGPT", "Perplexity"… diye gösterir (panel: App\Support\AiAssistants).
+     */
+    public const AI_REFERRERS = [
+        'chatgpt.com' => 'chatgpt.com',
+        'chat.openai.com' => 'chatgpt.com',
+        'com.openai.chatgpt' => 'chatgpt.com',
+        'chatgpt' => 'chatgpt.com',
+        'perplexity.ai' => 'perplexity.ai',
+        'perplexity' => 'perplexity.ai',
+        'ai.perplexity.sonar' => 'perplexity.ai',
+        'gemini.google.com' => 'gemini.google.com',
+        'bard.google.com' => 'gemini.google.com',
+        'gemini' => 'gemini.google.com',
+        'com.google.android.apps.bard' => 'gemini.google.com',
+        'copilot.microsoft.com' => 'copilot.microsoft.com',
+        'copilot.cloud.microsoft' => 'copilot.microsoft.com',
+        'm365copilot.com' => 'copilot.microsoft.com',
+        'copilot.com' => 'copilot.microsoft.com',
+        'copilot' => 'copilot.microsoft.com',
+        'com.microsoft.copilot' => 'copilot.microsoft.com',
+        'claude.ai' => 'claude.ai',
+        'claude' => 'claude.ai',
+        'com.anthropic.claude' => 'claude.ai',
+        'chat.deepseek.com' => 'deepseek.com',
+        'deepseek.com' => 'deepseek.com',
+        'chat.mistral.ai' => 'mistral.ai',
+        'grok.com' => 'grok.com',
+        'meta.ai' => 'meta.ai',
+        'you.com' => 'you.com',
+        'phind.com' => 'phind.com',
+        'kagi.com' => 'kagi.com',
+    ];
+
+    /** Yapay zekâ asistanıysa sabit kaynak adı (ör. "chat.openai.com" → "chatgpt.com"), değilse olduğu gibi */
+    public static function normalizeSource(?string $source): ?string
+    {
+        if ($source === null || $source === '') {
+            return $source;
+        }
+        $key = preg_replace('/^www\./', '', strtolower(trim($source)));
+
+        return self::AI_REFERRERS[$key] ?? (str_ends_with($key, '.perplexity.ai') ? 'perplexity.ai' : $source);
+    }
+
     public const VISITOR_COOKIE = 'ts_vid';
 
     public const SESSION_COOKIE = 'ts_sid';
 
-    private const BOTS = '/bot\b|bot\/|crawl|spider|slurp|preview|facebookexternalhit|facebookcatalog|meta-externalagent|embedly|headless|phantom|puppeteer|playwright|selenium|lighthouse|pagespeed|gtmetrix|pingdom|uptime|monitor|curl|wget|python|httpclient|okhttp|go-http|java\/|axios|node-fetch|scrapy|semrush|ahrefs|mj12|dotbot|petalbot|bytespider|gptbot|chatgpt|oai-searchbot|claudebot|claude-web|anthropic|perplexity|ccbot|amazonbot|applebot|bingpreview|yandex(bot|images)|baiduspider|duckduckbot|sogou|exabot|seznambot|whatsapp|telegrambot|discordbot|slackbot|twitterbot|linkedinbot|pinterest|skypeuripreview|vkshare|qwantify|archive\.org|ia_archiver|feedfetcher|google-inspectiontool|googleother|adsbot|mediapartners|storebot|dataforseo|serpstat|barkrowler|blexbot|megaindex|zoominfo|censys|zgrab|masscan|nmap|nuclei/i';
+    private const BOTS = '/bot\b|bot\/|crawl|spider|slurp|preview|facebookexternalhit|facebookcatalog|meta-externalagent|embedly|headless|phantom|puppeteer|playwright|selenium|lighthouse|pagespeed|gtmetrix|pingdom|uptime|monitor|curl|wget|python|httpclient|okhttp|go-http|java\/|axios|node-fetch|scrapy|semrush|ahrefs|mj12|dotbot|petalbot|bytespider|gptbot|chatgpt|oai-searchbot|claudebot|claude-web|anthropic|perplexity|mistralai|cohere-ai|diffbot|meta-externalfetcher|ccbot|amazonbot|applebot|bingpreview|yandex(bot|images)|baiduspider|duckduckbot|sogou|exabot|seznambot|whatsapp|telegrambot|discordbot|slackbot|twitterbot|linkedinbot|pinterest|skypeuripreview|vkshare|qwantify|archive\.org|ia_archiver|feedfetcher|google-inspectiontool|googleother|adsbot|mediapartners|storebot|dataforseo|serpstat|barkrowler|blexbot|megaindex|zoominfo|censys|zgrab|masscan|nmap|nuclei/i';
 
     /**
      * Sahte yönlendirme (referrer spam) yapan siteler: bunlardan gelen ziyaretler hiç sayılmaz.

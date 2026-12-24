@@ -21,6 +21,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
         // Yapay zekâ ajanları: Link başlığı, Markdown hali, HTML boşluk sıkıştırma
         $middleware->append(\App\Http\Middleware\AgentFriendly::class);
+        // Yapay zekâ tarayıcılarının okuduğu sayfalar (günlük toplam; panel › Analitik › Yapay zekâ)
+        $middleware->append(\App\Http\Middleware\RecordAiCrawlers::class);
         // Herkese aynı görünen sayfaların hazır HTML'i (oturum açıldıktan sonra: form güvenlik kodu her ziyaretçiye kendi)
         $middleware->appendToGroup('web', \App\Http\Middleware\PageCache::class);
         // Analitik bildirimleri tarayıcıdan arka planda gelir (sendBeacon, resources/js/track.js), CSRF anahtarı taşımaz

@@ -48,8 +48,9 @@ class TrackViewController extends Controller
             'page_type' => Tracker::pageTypeFromPath($path),
             'page_id' => null,
             // Kendi sitemizden gelinen sayfalar kaynak sayılmaz
-            'referrer_host' => $referrer && $referrer !== $ownHost ? Str::limit($referrer, 190, '') : null,
-            'utm_source' => $utm('utm_source'),
+            // Yapay zekâ asistanları tek adla (chat.openai.com, ChatGPT uygulaması → chatgpt.com): panelde "ChatGPT" diye görünür
+            'referrer_host' => $referrer && $referrer !== $ownHost ? Str::limit(Tracker::normalizeSource($referrer), 190, '') : null,
+            'utm_source' => Tracker::normalizeSource($utm('utm_source')),
             'utm_medium' => $utm('utm_medium'),
             'utm_campaign' => $utm('utm_campaign'),
             ...Tracker::context($request, $locale),
