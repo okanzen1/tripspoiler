@@ -372,7 +372,7 @@
                 </nav>
             @endif
 
-            <div id="articleBody">
+            <article id="articleBody">{{-- article: Medium içe aktarma ve arama motorları yazı gövdesinin tamamını tek parça görsün --}}
                 @if ($parts['intro'] !== '')
                     <section id="intro" data-post-section data-nav-section="post-intro" class="bg-white scroll-mt-36 py-12 md:py-16 lg:scroll-mt-24">
                         <div class="mx-auto grid max-w-7xl gap-6 px-4 lg:grid-cols-12 lg:gap-14">
@@ -428,7 +428,7 @@
                         @include('blog._inline-pick', ['activities' => $activityCount > 2 ? $blog->activities->slice(2)->concat($blog->activities->take(2))->values() : $blog->activities])
                     @endif
                 @endforeach
-            </div>
+            </article>
 
             {{-- yazı sonu --}}
             <section class="bg-white py-10 md:py-12">
