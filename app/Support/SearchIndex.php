@@ -19,7 +19,7 @@ use Illuminate\Support\Str;
  */
 class SearchIndex
 {
-    private const VERSION = 1;
+    private const VERSION = 2;
 
     public static function engine(?string $locale = null): SearchEngine
     {
@@ -95,7 +95,8 @@ class SearchIndex
             }
 
             // Aktiviteler: başlık, şehir, içerdiği yerler, tür (kart / kombo / sesli rehber)
-            $typeWords = ['pass' => 'pass city card', 'package' => 'combo package', 'product' => 'ticket tour'];
+            // tekil üründe tür kelimesi eklenmez: "ticket" her ürüne eklenince aramada her ürün eşleşiyordu
+            $typeWords = ['pass' => 'pass city card', 'package' => 'combo package'];
             foreach (Activity::visible()->with(['city.country', 'cover', 'attractions'])->get() as $activity) {
                 $docs[] = [
                     'type' => 'activity',
