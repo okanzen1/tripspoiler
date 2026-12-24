@@ -9,9 +9,18 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-BaaicTXp.js",
+    "file": "assets/app-CAFdVrlO.js",
     "name": "app",
     "src": "resources/js/app.js",
-    "isEntry": true
+    "isEntry": true,
+    "dynamicImports": [
+      "resources/js/xmas.js"
+    ]
+  },
+  "resources/js/xmas.js": {
+    "file": "assets/xmas-CJPnE36L.js",
+    "name": "xmas",
+    "src": "resources/js/xmas.js",
+    "isDynamicEntry": true
   }
 }
