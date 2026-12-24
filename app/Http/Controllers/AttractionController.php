@@ -24,6 +24,8 @@ class AttractionController extends Controller
         $others = Attraction::visible()->where('city_id', $attraction->city_id)->whereKeyNot($attraction->id)
             ->orderBy('sort_order')->orderBy('id')->limit(6)->get();
 
+        $posts = \App\Support\RelatedPosts::forPlace($attraction, $tickets->pluck('id')->all());
+
         $url = Schema::canonical();
         $schema = array_filter([
             '@context' => 'https://schema.org',
@@ -44,8 +46,11 @@ class AttractionController extends Controller
             'attraction' => $attraction,
             'tickets' => $tickets,
             'others' => $others,
-            // altta "… gezi rehberleri": bu yerin turlarına bağlı ve aynı şehrin yazıları
-            'relatedPosts' => \App\Support\RelatedPosts::for($attraction->city_id, $tickets->pluck('id')->all()),
+            // altta "… gezi rehberleri": bu yerden bahseden yazılar (kartlara sığmayanlar kısa liste), sonra bu yerin
+            // turlarına bağlı ve aynı şehrin yazıları
+            'relatedPosts' => $posts['cards'],
+            'aboutPosts' => $posts['more'],
+            'aboutTitle' => $posts['aboutTitle'],
             'schema' => $schema,
             'itemList' => $tickets->isNotEmpty() ? Schema::itemList($tickets->map(fn (Activity $a) => [$a->name, route('activities.show', $a->localSlug())])) : null,
             'metaTitle' => $attraction->seoTitle(),

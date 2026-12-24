@@ -188,16 +188,28 @@
                     </ul>
                 @endif
                 @if ($city)
-                    <a href="{{ route('cities.show', ['slug' => $city->slug]) }}" class="mt-8 inline-flex items-center gap-2 rounded-2xl bg-slate-900 px-5 py-3 text-sm font-bold text-white transition hover:bg-slate-800">
-                        {{ __('attraction-page.city_guide', ['city' => $city->name]) }} →
-                    </a>
+                    {{-- şehrin ana sayfaları: rehber (koyu düğme), yapılacaklar ve yazı listesi (App\Support\InternalLinks::cityLinks) --}}
+                    <div class="mt-8 flex flex-wrap items-center gap-3">
+                        @foreach (\App\Support\InternalLinks::cityLinks($city) as [$href, $label])
+                            <a href="{{ $href }}" @class(['inline-flex items-center gap-2 rounded-2xl px-5 py-3 text-sm font-bold transition',
+                                'bg-slate-900 text-white hover:bg-slate-800' => $loop->first, 'bg-white text-slate-800 ring-1 ring-slate-200 hover:ring-slate-300 hover:text-[#C62E2E]' => !$loop->first])>
+                                {{ $loop->first ? __('attraction-page.city_guide', ['city' => $city->name]) : $label }} →
+                            </a>
+                        @endforeach
+                    </div>
                 @endif
             </div>
         </section>
     @endif
 
-    {{-- İLGİLİ YAZILAR: bu yerin turlarına bağlı ve aynı şehrin blog yazıları (iç bağlantı) --}}
-    @include('partials.related-posts', ['posts' => $relatedPosts, 'city' => $city])
+    {{-- İLGİLİ YAZILAR: bu yerin turlarına bağlı yazılar, bu yerden bahsedenler, aynı şehrin yazıları (iç bağlantı);
+         kartlara sığmayan "bu yer hakkında" yazılar altta kısa liste, sonunda şehrin bütün yazıları --}}
+    @include('partials.related-posts', [
+        'posts' => $relatedPosts,
+        'city' => $city,
+        'title' => $aboutTitle ? __('links.about_place', ['place' => $attraction->name]) : null,
+        'more' => $aboutPosts,
+    ])
 @endsection
 
 @push('scripts')

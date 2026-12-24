@@ -16,13 +16,13 @@ class MostPopularBlog extends Component
 {
     public function __construct(public $cityId = null, public ?int $activityId = null) {}
 
-    public function render()
+    /**
+     * Bölümde gösterilen 3 yazı (seo:link-graph de bunu okur).
+     *
+     * @return \Illuminate\Support\Collection<int, Blog>
+     */
+    public function blogs(): \Illuminate\Support\Collection
     {
-        if (!\App\Support\SiteSections::enabled('blog')) {
-            return '';
-        }
-
-        $locale = app()->getLocale();
         $query = Blog::published()->with('city');
 
         if ($this->activityId) {
@@ -43,6 +43,18 @@ class MostPopularBlog extends Component
                 $blogs = $blogs->concat((clone $query)->whereNotIn('id', $blogs->pluck('id'))->latest('published_at')->limit(3 - $blogs->count())->get());
             }
         }
+
+        return $blogs;
+    }
+
+    public function render()
+    {
+        if (!\App\Support\SiteSections::enabled('blog')) {
+            return '';
+        }
+
+        $locale = app()->getLocale();
+        $blogs = $this->blogs();
 
         if ($blogs->isEmpty()) {
             return '';

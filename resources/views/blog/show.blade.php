@@ -447,6 +447,18 @@
                             {{ __('blog-page.latest') }} {!! $arrowIcon !!}
                         </a>
                     </div>
+                    {{-- KEŞFETMEYE DEVAM: şehrin ana sayfaları, yazıdaki yerler, aynı yerlerden bahseden yazılar (App\Support\InternalLinks) --}}
+                    <div class="mt-4">
+                        @include('partials.link-groups', [
+                            'title' => $blog->city ? __('links.explore_city', ['city' => $blog->city->name]) : __('links.explore'),
+                            'groups' => [
+                                ['links' => $blog->city ? \App\Support\InternalLinks::cityLinks($blog->city) : []],
+                                ['label' => __('links.places'), 'links' => $explore['places']->map(fn ($place) => [route('attractions.show', $place->slug), $place->name])->all()],
+                                ['label' => $explore['aboutPlace'] ? __('links.more_about', ['place' => $explore['aboutPlace']->name]) : __('links.more_about_places'), 'list' => true,
+                                    'links' => $explore['about']->map(fn ($post) => [route('blog.show', $post->localSlug()), $post->title])->all()],
+                            ],
+                        ])
+                    </div>
                 </div>
             </section>
 

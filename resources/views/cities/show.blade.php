@@ -243,6 +243,31 @@
 
     {{-- Bölümler: Kısa bilgiler, Gezilecek yerler, rehber alanları + diğerleri, panelde verilen sırayla --}}
     <x-page-sections page="cities" :city-id="$city->id" :guide-sections="$guideSections" :city="$city" :guide="$guide" />
+
+    {{-- KEŞFET: şehrin bütün aktiviteleri, en yeni yazıları ve (Gezilecek yerler bölümü kapalıysa) yerleri — kısa metin
+         bağlantıları; her sayfa şehir sayfasından tek tıkla (App\Support\InternalLinks::cityExplore) --}}
+    @php
+        $explore = \App\Support\InternalLinks::cityExplore($city);
+    @endphp
+    @if ($explore['activities']->isNotEmpty() || $explore['places']->isNotEmpty() || $explore['posts']->isNotEmpty())
+    <section class="bg-white py-12 md:py-16">
+        <div class="mx-auto max-w-7xl px-4">
+            @include('partials.link-groups', [
+                'title' => __('links.city_explore', ['city' => $city->name]),
+                'groups' => [
+                    ['label' => __('links.city_things', ['city' => $city->name]), 'list' => true,
+                        'links' => $explore['activities']->map(fn ($activity) => [route('activities.show', $activity->localSlug()), $activity->name])->all(),
+                        'more' => [\App\Support\InternalLinks::activitiesUrl($city), __('links.see_all', ['count' => $explore['activitiesTotal']])]],
+                    ['label' => __('links.city_places', ['city' => $city->name]),
+                        'links' => $explore['places']->map(fn ($place) => [route('attractions.show', $place->slug), $place->name])->all()],
+                    ['label' => __('links.city_posts', ['city' => $city->name]), 'list' => true,
+                        'links' => $explore['posts']->map(fn ($post) => [route('blog.show', $post->localSlug()), $post->title])->all(),
+                        'more' => \App\Support\InternalLinks::hasBlogList($city) ? [route('blog.city', ['city' => $city->slug]), __('links.see_all', ['count' => $explore['postsTotal']])] : null],
+                ],
+            ])
+        </div>
+    </section>
+    @endif
 @endsection
 
 @push('scripts')

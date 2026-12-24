@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\City;
-use App\Models\Activity;
 use App\Models\Blog;
 use Illuminate\Http\Request;
 
@@ -31,19 +30,7 @@ class BlogController extends Controller
 
     private function listing(?string $slug)
     {
-        // Seçicide sadece yayında yazısı olan şehirler; genel rehber (şehirsiz) varsa her şehirde okunacak yazı vardır.
-        // Haberler (Travel News) şehir listelerine girmez: ayrı sayfada (news)
-        $generalCount = Blog::published()->guides()->doesntHave('cities')->count();
-        $hasGeneral = $generalCount > 0;
-        $cities = City::visible()
-            ->with('country')
-            ->withCount(['blogs' => fn ($q) => $q->published()->guides(), 'activities' => fn ($q) => $q->active()])
-            ->unless($hasGeneral, fn ($q) => $q->whereHas('blogs', fn ($q) => $q->published()->guides()))
-            ->orderByDesc('blogs_count')
-            ->orderByDesc('population')
-            ->get()
-            // seçicideki yazı sayısı genel yazıları da sayar
-            ->each(fn (City $c) => $c->blogs_count += $generalCount);
+        [$cities, $generalCount] = self::listCities();
 
         if ($slug !== null) {
             // kalıcı şehir adresi: yazısı olmayan (görünür) şehir blog ana sayfasına, olmayan şehir 404
@@ -82,15 +69,42 @@ class BlogController extends Controller
             'side' => $blogs->slice(1, 2)->values(),
             // o şehrin aktiviteleri / rehberi varsa banner'da düğmesi çıkar
             'hasActivities' => (bool) $city?->activities_count,
-            'hasGuide' => $city && in_array($city->id, CityController::guideCityIds(), true),
+            // şehir sayfasında gösterilecek bir şey varsa (rehber alanı, gezilecek yer ya da aktivite) "Şehir rehberi" düğmesi
+            'hasGuide' => $city && \App\Support\InternalLinks::hubHasContent($city),
             'tags' => $tags,
             'cityId' => $city?->id,
             'news' => false,
+            // /blog: altta bütün şehirlerin yazı listelerine kısa bağlantılar (şehir seçici tarayıcıda çalışır, Google göremez)
+            'directory' => $slug === null ? \App\Support\InternalLinks::blogCities() : collect(),
             'newsCount' => Blog::published()->news()->count(),
             'cityPage' => $slug !== null,
             // şehrin kendi yazısı yoksa sayfa yalnızca genel yazıları gösterir: Google'a kapalı (kopya şehir sayfaları olmasın)
             'thinCity' => $slug !== null && $city && $city->blogs_count - $generalCount <= 0,
         ]);
+    }
+
+    /**
+     * Şehir seçicideki şehirler ve genel (şehirsiz) rehber sayısı. Seçicide sadece yayında yazısı olan şehirler; genel
+     * rehber varsa her şehirde okunacak yazı vardır. Haberler (Travel News) şehir listelerine girmez: ayrı sayfada (news).
+     * Seçim yoksa /blog ilk şehri gösterir (seo:link-graph de bunu okur).
+     *
+     * @return array{0: \Illuminate\Support\Collection<int, City>, 1: int}
+     */
+    public static function listCities(): array
+    {
+        $generalCount = Blog::published()->guides()->doesntHave('cities')->count();
+        $hasGeneral = $generalCount > 0;
+        $cities = City::visible()
+            ->with('country')
+            ->withCount(['blogs' => fn ($q) => $q->published()->guides(), 'activities' => fn ($q) => $q->active()])
+            ->unless($hasGeneral, fn ($q) => $q->whereHas('blogs', fn ($q) => $q->published()->guides()))
+            ->orderByDesc('blogs_count')
+            ->orderByDesc('population')
+            ->get()
+            // seçicideki yazı sayısı genel yazıları da sayar
+            ->each(fn (City $c) => $c->blogs_count += $generalCount);
+
+        return [$cities, $generalCount];
     }
 
     /** Etiketin eşleştirme anahtarı: büyük-küçük harf farkı yok ("Seyahat İpuçları" = "Seyahat ipuçları") */
@@ -154,91 +168,16 @@ class BlogController extends Controller
 
         // Panelde aktivite bağlanmamışsa kendiliğinden: yazıda geçen yerlerin biletleri, sonra şehrin popülerleri
         if ($blog->activities->isEmpty() && !$blog->isNews()) {
-            $blog->setRelation('activities', $this->suggestedActivities($blog));
+            $blog->setRelation('activities', \App\Support\InternalLinks::suggestedActivities($blog));
         }
 
-        // Yazının altında gösterilecek diğer rehberler: önce aynı şehirdekiler, sonra diğerleri
-        $related = Blog::published()
-            ->when($blog->isNews(), fn ($q) => $q->news(), fn ($q) => $q->guides())
-            ->where('id', '!=', $blog->id)
-            ->with('city')
-            ->orderByRaw('CASE WHEN city_id = ? THEN 0 ELSE 1 END', [$blog->city_id])
-            ->latest('published_at')
-            ->latest('id')
-            ->take(3)
-            ->get();
+        // Keşfet kutusu (yazıdaki yerler, aynı yerlerden bahseden yazılar) ve altta şehirde tarihçe en yakın yazılar
+        $explore = \App\Support\InternalLinks::postExplore($blog);
+        $related = $explore['related'];
 
-        $content = $this->linkedContent($blog, $locale);
+        // metin içindeki yer adları yer sayfalarına bağlı (App\Support\AutoLinks)
+        $content = \App\Support\InternalLinks::linkedContent($blog, $locale);
 
-        return view('blog.show', compact('blog', 'locale', 'related', 'content'));
-    }
-
-    /**
-     * Aktivite bağlanmamış yazı için en fazla 3 aktivite: önce yazıda adı geçen yerlerin (Ayasofya, Kolezyum…) biletleri,
-     * kalan yer yazının şehrinin popüler aktiviteleriyle dolar. Şehri olmayan genel yazıda sadece adı geçen yerlerinkiler.
-     * Arama motorundan bloga gelen okur bir sonraki adımda bilete gidebilsin. Seçim bir gün önbellekte.
-     */
-    private function suggestedActivities(Blog $blog): \Illuminate\Support\Collection
-    {
-        $cityIds = $blog->cities()->pluck('cities.id')->push($blog->city_id)->filter()->unique()->values()->all();
-
-        $ids = \Illuminate\Support\Facades\Cache::remember('blog-picks:' . $blog->id . ':' . md5((string) $blog->updated_at), now()->addDay(), function () use ($blog, $cityIds) {
-            $text = mb_strtolower(strip_tags((string) $blog->getTranslation('title', 'en', false) . ' ' . $blog->getTranslation('content', 'en', false)));
-            $mentioned = \App\Models\Attraction::visible()
-                ->when($cityIds, fn ($q) => $q->whereIn('city_id', $cityIds))
-                ->get(['id', 'name'])
-                ->filter(function ($place) use ($text) {
-                    $name = mb_strtolower(trim((string) $place->getTranslation('name', 'en', false)));
-
-                    return mb_strlen($name) >= 4 && str_contains($text, $name);
-                })
-                ->pluck('id');
-
-            $picks = $mentioned->isEmpty() ? collect() : Activity::visible()
-                ->whereHas('attractions', fn ($q) => $q->whereIn('attractions.id', $mentioned))
-                ->orderByDesc('is_popular')->orderBy('sort_order')->limit(3)->pluck('id');
-
-            if ($picks->count() < 3 && $cityIds) {
-                $picks = $picks->concat(Activity::visible()->whereIn('city_id', $cityIds)->whereNotIn('id', $picks)
-                    ->orderByDesc('is_popular')->orderBy('sort_order')->orderBy('id')->limit(3 - $picks->count())->pluck('id'));
-            }
-
-            return $picks->values()->all();
-        });
-
-        if (!$ids) {
-            return collect();
-        }
-
-        return Activity::visible()->with(['city.country', 'cover'])->whereIn('id', $ids)->get()
-            ->sortBy(fn ($activity) => array_search($activity->id, $ids, true))->values();
-    }
-
-    /**
-     * Yazı metni, içinde geçen yer adları o yerin sayfasına bağlanmış olarak (App\Support\AutoLinks).
-     * Yazının şehir(ler)inin yerleri; şehri olmayan genel yazıda bütün yerler. Yazı ya da yerler değişince yenilenir.
-     */
-    private function linkedContent(Blog $blog, string $locale): string
-    {
-        $html = (string) $blog->content;
-        $cityIds = $blog->cities()->pluck('cities.id')->push($blog->city_id)->filter()->unique()->values()->all();
-        $places = \App\Models\Attraction::visible()->when($cityIds, fn ($q) => $q->whereIn('city_id', $cityIds));
-        $stamp = (clone $places)->max('updated_at') . '|' . (clone $places)->count();
-
-        return \Illuminate\Support\Facades\Cache::remember(
-            'blog-links:' . $blog->id . ':' . $locale . ':' . md5($blog->updated_at . '|' . $stamp),
-            now()->addDay(),
-            function () use ($html, $places, $locale) {
-                $targets = [];
-                foreach ($places->get(['id', 'slug', 'name']) as $place) {
-                    $url = route('attractions.show', ['slug' => $place->localSlug()]);
-                    foreach (array_unique(array_filter([$place->getTranslation('name', $locale, false), $place->getTranslation('name', 'en', false)])) as $name) {
-                        $targets[$name] ??= $url;
-                    }
-                }
-
-                return \App\Support\AutoLinks::apply($html, $targets, $locale);
-            }
-        );
+        return view('blog.show', compact('blog', 'locale', 'related', 'content', 'explore'));
     }
 }

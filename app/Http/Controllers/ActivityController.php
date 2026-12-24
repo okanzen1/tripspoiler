@@ -130,7 +130,7 @@ class ActivityController extends Controller
             ->where('city_id', $activity->city_id)->whereKeyNot($activity->id))->limit(4)->get();
 
         // Altta "… gezi rehberleri": bu aktiviteye bağlı ve aynı şehrin yazıları
-        $relatedPosts = \App\Support\RelatedPosts::for($activity->city_id, [$activity->id]);
+        $relatedPosts = \App\Support\RelatedPosts::forActivity($activity);
 
         return view('activities.show', compact(
             'activity',

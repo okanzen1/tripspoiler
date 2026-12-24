@@ -19,8 +19,7 @@ class CityController extends Controller
 
         // Seçili şehrin rehberi yoksa rehberi olan ilk şehir; ama kullanıcının seçimi (aktivitelerdeki şehir) değişmez
         if (!$city) {
-            $city = (clone $withGuide)->orderByDesc('population')->first()
-                ?? City::visible()->orderByDesc('population')->first();
+            $city = self::defaultCity();
 
             if (!$city) {
                 // Veritabanında henüz şehir yok (sıfır kurulum): ana sayfaya yönlendir
@@ -31,6 +30,16 @@ class CityController extends Controller
         }
 
         return redirect()->route('cities.show', ['slug' => $city->slug]);
+    }
+
+    /**
+     * Seçim yokken /cities'in açtığı şehir: rehberi olan en kalabalık şehir, yoksa en kalabalık şehir
+     * (Google seçimsiz gelir; seo:link-graph de bunu okur).
+     */
+    public static function defaultCity(): ?City
+    {
+        return City::visible()->whereIn('id', self::guideCityIds())->orderByDesc('population')->first()
+            ?? City::visible()->orderByDesc('population')->first();
     }
 
     /**
@@ -96,9 +105,9 @@ class CityController extends Controller
         // Hazır sayfa (App\Http\Middleware\PageCache) verildiğinde de aynı seçim yapılsın
         request()->attributes->set('page_cache_session', ['selected_city_id' => $city->id]);
 
-        // Seçicide sadece rehberi olan şehirler
+        // Seçicide sayfasında bir şey olan şehirler (rehber, gezilecek yer ya da aktivite): her şehir sayfası iki tıkta
         $cities = City::visible()
-            ->whereIn('id', self::guideCityIds())
+            ->whereIn('id', \App\Support\InternalLinks::hubCityIds())
             ->with('country')
             ->withCount(['activities' => fn ($q) => $q->active()])
             ->orderByDesc('activities_count')
