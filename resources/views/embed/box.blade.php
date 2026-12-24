@@ -4,19 +4,23 @@
     sunucuya fazladan istek atmasın):
         @include('embed.box', ['type' => 'holidays', 'values' => ['country' => [$slug, $ad]]])
     /widgets sayfasında: hazır ayar (config), seçim listeleri (choices), çerçevesiz ve açık (bare); önizlemeler sırayla yüklenir.
+    Yazı, şehir rehberleri ve yapılacaklar sayfalarında pencere olarak (modal): sayfada yer kaplamaz, embed/share-button açar:
+        @include('embed.box', ['type' => 'guide', 'values' => ['post' => [$slug, $başlık]], 'links' => ['post' => [$slug => $adres]], 'modal' => true])
     Bağlantı metni doğal ve açıklayıcı ("İspanya resmi tatilleri"): Google'ın bağlantı kurallarına uygun, gizli bağlantı yok.
 --}}
 @php
     // @include üst sayfanın değişkenlerini de taşır: tatil sayfasının kendi $indexed'i (true/false) buraya liste sanılmasın
-    $config ??= \App\Support\Embed::box($type, $values, is_array($indexed ?? null) ? $indexed : null);
+    $config ??= \App\Support\Embed::box($type, $values, is_array($indexed ?? null) ? $indexed : null, is_array($links ?? null) ? $links : []);
     $choices ??= [];
     $bare ??= false;
     foreach ($choices as $part => $list) {
         $config['labels'][$part] = collect($list)->mapWithKeys(fn ($o) => [$o[0] => $o[1]])->all();
     }
+    // modal: sayfada görünmez; "Paylaş / sitene ekle" düğmesi (embed/share-button) açar, içi açılınca yüklenir
+    $modal ??= false;
     $config['open'] = $bare;
     $config['queue'] = $bare;
-    $partLabel = ['country' => __('embed.country'), 'city' => __('embed.city'), 'a' => __('distance.from'), 'b' => __('distance.to')];
+    $partLabel = ['country' => __('embed.country'), 'city' => __('embed.city'), 'a' => __('distance.from'), 'b' => __('distance.to'), 'post' => __('embed.post'), 'activity' => __('embed.activity')];
 @endphp
 
 @once
@@ -29,13 +33,18 @@
                 values: Object.assign({}, c.values), theme: 'light', open: c.open, copied: false, queued: false,
                 label(p) { return (c.labels[p] || {})[this.values[p]] || this.values[p]; },
                 get same() { return c.type === 'distance' && this.values.a === this.values.b; },
-                get title() { var self = this; return c.anchor.replace(/:(country|city|a|b)\b/g, function (m, p) { return self.label(p); }); },
+                get title() { var self = this; return c.anchor.replace(/:(country|city|a|b|post|activity)\b/g, function (m, p) { return self.label(p); }); },
                 get src() {
-                    var v = this.values, path = c.type === 'distance' ? v.a + '/' + v.b : (c.type === 'time' ? v.city : v.country);
-                    return c.embed + '/' + c.type + '/' + path + '?lang=' + c.lang + (this.theme !== 'light' ? '&theme=' + this.theme : '');
+                    var v = this.values, path = c.type === 'distance' ? v.a + '/' + v.b : v[c.part];
+                    return c.embed + '/' + c.type + '/' + encodeURIComponent(path) + '?lang=' + c.lang + (this.theme !== 'light' ? '&theme=' + this.theme : '');
                 },
                 get href() {
                     var v = this.values;
+                    // yazı ve aktivite: bağlantı sunucuda hesaplandı (dilin adresi; tam çevrilmemişse İngilizce adres)
+                    if (c.part && c.links[c.part] && c.links[c.part][v[c.part]]) return c.links[c.part][v[c.part]];
+                    // şehir listeleri: yalnızca rehberi / ürünü olan şehirler seçilebilir (sayfaları Google'a açık)
+                    if (c.type === 'city-guides') return c.site + '/blog/city/' + v.city;
+                    if (c.type === 'things-to-do') return c.site + '/activities/city/' + v.city;
                     // bağlantı yalnızca Google'a açık sayfaya: tatilde sitede şehri olan ülkeler (diğerleri Tatil Takvimi girişine),
                     // saatte şehrin sayfası (yerel saat orada da var; /time?city= noindex)
                     if (c.type === 'holidays') return indexed && !indexed.has(v.country) ? c.site + '/holidays' : c.site + '/holidays/' + v.country;
@@ -71,6 +80,21 @@
     </script>
 @endonce
 
+@if ($modal)
+<div x-data="tsEmbed(@js($config))" x-show="open" x-cloak @ts-embed-open.window="open = true; $nextTick(() => $refs.close.focus())" @keydown.escape.window="open = false"
+    @click.self="open = false" role="dialog" aria-modal="true" aria-labelledby="embed-dialog-title"
+    class="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/60 p-3 sm:p-6">
+    <div class="max-h-[92vh] w-full max-w-5xl overflow-y-auto rounded-3xl bg-white p-5 shadow-2xl sm:p-6">
+        <div class="flex items-start justify-between gap-4">
+            <div class="min-w-0">
+                <h2 id="embed-dialog-title" class="text-lg font-extrabold tracking-[-0.01em] text-slate-900">&lt;/&gt; {{ __('embed.box_title') }}</h2>
+                <p class="mt-1 text-sm text-slate-600">{{ __('embed.box_text') }}</p>
+            </div>
+            <button type="button" x-ref="close" @click="open = false" aria-label="{{ __('embed.close') }}" class="grid size-9 shrink-0 place-items-center rounded-full bg-slate-100 text-slate-700 transition hover:bg-slate-900 hover:text-white">
+                <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            </button>
+        </div>
+@else
 @unless ($bare)
 <section class="bg-white py-10 md:py-14">
     <div class="mx-auto max-w-7xl px-4">
@@ -86,7 +110,8 @@
                 </div>
             @endunless
 
-            <div @unless ($bare) x-show="open" x-cloak @endunless @class(['grid gap-6 lg:grid-cols-2', 'mt-6' => !$bare])>
+@endif
+            <div @unless ($bare || $modal) x-show="open" x-cloak @endunless @class(['grid gap-6 lg:grid-cols-2', 'mt-6' => !$bare])>
                 {{-- ÖNİZLEME --}}
                 <div class="min-w-0">
                     <p class="mb-2 text-xs font-bold uppercase tracking-[0.14em] text-slate-500">{{ __('embed.preview') }}</p>
@@ -97,7 +122,7 @@
                 {{-- AYARLAR + KOD --}}
                 <div class="min-w-0 space-y-4">
                     @if ($choices)
-                        <div class="grid gap-3 sm:grid-cols-2">
+                        <div @class(['grid gap-3', 'sm:grid-cols-2' => count($choices) > 1])>
                             @foreach ($choices as $part => $list)
                                 <label class="block min-w-0">
                                     <span class="mb-1 block text-xs font-bold uppercase tracking-[0.14em] text-slate-500">{{ $partLabel[$part] ?? $part }}</span>
@@ -139,7 +164,11 @@
                 <a href="{{ route('widgets') }}" class="mt-5 inline-block text-sm font-bold text-[#C62E2E] hover:underline">{{ __('embed.all') }} →</a>
             @endunless
         </div>
+@if ($modal)
+</div>
+@else
 @unless ($bare)
     </div>
 </section>
 @endunless
+@endif

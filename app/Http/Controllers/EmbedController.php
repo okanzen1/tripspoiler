@@ -3,21 +3,26 @@
 namespace App\Http\Controllers;
 
 use App\Http\Middleware\PageCache;
+use App\Models\Activity;
+use App\Models\Blog;
 use App\Models\City;
 use App\Support\CityPairs;
 use App\Support\Embed;
 use App\Support\Holidays;
 use App\Support\LocalTime;
+use App\Support\Popularity;
 use App\Support\Weather;
 use Closure;
 use Illuminate\Cache\RateLimiter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Gömülebilir araçlar (/embed/holidays/{ülke}, /embed/time/{şehir}, /embed/distance/{a}/{b}) ve hepsini tanıtan
- * /widgets sayfası. Gömme sayfaları başka sitelerde iframe içinde açılır:
+ * Gömülebilir araçlar (/embed/holidays/{ülke}, /embed/time/{şehir}, /embed/distance/{a}/{b}), içerik kutuları
+ * (/embed/guide/{yazı}, /embed/city-guides/{şehir}, /embed/things-to-do/{şehir}, /embed/activity/{ürün}) ve hepsini
+ * tanıtan /widgets sayfası. İçerik kutularında fiyat ve partner (satın alma) bağlantısı YOK: yalnızca bizim sayfalarımız. Gömme sayfaları başka sitelerde iframe içinde açılır:
  *  - "web" grubu dışında (routes/web.php): oturum, çerez, CSRF yok; dil ?lang= ile (App\Support\Embed)
  *  - Hazır HTML dosya önbelleğinde 1 gün: önbellekte varsa veritabanına hiç gidilmez (paylaşımlı sunucu yükü)
  *  - Tarayıcı / Cloudflare için Cache-Control public 1 gün; noindex (X-Robots-Tag + meta)
@@ -111,6 +116,141 @@ class EmbedController extends Controller
         });
     }
 
+    /** Rehber yazısı kartı: kapak, başlık, kısa özet, okuma süresi, "Rehberin tamamını oku" */
+    public function guide(Request $request, string $post): Response
+    {
+        return $this->serve($request, 'guide', [$post], function (string $lang) use ($post) {
+            $blog = self::findBySlug(Blog::published()->with('city'), $post);
+            if (!$blog) {
+                return null;
+            }
+            // metinler bağlantının gittiği sayfanın dilinde (yarım çeviri gösterilmez)
+            $shown = \App\Support\Translated::isComplete($blog, $lang) ? $lang : 'en';
+            $link = Embed::postUrl($blog, $lang);
+
+            return [
+                'title' => Embed::postTitle($blog, $lang),
+                'excerpt' => Embed::plain($blog->getTranslation('excerpt', $shown) ?: $blog->getTranslation('content', $shown), 220),
+                'image' => $blog->coverUrl('sm'),
+                'city' => $blog->city?->name,
+                'kicker' => __('blog-page.min_read', ['count' => $blog->readingMinutes()]),
+                'cta' => __('embed.read_guide'),
+                'link' => $link,
+            ];
+        });
+    }
+
+    /** Şehrin en iyi rehberleri (3–5 yazı): küçük resim + başlık; altta şehrin bütün rehberleri */
+    public function cityGuides(Request $request, string $city): Response
+    {
+        return $this->serve($request, 'city-guides', [$city], function (string $lang) use ($city) {
+            $found = City::visible()->where('slug', $city)->first();
+            if (!$found) {
+                return null;
+            }
+            // yalnızca şehrin KENDİ rehberleri (genel yazılar değil): yoksa şehrin rehber sayfası zayıf (noindex) sayılır
+            $posts = Blog::published()->guides()->whereHas('cities', fn ($q) => $q->whereKey($found->id))
+                ->orderByRaw('sort_order = 0 desc')->orderBy('sort_order')->latest('published_at')->latest('id')
+                ->limit(5)->get();
+            if ($posts->isEmpty()) {
+                return null;
+            }
+
+            return [
+                'title' => __('embed.guides_heading', ['city' => $found->name]),
+                'items' => $posts->map(fn (Blog $b) => [
+                    'title' => Embed::postTitle($b, $lang),
+                    'image' => $b->coverUrl('sm'),
+                    'meta' => __('blog-page.min_read', ['count' => $b->readingMinutes()]),
+                    'url' => Embed::postUrl($b, $lang),
+                ])->all(),
+                'more' => __('embed.all_guides', ['city' => $found->name]),
+                'link' => Embed::site($lang, 'blog/city/' . $found->slug),
+            ];
+        });
+    }
+
+    /** Şehirde yapılacaklar (3–5 popüler aktivite): resim, ad, varsa puan. Fiyat ve partner bağlantısı yok */
+    public function thingsToDo(Request $request, string $city): Response
+    {
+        return $this->serve($request, 'things-to-do', [$city], function (string $lang) use ($city) {
+            $found = City::visible()->where('slug', $city)->first();
+            if (!$found) {
+                return null;
+            }
+            $activities = self::withRating(Popularity::cityOrder(Activity::visible()->where('city_id', $found->id)->with('cover')))
+                ->limit(5)->get();
+            if ($activities->isEmpty()) {
+                return null;
+            }
+
+            return [
+                'title' => __('embed.todo_heading', ['city' => $found->name]),
+                'items' => $activities->map(fn (Activity $a) => [
+                    'title' => Embed::activityTitle($a, $lang),
+                    'image' => $a->cover?->url('sm'),
+                    'meta' => self::ratingText($a, $lang),
+                    'url' => Embed::activityUrl($a, $lang),
+                ])->all(),
+                'more' => __('embed.all_todo'),
+                'link' => Embed::site($lang, 'activities/city/' . $found->slug),
+            ];
+        });
+    }
+
+    /** Tek aktivite kartı: resim, ad, şehir, varsa puan ve süre, kısa açıklama. Fiyat ve partner bağlantısı yok */
+    public function activity(Request $request, string $activity): Response
+    {
+        return $this->serve($request, 'activity', [$activity], function (string $lang) use ($activity) {
+            $found = self::findBySlug(self::withRating(Activity::visible()->with(['cover', 'city'])), $activity);
+            if (!$found) {
+                return null;
+            }
+
+            $shown = \App\Support\Translated::isComplete($found, $lang) ? $lang : 'en';
+
+            return [
+                'title' => Embed::activityTitle($found, $lang),
+                'excerpt' => Embed::plain($found->getTranslation('description', $shown), 200),
+                'image' => $found->cover?->url('sm'),
+                'city' => $found->city?->name,
+                'kicker' => implode(' · ', array_filter([self::ratingText($found, $lang), trim((string) $found->duration)])) ?: null,
+                'cta' => __('embed.see_activity'),
+                'link' => Embed::activityUrl($found, $lang),
+            ];
+        });
+    }
+
+    /** Yazı / ürün adresteki slug ile (İngilizce ya da herhangi bir dilin adresi); yoksa null (iframe içinde küçük 404) */
+    private static function findBySlug($query, string $slug): Blog|Activity|null
+    {
+        try {
+            return $query->getModel()::firstBySlugOrFail($query, $slug);
+        } catch (HttpException) {
+            return null;
+        }
+    }
+
+    /** Onaylı yorumların ortalaması ve sayısı (sitedeki yorumlar; yorumu olmayan üründe puan gösterilmez) */
+    private static function withRating($query)
+    {
+        return $query->withCount(['reviews as rating_count' => fn ($q) => $q->reorder()])
+            ->withAvg(['reviews as rating_avg' => fn ($q) => $q->reorder()], 'rating');
+    }
+
+    private static function ratingText(Activity $a, string $lang): ?string
+    {
+        $count = (int) ($a->rating_count ?? 0);
+        if ($count < 1) {
+            return null;
+        }
+        $avg = class_exists(\NumberFormatter::class)
+            ? (new \NumberFormatter($lang, \NumberFormatter::DECIMAL))->format(round((float) $a->rating_avg, 1))
+            : number_format((float) $a->rating_avg, 1);
+
+        return '★ ' . $avg . ' · ' . trans_choice('embed.reviews', $count, ['count' => Embed::number($count, $lang)]);
+    }
+
     /** Hepsini tanıtan sayfa (/widgets): her araç için örnek, seçim kutuları ve kopyalanacak kod */
     public function widgets()
     {
@@ -126,9 +266,35 @@ class EmbedController extends Controller
         $from = $cities->count() > 1 ? $pick($cities, ['london', 'paris', 'rome', 'istanbul']) : null;
         $to = $from ? $cities->where(0, '!=', $from[0])->values()->pipe(fn ($rest) => $pick($rest, ['paris', 'rome', 'london', 'istanbul'])) : null;
 
+        // İçerik kutuları: seçim listeleri kısa tutulur (sayfa hafif kalsın); her yazı / ürün kendi sayfasından da gömülebilir
+        $lang = app()->getLocale();
+        $flag = fn (?City $c) => $c?->country ? Holidays::flag($c->country->code) : '';
+        $guideCities = City::visible()->with('country')->whereHas('blogs', fn ($q) => $q->published()->guides())->get()
+            ->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE)->map(fn (City $c) => [$c->slug, $c->name, $flag($c)])->values();
+        $todoCities = City::visible()->with('country')->whereHas('activities', fn ($q) => $q->active())->get()
+            ->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE)->map(fn (City $c) => [$c->slug, $c->name, $flag($c)])->values();
+        $posts = Blog::published()->guides()->with('city.country')->latest('published_at')->latest('id')->limit(40)->get();
+        $products = Popularity::rank(Activity::visible()->with('city.country'))->limit(40)->get();
+        // seçim listesinde görünen ad = kod altındaki bağlantının metni (bağlantının gittiği dildeki başlık)
+        $postList = $posts->map(fn (Blog $b) => [$b->slug, Embed::postTitle($b, $lang), $flag($b->city)])->values();
+        $productList = $products->map(fn (Activity $a) => [$a->slug, Embed::activityTitle($a, $lang), $flag($a->city)])->values();
+        $cityPick = fn ($list) => $list->isNotEmpty() ? $pick($list, ['istanbul', 'london', 'paris', 'rome']) : null;
+        $guideCity = $cityPick($guideCities);
+        $todoCity = $cityPick($todoCities);
+
         return view('other.widgets', [
             'countries' => $countries,
             'cities' => $cities,
+            'guideCities' => $guideCities,
+            'todoCities' => $todoCities,
+            'postList' => $postList,
+            'productList' => $productList,
+            'guide' => $posts->isNotEmpty() ? Embed::box('guide', ['post' => [$posts[0]->slug, Embed::postTitle($posts[0], $lang)]], null,
+                ['post' => $posts->mapWithKeys(fn (Blog $b) => [$b->slug => Embed::postUrl($b, $lang)])->all()]) : null,
+            'cityGuides' => $guideCity ? Embed::box('city-guides', ['city' => [$guideCity[0], $guideCity[1]]]) : null,
+            'thingsToDo' => $todoCity ? Embed::box('things-to-do', ['city' => [$todoCity[0], $todoCity[1]]]) : null,
+            'activity' => $products->isNotEmpty() ? Embed::box('activity', ['activity' => [$products[0]->slug, Embed::activityTitle($products[0], $lang)]], null,
+                ['activity' => $products->mapWithKeys(fn (Activity $a) => [$a->slug => Embed::activityUrl($a, $lang)])->all()]) : null,
             'holidays' => $country ? Embed::box('holidays', ['country' => [$country[0], $country[1]]]) : null,
             'time' => $city ? Embed::box('time', ['city' => [$city[0], $city[1]]]) : null,
             'distance' => $from && $to ? Embed::box('distance', ['a' => [$from[0], $from[1]], 'b' => [$to[0], $to[1]]], array_keys(CityPairs::indexed())) : null,

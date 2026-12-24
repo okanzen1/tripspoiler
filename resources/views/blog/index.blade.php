@@ -2,6 +2,7 @@
 
 @php
     $cityPage ??= false;
+    $embedCity = $cityPage && $city && !$news && !($thinCity ?? false);
     // Şehir adresinde (/blog/city/…) Google başlığı şehir adıyla; panel başlığında ":city" yoksa hazır şehirli metin
     $blogSeo = function (string $field, string $key) use ($city, $cityPage) {
         $panel = $field === 'title' ? \App\Support\PageSeo::title('blog', __($key, ['city' => $city?->name])) : \App\Support\PageSeo::description('blog', __($key, ['city' => $city?->name]));
@@ -125,6 +126,10 @@
                         </div>
                     @else
                         <x-social-follow full class="mt-6 max-w-lg" />
+                    @endif
+                    {{-- şehrin kendi rehberleri varsa: "en iyi rehberler" kutusunu sitene ekle (embed/box, pencere) --}}
+                    @if ($embedCity)
+                        @include('embed.share-button', ['dark' => true, 'class' => 'mt-3'])
                     @endif
                 </div>
 
@@ -328,4 +333,7 @@
     {{-- Alt bölümler: panelde Sayfalar › Blog › Bölümler --}}
     <x-page-sections page="blog" :city-id="$cityId" />
     </div>
+    @if ($embedCity)
+        @include('embed.box', ['type' => 'city-guides', 'values' => ['city' => [$city->slug, $city->name]], 'modal' => true])
+    @endif
 @endsection

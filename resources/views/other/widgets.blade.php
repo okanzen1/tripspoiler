@@ -4,7 +4,8 @@
 @section('meta_description', __('embed.page_meta_description'))
 
 {{--
-    Ücretsiz araçlar sayfası (/widgets): sitelerin kendi sayfasına koyabileceği kutular (tatil listesi, yerel saat, mesafe).
+    Ücretsiz araçlar sayfası (/widgets): sitelerin kendi sayfasına koyabileceği kutular (rehber kartı, şehrin rehberleri,
+    şehirde yapılacaklar, aktivite kartı, tatil listesi, yerel saat, mesafe).
     Her biri için ülke / şehir seçimi, tema, canlı önizleme ve kopyalanacak kod (embed/box). Google'a açık sayfa; araç
     sayfalarındaki "Sitene ekle" kutuları buraya bağlanır. Gömme adresleri: App\Http\Controllers\EmbedController.
 --}}
@@ -30,18 +31,24 @@
         </div>
     </section>
 
+    {{-- içerik kutuları (rehber, şehrin rehberleri, yapılacaklar, aktivite) önce: geri bağlantı için en değerlileri --}}
     @foreach ([
-        ['holidays', $holidays, ['country' => $countries], route('holidays.index')],
-        ['time', $time, ['city' => $cities], route('time')],
-        ['distance', $distance, ['a' => $cities, 'b' => $cities], route('distance.index')],
-    ] as [$type, $config, $choices, $toolUrl])
+        ['guide', $guide, ['post' => $postList], route('blog.index'), __('embed.browse_guides')],
+        ['city-guides', $cityGuides, ['city' => $guideCities], route('blog.index'), __('embed.browse_guides')],
+        ['things-to-do', $thingsToDo, ['city' => $todoCities], route('activities.index'), __('embed.browse_activities')],
+        ['activity', $activity, ['activity' => $productList], route('activities.index'), __('embed.browse_activities')],
+        ['holidays', $holidays, ['country' => $countries], route('holidays.index'), __('embed.open_tool')],
+        ['time', $time, ['city' => $cities], route('time'), __('embed.open_tool')],
+        ['distance', $distance, ['a' => $cities, 'b' => $cities], route('distance.index'), __('embed.open_tool')],
+    ] as [$type, $config, $choices, $toolUrl, $toolLabel])
         @continue(!$config)
+        @php $key = str_replace('-', '_', $type); @endphp
         <section id="{{ $type }}" @class(['scroll-mt-24 py-12 md:py-16', 'bg-white' => $loop->odd, 'bg-slate-50' => $loop->even])>
             <div class="mx-auto max-w-7xl px-4">
                 <div class="max-w-3xl">
-                    <h2 class="text-2xl font-extrabold tracking-[-0.02em] text-slate-900 sm:text-3xl">{{ __('embed.' . $type . '_title') }}</h2>
-                    <p class="mt-2 text-slate-600">{{ __('embed.' . $type . '_text') }}</p>
-                    <a href="{{ $toolUrl }}" class="mt-2 inline-block text-sm font-bold text-[#C62E2E] hover:underline">{{ __('embed.open_tool') }} →</a>
+                    <h2 class="text-2xl font-extrabold tracking-[-0.02em] text-slate-900 sm:text-3xl">{{ __('embed.' . $key . '_title') }}</h2>
+                    <p class="mt-2 text-slate-600">{{ __('embed.' . $key . '_text') }}</p>
+                    <a href="{{ $toolUrl }}" class="mt-2 inline-block text-sm font-bold text-[#C62E2E] hover:underline">{{ $toolLabel }} →</a>
                 </div>
                 <div class="mt-8">
                     @include('embed.box', ['config' => $config, 'choices' => $choices, 'bare' => true])

@@ -39,6 +39,11 @@ Route::withoutMiddleware('web')->prefix('embed')->name('embed.')->group(function
     Route::get('/holidays/{country}/{year?}', [\App\Http\Controllers\EmbedController::class, 'holidays'])->where(['country' => '[a-z0-9-]+', 'year' => '20[0-9]{2}'])->name('holidays');
     Route::get('/time/{city}', [\App\Http\Controllers\EmbedController::class, 'time'])->where('city', '[a-z0-9-]+')->name('time');
     Route::get('/distance/{from}/{to}', [\App\Http\Controllers\EmbedController::class, 'distance'])->where(['from' => '[a-z0-9-]+', 'to' => '[a-z0-9-]+'])->name('distance');
+    // içerik kutuları: rehber yazısı, şehrin rehberleri, şehirde yapılacaklar, tek aktivite (fiyat / partner bağlantısı yok)
+    Route::get('/guide/{post}', [\App\Http\Controllers\EmbedController::class, 'guide'])->where('post', '[^/]{1,200}')->name('guide');
+    Route::get('/city-guides/{city}', [\App\Http\Controllers\EmbedController::class, 'cityGuides'])->where('city', '[a-z0-9-]+')->name('city-guides');
+    Route::get('/things-to-do/{city}', [\App\Http\Controllers\EmbedController::class, 'thingsToDo'])->where('city', '[a-z0-9-]+')->name('things-to-do');
+    Route::get('/activity/{activity}', [\App\Http\Controllers\EmbedController::class, 'activity'])->where('activity', '[^/]{1,200}')->name('activity');
 });
 // Bülten onay linki (maildeki imzalı link; dil önekinin dışında, yönlendirme imzayı bozmasın)
 Route::get('/newsletter/confirm', [NewsletterSubscribeController::class, 'confirm'])->middleware(['signed', 'throttle:20,1'])->name('newsletter.confirm');

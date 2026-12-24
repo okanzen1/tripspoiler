@@ -118,6 +118,10 @@
                 @endif
                 {{-- bizi takip et: seçici ve düğmelerle aynı blokta, aynı genişlikte ve aynı cam zeminde --}}
                 <x-social-follow full class="mt-3 max-w-xl" />
+                {{-- "Şehirde yapılacaklar" kutusunu sitene ekle (embed/box, pencere; fiyat ve partner bağlantısı yok) --}}
+                @if ($city && $activities->isNotEmpty())
+                    @include('embed.share-button', ['dark' => true, 'class' => 'mt-3'])
+                @endif
             </div>
         </div>
     </section>
@@ -393,4 +397,7 @@
         });
     </script>
 
+    @if ($city && $activities->isNotEmpty())
+        @include('embed.box', ['type' => 'things-to-do', 'values' => ['city' => [$city->slug, $city->name]], 'modal' => true])
+    @endif
 @endsection

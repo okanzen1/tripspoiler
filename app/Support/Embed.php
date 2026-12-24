@@ -5,7 +5,8 @@ namespace App\Support;
 use Illuminate\Http\Request;
 
 /**
- * Gömülebilir araçlar (başka sitelere iframe ile konan küçük kutular): tatil listesi, yerel saat, iki şehir arası mesafe.
+ * Gömülebilir araçlar (başka sitelere iframe ile konan küçük kutular): tatil listesi, yerel saat, iki şehir arası mesafe;
+ * içerik kutuları: rehber yazısı kartı, şehrin en iyi rehberleri, şehirde yapılacaklar, tek aktivite kartı.
  * Amaç geri bağlantı: kodu kopyalayan site iframe'in altına bizim sayfamıza normal, görünür bir bağlantı koyar.
  * Gömme adresleri dil ön eki almaz (/embed/…?lang=tr): oturum / dil yönlendirmesi çalışmaz, çerez yazılmaz, tek adres
  * bütün dillere hizmet eder; sayfalar zaten noindex (Google'a girmez, hreflang gerekmez).
@@ -18,6 +19,21 @@ class Embed
         'holidays' => ['height' => 440, 'width' => 640],
         'time' => ['height' => 210, 'width' => 480],
         'distance' => ['height' => 280, 'width' => 600],
+        // içerik kutuları (2026-12-25): rehber yazısı, şehrin rehberleri, şehirde yapılacaklar, tek aktivite
+        'guide' => ['height' => 250, 'width' => 640],
+        'city-guides' => ['height' => 440, 'width' => 480],
+        'things-to-do' => ['height' => 440, 'width' => 480],
+        'activity' => ['height' => 250, 'width' => 640],
+    ];
+
+    /** Kutu türünün adresteki parçası (/embed/guide/{post}): kod kutusu bu adla seçilir */
+    public const PARTS = [
+        'holidays' => 'country',
+        'time' => 'city',
+        'guide' => 'post',
+        'city-guides' => 'city',
+        'things-to-do' => 'city',
+        'activity' => 'activity',
     ];
 
     public const THEMES = ['light', 'dark', 'auto'];
@@ -57,6 +73,47 @@ class Embed
         return url('/' . $lang . ($path === '' ? '' : '/' . ltrim($path, '/')));
     }
 
+    /**
+     * Yazının o dildeki adresi; yazı o dile tam çevrilmemişse (sayfası noindex) İngilizce adresi: gömme kodunun altındaki
+     * bağlantı yalnızca Google'a açık sayfaya gider (App\Support\Translated).
+     */
+    public static function postUrl(\App\Models\Blog $blog, string $lang): string
+    {
+        return Translated::isComplete($blog, $lang)
+            ? self::site($lang, 'blog/' . $blog->localSlug($lang))
+            : self::site('en', 'blog/' . $blog->slug);
+    }
+
+    /** Aktivitenin o dildeki adresi (tam çevrilmemişse İngilizce adresi) */
+    public static function activityUrl(\App\Models\Activity $activity, string $lang): string
+    {
+        return Translated::isComplete($activity, $lang)
+            ? self::site($lang, 'activities/' . $activity->localSlug($lang))
+            : self::site('en', 'activities/' . $activity->slug);
+    }
+
+    /**
+     * Kod altındaki bağlantının metni: bağlantı hangi dildeki sayfaya gidiyorsa o dildeki başlık (İngilizce sayfaya
+     * Türkçe başlıkla bağlantı verilmez).
+     */
+    public static function postTitle(\App\Models\Blog $blog, string $lang): string
+    {
+        return (string) $blog->getTranslation('title', Translated::isComplete($blog, $lang) ? $lang : 'en');
+    }
+
+    public static function activityTitle(\App\Models\Activity $activity, string $lang): string
+    {
+        return (string) $activity->getTranslation('name', Translated::isComplete($activity, $lang) ? $lang : 'en');
+    }
+
+    /** HTML'den kısa düz metin (paragraflar boşlukla ayrılır) */
+    public static function plain(?string $html, int $limit): string
+    {
+        $text = html_entity_decode(strip_tags(preg_replace('/<[^>]+>/', ' $0', (string) $html)), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+        return \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/u', ' ', $text)), $limit);
+    }
+
     /** Tarihin dile uygun kısa hali (ör. "1 Oca", "Jan 1", "1月1日"): PHP intl'in kalıbı */
     public static function date(\DateTimeInterface $date, string $lang, string $skeleton): string
     {
@@ -79,8 +136,10 @@ class Embed
      *
      * @param  array<string, array{0: string, 1: string}>  $values  parça adı => [slug, ad] (holidays: country; time: city; distance: a, b)
      * @param  list<string>|null  $indexed  distance: Google'a verilen çiftler ("a|b"); null = kontrol yok
+     * @param  array<string, array<string, string>>  $links  parça adı => [slug => bağlantı]: yazı ve aktivitede kod altındaki
+     *                                                        bağlantı sunucuda hesaplanır (dile göre adres, çeviri kuralı)
      */
-    public static function box(string $type, array $values, ?array $indexed = null): array
+    public static function box(string $type, array $values, ?array $indexed = null, array $links = []): array
     {
         $lang = app()->getLocale();
         // tatil: Google'a açık ülke sayfaları (Holidays::isIndexed); kod altındaki bağlantı yalnızca onlara gider
@@ -99,9 +158,11 @@ class Embed
             'rtl' => self::dir($lang) === 'rtl',
             'height' => self::TYPES[$type]['height'],
             'width' => self::TYPES[$type]['width'],
-            'anchor' => __('embed.anchor_' . $type),
+            'anchor' => __('embed.anchor_' . str_replace('-', '_', $type)),
             'credit' => __('embed.credit'),
             'indexed' => $indexed,
+            'part' => self::PARTS[$type] ?? null,
+            'links' => (object) $links,
         ];
     }
 }
