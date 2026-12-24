@@ -188,6 +188,9 @@ Route::group(
         // Kullanım koşulları: menüde ve site haritasında yok; TikTok uygulama başvurusu için adres (tripspoiler.com/en/terms)
         Route::view('/terms', 'other.terms')->name('terms');
 
+        // Yapay zekâ bağlantısı belgesi: Claude/ChatGPT dizin başvurularında "documentation URL" (tripspoiler.com/en/ai-assistants)
+        Route::view('/ai-assistants', 'other.connector')->name('connector');
+
         Route::view('/exchange-rates', 'other.rates')->name('rates');
 
         Route::get('/campaigns', [\App\Http\Controllers\CampaignController::class, 'index'])->name('campaigns');
