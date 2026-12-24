@@ -17,6 +17,18 @@
             default => __('most-popular-activities.category_product'),
         };
         $sliderId = 'popular-' . \Illuminate\Support\Str::random(6);
+        // İlk 8 kart sayfayla birlikte gelir (Google bağlantıları görür); gerisi küçük bir veri listesinden tarayıcıda çizilir.
+        // Ana sayfada şehir başına 1 ürünle 40+ kart oluyordu (~130 KB HTML).
+        $serverCount = 8;
+        $restCards = $activities->slice($serverCount)->map(fn ($activity) => [
+            'url' => route('activities.show', $activity->localSlug()),
+            'img' => $activity->cover?->url('sm'),
+            'name' => $activity->name,
+            'city' => $activity->city?->name,
+            'type' => $typeLabel($activity->type),
+            'pass' => $activity->type === 'pass',
+            'audio' => (bool) $activity->audio_guide,
+        ])->values();
         // "Tüm aktiviteler" kartının resmi panelden (Yönetim › Bölümler › Popüler aktiviteler); yoksa varsayılan
         $allSettings = \App\Models\Setting::many(['popular_all_image', 'popular_overlay']);
         $allImage = $allSettings['popular_all_image'] ? \App\Models\ActivityImage::mediaUrl($allSettings['popular_all_image']) : asset('images/all-activities-cover.webp');
@@ -28,8 +40,12 @@
         ][in_array($allSettings['popular_overlay'], ['soft', 'medium', 'strong'], true) ? $allSettings['popular_overlay'] : 'medium'];
     @endphp
 
+    @if ($restCards->isNotEmpty())
+        <script type="application/json" id="{{ $sliderId }}-rest">{!! json_encode($restCards, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
+    @endif
     <section class="{{ $color }} relative pt-16 pb-8 md:pt-24 md:pb-14" x-data="{
             atStart: true, atEnd: false,
+            rest: (() => { try { return JSON.parse(document.getElementById(@js($sliderId . '-rest'))?.textContent || '[]') } catch (e) { return [] } })(),
             update() { const s = this.$refs.track; const rtl = getComputedStyle(s).direction === 'rtl'; const x = Math.abs(s.scrollLeft);
                 this.atStart = x < 8; this.atEnd = x + s.clientWidth >= s.scrollWidth - 8 },
             go(dir) { const s = this.$refs.track; const card = s.querySelector('li'); const rtl = getComputedStyle(s).direction === 'rtl';
@@ -75,7 +91,7 @@
         <ul id="{{ $sliderId }}" x-ref="track" @scroll.debounce.50ms="update()"
             class="-mx-2 mt-8 flex snap-x snap-mandatory scroll-px-2 gap-5 overflow-x-auto px-2 pb-10 pt-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
 
-            @foreach ($activities as $activity)
+            @foreach ($activities->take($serverCount) as $activity)
                 @php $image = $activity->cover; @endphp
                 <li class="w-[82%] shrink-0 snap-start sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-3*1.25rem)/4)]">
                     <a href="{{ route('activities.show', $activity->localSlug()) }}"
@@ -123,6 +139,53 @@
                     </a>
                 </li>
             @endforeach
+
+            {{-- 9. karttan sonrası: aynı kart, veri listesinden (yukarıdaki kartla aynı görünüm; birini değiştirirsen ötekini de değiştir) --}}
+            <template x-for="a in rest" :key="a.url">
+                <li class="w-[82%] shrink-0 snap-start sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-3*1.25rem)/4)]">
+                    <a :href="a.url"
+                        class="group flex h-full flex-col overflow-hidden rounded-3xl bg-white ring-1 ring-slate-200/80 transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]
+                               shadow-[0_1px_2px_rgba(15,23,42,0.04),0_14px_36px_-24px_rgba(15,23,42,0.3)]
+                               hover:shadow-[0_28px_60px_-28px_rgba(15,23,42,0.45)]">
+                        <div class="relative aspect-[4/3] overflow-hidden bg-slate-100">
+                            <template x-if="a.img">
+                                <div class="absolute inset-0">
+                                    <img :src="a.img" alt="" aria-hidden="true" loading="lazy" decoding="async"
+                                        class="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-70 blur-xl">
+                                    <img :src="a.img" :alt="a.name" loading="lazy" decoding="async"
+                                        class="relative h-full w-full object-contain transition duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]">
+                                </div>
+                            </template>
+                            <div class="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-black/30 to-transparent"></div>
+                            <div class="absolute inset-x-3 top-3 flex flex-wrap items-center gap-1.5">
+                                <span :class="a.pass ? 'bg-[#C62E2E] text-white' : 'bg-white/95 text-slate-900'"
+                                    class="rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide shadow-sm" x-text="a.type"></span>
+                                <template x-if="a.audio">
+                                    <span class="inline-flex items-center gap-1 rounded-full bg-slate-900/80 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur">
+                                        <svg class="size-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><path d="M4 15a2 2 0 0 1 2-2h1v7H6a2 2 0 0 1-2-2zM20 15a2 2 0 0 0-2-2h-1v7h1a2 2 0 0 0 2-2z"/></svg>
+                                        {{ __('most-popular-activities.audio') }}
+                                    </span>
+                                </template>
+                            </div>
+                        </div>
+                        <div class="flex flex-1 flex-col p-5">
+                            <template x-if="a.city">
+                                <p class="inline-flex items-center gap-1 text-xs font-medium text-slate-500">
+                                    <svg class="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+                                    <span x-text="a.city"></span>
+                                </p>
+                            </template>
+                            <h3 class="mt-1.5 text-base font-bold leading-snug text-slate-900 line-clamp-2" x-text="a.name"></h3>
+                            <span class="mt-auto flex items-center justify-between border-t border-slate-100 pt-4 text-sm font-semibold">
+                                <span class="text-[#C62E2E]">{{ __('most-popular-activities.cta') }}</span>
+                                <span class="grid size-8 place-items-center rounded-full bg-slate-100 text-slate-700 transition duration-300 group-hover:bg-[#C62E2E] group-hover:text-white">
+                                    <svg class="size-4 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                                </span>
+                            </span>
+                        </div>
+                    </a>
+                </li>
+            </template>
 
             {{-- SON KART: tüm aktiviteler --}}
             <li class="w-[82%] shrink-0 snap-start sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-3*1.25rem)/4)]">

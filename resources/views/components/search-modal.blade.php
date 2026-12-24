@@ -169,13 +169,14 @@
                         @if (count($suggestions['cities']))
                             <div>
                                 <p class="px-2 pb-2 pt-1 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">{{ __('search-modal.group_cities') }}</p>
-                                <div x-data="{ allCities: false }" class="flex max-h-56 flex-wrap gap-2 overflow-y-auto overscroll-contain px-2">
-                                    @foreach ($suggestions['cities'] as $city)
-                                        <a href="{{ $city['url'] }}" @if ($loop->index >= 6) x-show="allCities" x-cloak @endif class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-3.5 py-1.5 text-sm font-medium text-slate-700 transition hover:border-[#C62E2E] hover:text-[#C62E2E]">
+                                {{-- şehir düğmeleri tarayıcıda çizilir (139 şehrin hazır HTML'i ~85 KB tutuyordu; isim + adres listesi ~10 KB) --}}
+                                <div x-data="{ allCities: false, cities: @js(collect($suggestions['cities'])->map(fn ($c) => [$c['name'], $c['url']])->values()) }" class="flex max-h-56 flex-wrap gap-2 overflow-y-auto overscroll-contain px-2">
+                                    <template x-for="c in (allCities ? cities : cities.slice(0, 6))" :key="c[1]">
+                                        <a :href="c[1]" class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-3.5 py-1.5 text-sm font-medium text-slate-700 transition hover:border-[#C62E2E] hover:text-[#C62E2E]">
                                             <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
-                                            {{ $city['name'] }}
+                                            <span x-text="c[0]"></span>
                                         </a>
-                                    @endforeach
+                                    </template>
                                     @if (count($suggestions['cities']) > 6)
                                         <button type="button" x-show="!allCities" @click="allCities = true" class="inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-3.5 py-1.5 text-sm font-semibold text-white transition hover:bg-[#C62E2E]">
                                             {{ __('search-modal.all_cities', ['count' => count($suggestions['cities'])]) }}

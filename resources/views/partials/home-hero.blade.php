@@ -98,35 +98,55 @@
             </div>
 
             {{-- RIGHT: DÖNEN "ŞU AN POPÜLER" KARTI (üst satır; yalnızca yukarı doğru süzülür, alttaki kutuya binmez) --}}
+            {{-- "Şu an popüler" verisi (masaüstü dönen kart + telefon kaydırıcı aynı listeyi okur) --}}
+            @if ($featured->isNotEmpty())
+                @php
+                    $heroSlides = $featured->map(fn ($activity) => [
+                        'sm' => $activity->cover->url('sm'),
+                        'lg' => $activity->cover->url(),
+                        'name' => $activity->name,
+                        'meta' => $activity->city?->name . ($activity->audio_guide ? ' · ' . __('home-benefits.phone_audio') : ''),
+                        'url' => route('activities.show', $activity->localSlug()),
+                    ])->values();
+                @endphp
+                <script type="application/json" id="hero-slides">{!! json_encode($heroSlides, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
+                <script>window.tsHeroSlides = () => { try { return JSON.parse(document.getElementById('hero-slides').textContent) } catch (e) { return [] } }</script>
+            @endif
+            {{-- Kartlar tarayıcıda çizilir (veri: aşağıdaki hero-slides JSON). Eskiden 43 ürünün HTML'i ve 86 resmi sayfayla birlikte
+                 iniyordu (~175 KB HTML); şimdi resim yalnızca sırası gelince (görünen + bir sonraki) yüklenir. --}}
             @if ($featured->isNotEmpty())
                 <div class="hidden lg:block lg:col-span-5 xl:col-span-5 lg:col-start-8 xl:col-start-8 lg:row-start-1">
                     <div x-data="{
+                            slides: [],
                             i: 0,
-                            n: {{ $featured->count() }},
+                            seen: { 0: true, 1: true },
                             timer: null,
-                            start() { this.stop(); this.timer = setInterval(() => this.i = (this.i + 1) % this.n, 4500) },
+                            init() { this.slides = window.tsHeroSlides(); this.$watch('i', (v) => { this.seen[v] = true; this.seen[(v + 1) % this.slides.length] = true }); this.start() },
+                            start() { this.stop(); if (this.slides.length > 1) this.timer = setInterval(() => this.i = (this.i + 1) % this.slides.length, 4500) },
                             stop() { clearInterval(this.timer) },
-                            go(step) { this.i = (this.i + step + this.n) % this.n },
+                            go(step) { const n = this.slides.length; this.i = (this.i + step + n) % n },
                             touchX: null,
                             swipe(endX) { if (this.touchX !== null && Math.abs(endX - this.touchX) > 40) { this.go(endX < this.touchX ? 1 : -1); this.start() } this.touchX = null },
-                        }" x-init="start()" @mouseenter="stop()" @mouseleave="start()"
+                        }" @mouseenter="stop()" @mouseleave="start()"
                         @touchstart.passive="touchX = $event.touches[0].clientX; stop()" @touchend="swipe($event.changedTouches[0].clientX)"
                         style="--d: 420ms"
                         class="hero-reveal hero-float relative w-full lg:ml-auto lg:max-w-[460px] rounded-[28px] border border-white/20 p-3">
 
                         {{-- Kapaklar 3:2; oranı farklı olan kesilmez, kenarları aynı görselin bulanık hâliyle dolar --}}
                         <div class="group/slides relative aspect-[3/2] overflow-hidden rounded-[20px] bg-slate-800">
-                            @foreach ($featured as $activity)
-                                <div :class="i === {{ $loop->index }} ? 'opacity-100' : 'opacity-0'"
-                                    @class(['absolute inset-0 transition-opacity duration-700 ease-out', 'opacity-0' => !$loop->first])>
-                                    <img src="{{ $activity->cover->url('sm') }}" alt="" aria-hidden="true" loading="lazy" class="absolute inset-0 h-full w-full scale-110 object-cover blur-xl opacity-60">
-                                    {{-- Kart en fazla ~420px: telefonda küçük kopya (640px) yeter, büyük ekranda büyüğü --}}
-                                    <img src="{{ $activity->cover->url('sm') }}" srcset="{{ $activity->cover->url('sm') }} 640w, {{ $activity->cover->url() }} 1600w"
-                                        sizes="(min-width: 1024px) 420px, 80vw" alt="{{ $activity->name }}" @if (!$loop->first) loading="lazy" @endif
-                                        :class="i === {{ $loop->index }} ? 'scale-100' : 'scale-105'"
-                                        class="relative h-full w-full object-contain transition-transform duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)]">
+                            <template x-for="(s, k) in slides" :key="k">
+                                <div :class="i === k ? 'opacity-100' : 'opacity-0'" class="absolute inset-0 transition-opacity duration-700 ease-out">
+                                    <template x-if="seen[k]">
+                                        <div class="absolute inset-0">
+                                            <img :src="s.sm" alt="" aria-hidden="true" class="absolute inset-0 h-full w-full scale-110 object-cover blur-xl opacity-60">
+                                            {{-- Kart en fazla ~420px: telefonda küçük kopya (640px) yeter, büyük ekranda büyüğü --}}
+                                            <img :src="s.sm" :srcset="s.sm + ' 640w, ' + s.lg + ' 1600w'" sizes="(min-width: 1024px) 420px, 80vw" :alt="s.name"
+                                                :class="i === k ? 'scale-100' : 'scale-105'"
+                                                class="relative h-full w-full object-contain transition-transform duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)]">
+                                        </div>
+                                    </template>
                                 </div>
-                            @endforeach
+                            </template>
                             <div class="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/50 to-transparent"></div>
 
                             {{-- ÖNCEKİ / SONRAKİ --}}
@@ -150,41 +170,31 @@
 
                             {{-- DOTS --}}
                             <div class="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-0.5">
-                                @foreach ($featured as $activity)
-                                    <button type="button" @click="i = {{ $loop->index }}" aria-label="{{ $loop->iteration }}"
-                                        class="group/dot grid h-5 place-items-center px-0.5">
-                                        <span :class="i === {{ $loop->index }} ? 'w-6 bg-white' : 'w-1.5 bg-white/55 group-hover/dot:bg-white/90'"
+                                <template x-for="(s, k) in slides" :key="k">
+                                    <button type="button" @click="i = k" :aria-label="k + 1" class="group/dot grid h-5 place-items-center px-0.5">
+                                        <span :class="i === k ? 'w-6 bg-white' : 'w-1.5 bg-white/55 group-hover/dot:bg-white/90'"
                                             class="block h-1.5 rounded-full transition-all duration-500"></span>
                                     </button>
-                                @endforeach
+                                </template>
                             </div>
                         </div>
 
                         {{-- Tüm kayıtlar aynı hücrede üst üste; sadece seçili olan görünür (geçişte binişme olmaz) --}}
-                        <div class="grid px-2 pt-3.5 pb-1.5">
-                            @foreach ($featured as $activity)
-                                @php $featuredUrl = route('activities.show', $activity->localSlug()); @endphp
-                                <div :class="i === {{ $loop->index }} ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 translate-y-2 pointer-events-none'"
-                                    :aria-hidden="i !== {{ $loop->index }}"
-                                    :inert="i !== {{ $loop->index }}"
-                                    @class(['[grid-area:1/1] transition duration-500 ease-out',
-                                            'opacity-0 translate-y-2' => !$loop->first])>
-                                    <p class="text-xs font-medium text-white/65">
-                                        {{ $activity->city?->name }}@if ($activity->audio_guide) · {{ __('home-benefits.phone_audio') }}@endif
-                                    </p>
-                                    <a href="{{ $featuredUrl }}"
-                                        :tabindex="i === {{ $loop->index }} ? 0 : -1"
-                                        class="mt-1 block min-h-[2.75rem] text-[15px] font-bold leading-snug text-white line-clamp-2 transition hover:underline">
-                                        {{ $activity->name }}
-                                    </a>
-                                    <a href="{{ $featuredUrl }}"
-                                        :tabindex="i === {{ $loop->index }} ? 0 : -1"
+                        <div class="grid min-h-[6.5rem] px-2 pt-3.5 pb-1.5">
+                            <template x-for="(s, k) in slides" :key="k">
+                                <div :class="i === k ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 translate-y-2 pointer-events-none'"
+                                    :aria-hidden="i !== k" :inert="i !== k"
+                                    class="[grid-area:1/1] transition duration-500 ease-out">
+                                    <p class="text-xs font-medium text-white/65" x-text="s.meta"></p>
+                                    <a :href="s.url" :tabindex="i === k ? 0 : -1" x-text="s.name"
+                                        class="mt-1 block min-h-[2.75rem] text-[15px] font-bold leading-snug text-white line-clamp-2 transition hover:underline"></a>
+                                    <a :href="s.url" :tabindex="i === k ? 0 : -1"
                                         class="group mt-2.5 inline-flex items-center gap-1.5 text-sm font-semibold text-white">
                                         <span class="border-b border-white/40 pb-0.5 transition group-hover:border-white">{{ rtrim(__('most-popular-activities.cta'), ' →') }}</span>
                                         <span aria-hidden="true" class="transition-transform duration-300 group-hover:translate-x-1">→</span>
                                     </a>
                                 </div>
-                            @endforeach
+                            </template>
                         </div>
                     </div>
                 </div>
@@ -225,20 +235,22 @@
                     </p>
                     <a href="{{ route('activities.index') }}" class="text-sm font-semibold text-white/80 hover:text-white">{{ __('home-benefits.phone_see_all') }} →</a>
                 </div>
-                <div class="-mx-4 mt-3 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                    @foreach ($featured as $activity)
-                        <a href="{{ route('activities.show', $activity->localSlug()) }}"
+                <div x-data="{ slides: window.tsHeroSlides() }" class="-mx-4 mt-3 flex min-h-[11rem] snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                    <template x-for="(s, k) in slides" :key="k">
+                        <a :href="s.url"
                             class="group w-[64%] sm:w-[38%] shrink-0 snap-start overflow-hidden rounded-2xl ring-1 ring-white/15 transition active:scale-[0.98]">
                             <span class="relative block aspect-[3/2] overflow-hidden bg-slate-800">
-                                <x-cover-fit :src="$activity->cover->url('sm')" :alt="$activity->name" loading="lazy" decoding="async"
-                                    class="h-full w-full transition duration-500 group-hover:scale-105" />
+                                <img :src="s.sm" alt="" aria-hidden="true" loading="lazy" decoding="async"
+                                    class="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-70 blur-xl">
+                                <img :src="s.sm" :alt="s.name" loading="lazy" decoding="async"
+                                    class="relative h-full w-full object-contain transition duration-500 group-hover:scale-105">
                             </span>
                             <span class="block p-3">
-                                <span class="block text-[11px] font-medium text-white/65">{{ $activity->city?->name }}@if ($activity->audio_guide) · {{ __('home-benefits.phone_audio') }}@endif</span>
-                                <span class="mt-0.5 block text-sm font-semibold leading-snug text-white line-clamp-2">{{ $activity->name }}</span>
+                                <span class="block text-[11px] font-medium text-white/65" x-text="s.meta"></span>
+                                <span class="mt-0.5 block text-sm font-semibold leading-snug text-white line-clamp-2" x-text="s.name"></span>
                             </span>
                         </a>
-                    @endforeach
+                    </template>
                 </div>
             </div>
         @endif
