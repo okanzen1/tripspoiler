@@ -30,4 +30,7 @@ return array (
   'shop_picks' => 'Из нашего магазина',
   'shop_see_all' => 'Смотреть все',
   'shop_note' => 'Только по запросу: мы свяжем вас с продавцом.',
+  'editorial_team' => 'Редакция TripSpoiler',
+  'byline' => 'Автор: :team',
+  'updated' => 'Обновлено :date',
 );

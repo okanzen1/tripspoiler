@@ -30,4 +30,7 @@ return array (
   'shop_picks' => 'ショップから',
   'shop_see_all' => 'すべて見る',
   'shop_note' => 'リクエストのみ：出品者におつなぎします。',
+  'editorial_team' => 'TripSpoiler編集部',
+  'byline' => '執筆：:team',
+  'updated' => '更新日：:date',
 );

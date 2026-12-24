@@ -28,5 +28,6 @@ return [
     'stat_reviews' => '{0} Noch keine Bewertungen|{1} :count Bewertung|[2,*] :count Bewertungen',
     'stat_languages' => 'Sprachen',
     'banner_alt' => 'Istanbul, Rom, Paris, Santorini und Gizeh bei Sonnenuntergang',
+    'h1' => 'Reiseführer, Eintrittskarten & City-Pässe',
 
 ];

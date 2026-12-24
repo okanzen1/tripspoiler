@@ -30,4 +30,7 @@ return array (
   'shop_picks' => 'من متجرنا',
   'shop_see_all' => 'عرض الكل',
   'shop_note' => 'طلب فقط: نوصلك بالبائع.',
+  'editorial_team' => 'فريق تحرير TripSpoiler',
+  'byline' => 'بقلم :team',
+  'updated' => 'حُدّث في :date',
 );

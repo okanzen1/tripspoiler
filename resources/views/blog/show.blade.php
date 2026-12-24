@@ -117,7 +117,14 @@
     $arrowIcon = '<svg class="size-4 shrink-0 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
     $blogIndexUrl = $blog->city ? route('blog.city', ['city' => $blog->city->slug]) : route('blog.index');
 
-    // BlogPosting: Google makale yapısal verisi. Yazar/yayıncı layout'taki Organization'a @id ile bağlanır.
+    // Yazar: TripSpoiler Editör Ekibi (uydurma kişi yok); Hakkımızda sayfasındaki "nasıl araştırıyoruz" bölümüne bağlanır.
+    // "Güncellendi" tarihi yalnızca yazı yayından en az 3 gün sonra değiştiyse görünür (aynı günkü küçük düzeltmeler sayılmaz)
+    $editorialTeam = __('blog.editorial_team');
+    $editorialUrl = route('about') . '#editorial-team';
+    $modifiedAt = $blog->updated_at && $blog->updated_at->gt($publishedAt) ? $blog->updated_at : $publishedAt;
+    $showUpdated = $modifiedAt->gte($publishedAt->copy()->addDays(3)) && $modifiedAt->lte(now());
+
+    // BlogPosting: Google makale yapısal verisi. Yayıncı layout'taki Organization'a @id ile bağlanır.
     $pageUrl = \App\Support\Schema::canonical();
     $headline = trim(strip_tags((string) $blog->getTranslation('title', $locale)));
     $schemaDescription = trim(strip_tags((string) ($blog->getTranslation('meta_description', $locale) ?: $blog->excerpt)));
@@ -130,15 +137,17 @@
         'name' => $headline,
         'description' => $schemaDescription ?: null,
         'image' => $coverImage ? [$coverImage] : [\App\Support\Schema::logoUrl()],
+        // Google: author.name + author.url (yazarı tanıtan sayfa) önerilir; ekip TripSpoiler'ın bir parçası
         'author' => [
             '@type' => 'Organization',
-            '@id' => \App\Support\Schema::organizationId(),
-            'name' => 'TripSpoiler',
-            'url' => \App\Support\Schema::home(),
+            '@id' => $editorialUrl,
+            'name' => $editorialTeam,
+            'url' => $editorialUrl,
+            'parentOrganization' => \App\Support\Schema::organizationRef(),
         ],
         'publisher' => \App\Support\Schema::organizationRef(),
         'datePublished' => $publishedAt->toIso8601String(),
-        'dateModified' => ($blog->updated_at && $blog->updated_at->gt($publishedAt) ? $blog->updated_at : $publishedAt)->toIso8601String(),
+        'dateModified' => $modifiedAt->toIso8601String(),
         'inLanguage' => $locale,
         'url' => $pageUrl,
         'mainEntityOfPage' => ['@type' => 'WebPage', '@id' => $pageUrl, 'isPartOf' => ['@id' => \App\Support\Schema::websiteId()]],
@@ -237,6 +246,14 @@
                             </span>
                         </div>
                         <h1 class="mt-4 text-[32px] font-extrabold leading-[1.07] tracking-[-0.04em] text-balance text-slate-900 sm:text-[40px] lg:text-[46px]">{{ $blog->title }}</h1>
+                        {{-- YAZAR SATIRI: editör ekibi (Hakkımızda › Editör ekibi) + anlamlı güncelleme tarihi --}}
+                        <p class="mt-3 text-sm text-slate-500">
+                            {!! __('blog.byline', ['team' => '<a href="' . e($editorialUrl) . '" class="font-semibold text-slate-900 underline decoration-slate-300 underline-offset-4 transition hover:text-[#C62E2E] hover:decoration-[#C62E2E]">' . e($editorialTeam) . '</a>']) !!}
+                            @if ($showUpdated)
+                                <span aria-hidden="true">·</span>
+                                <time datetime="{{ $modifiedAt->toIso8601String() }}">{{ __('blog.updated', ['date' => $modifiedAt->locale($locale)->isoFormat('LL')]) }}</time>
+                            @endif
+                        </p>
                         @if ($blog->excerpt)
                             <p class="mt-4 max-w-3xl text-[15px] leading-relaxed text-slate-500 md:text-[17px]">{{ $blog->excerpt }}</p>
                         @endif

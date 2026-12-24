@@ -30,4 +30,7 @@ return array (
   'shop_picks' => '숍에서',
   'shop_see_all' => '모두 보기',
   'shop_note' => '요청 전용: 판매자와 연결해 드립니다.',
+  'editorial_team' => 'TripSpoiler 편집팀',
+  'byline' => '작성: :team',
+  'updated' => '업데이트: :date',
 );

@@ -40,28 +40,33 @@
             <div class="mt-10 grid items-center gap-12 lg:mt-12 lg:grid-cols-12 lg:gap-14">
                 {{-- SOL: şehir ve giriş --}}
                 <div class="min-w-0 lg:col-span-5">
-                    <p class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-[#FF8A8C]">
-                        <span class="h-px w-8 bg-[#FF6B6E]"></span>{{ $eyebrow }}
-                    </p>
-                    <h1 class="mt-4">
+                    {{-- H1 yalnızca anlamlı başlık: "Şehir rehberi" + şehir adı (görünüm aynı); bayrak, ülke ve slogan başlığın dışında.
+                         Kelime bölme ayarları (app.css'te h1-h3 için) eski hâliyle aynı kalsın diye sınıfla verilir --}}
+                    <h1>
+                        <span class="inline-flex items-center gap-2 [overflow-wrap:normal] [hyphens:manual] text-[11px] font-bold uppercase tracking-[0.22em] text-[#FF8A8C]">
+                            <span class="h-px w-8 bg-[#FF6B6E]"></span>{{ $eyebrow }}
+                        </span>
                         {{-- uzun adlar (ör. Cappadocia) dar sütundan taşıp resmin altına girmesin: en uzun kelimeye göre küçülür --}}
                         @php
                             $longest = collect(preg_split('/[\s-]+/u', $city->name))->map(fn ($w) => mb_strlen($w))->max();
                         @endphp
                         <span @class([
-                            'block font-extrabold leading-[0.9] tracking-[-0.05em] text-white [overflow-wrap:anywhere]',
+                            'mt-4 block font-extrabold leading-[0.9] tracking-[-0.05em] text-white [overflow-wrap:anywhere]',
                             'text-[60px] sm:text-[84px] lg:text-[104px]' => $longest <= 6,
                             'text-[52px] sm:text-[80px] lg:text-[88px]' => $longest >= 7 && $longest <= 8,
                             'text-[44px] sm:text-[72px] lg:text-[72px]' => $longest >= 9 && $longest <= 10,
                             'text-[36px] sm:text-[56px] lg:text-[58px]' => $longest >= 11,
                         ])>{{ $city->name }}</span>
+                    </h1>
+                    {{-- eskiden h1 içindeydi: kelime bölme (app.css h1 kuralı) aynı kalsın --}}
+                    <div class="[overflow-wrap:break-word] [hyphens:auto]">
                         @if ($city->country)
                             <span class="mt-4 inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold text-white/85 ring-1 ring-white/15">
                                 <span class="text-base leading-none" aria-hidden="true">{{ $flag($city->country->code) }}</span>{{ $city->country->name }}
                             </span>
                         @endif
                         <span class="mt-6 block text-xl font-bold leading-snug tracking-[-0.01em] text-white sm:text-2xl">{{ $title }}</span>
-                    </h1>
+                    </div>
                     <p class="mt-4 text-[15px] leading-relaxed text-white/65 line-clamp-5 md:text-base lg:line-clamp-none">{{ $description }}</p>
 
                     <div class="mt-8 w-full max-w-lg space-y-3">

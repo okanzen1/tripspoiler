@@ -115,11 +115,8 @@
                         'url' => route('contact'),
                         'availableLanguage' => array_values(array_map(fn ($p) => $p['name'], $locales)),
                     ],
-                    'sameAs' => [
-                        'https://www.instagram.com/tripspoilerofficial/',
-                        'https://www.tiktok.com/@tripspoilerofficial',
-                        'https://www.pinterest.com/tripspoiler/',
-                    ],
+                    // Resmî sosyal hesaplar: footer'daki listenin aynısı (App\Support\Socials)
+                    'sameAs' => array_column(\App\Support\Socials::all(), 1),
                 ],
                 [
                     '@type' => 'WebSite',

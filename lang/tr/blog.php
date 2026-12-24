@@ -30,4 +30,7 @@ return array (
   'shop_picks' => 'Mağazamızdan',
   'shop_see_all' => 'Tümünü gör',
   'shop_note' => 'Satış yok: talebini satıcıya biz iletiriz.',
+  'editorial_team' => 'TripSpoiler Editör Ekibi',
+  'byline' => 'Yazan: :team',
+  'updated' => 'Güncellendi: :date',
 );

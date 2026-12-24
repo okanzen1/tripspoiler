@@ -38,14 +38,16 @@
 
             <div class="lg:col-span-7 xl:col-span-7 lg:row-start-1">
 
-                {{-- EYEBROW --}}
-                <p style="--d: 0ms" class="hero-reveal flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] md:text-xs font-bold uppercase tracking-[0.2em] text-white/75">
+                {{-- EYEBROW = sayfanın H1'i: aramada aranan konu (rehber, bilet, şehir kartı) burada görünür yazıyla durur;
+                     büyük slogan aşağıda aynı görünümle ama başlık etiketi olmadan (SEO: tek ve anlamlı H1).
+                     Kelime bölme ayarları (app.css'te h1-h3 için) eski hâliyle aynı kalsın diye sınıfla verilir --}}
+                <h1 style="--d: 0ms" class="hero-reveal [overflow-wrap:normal]! [hyphens:manual]! flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] md:text-xs font-bold uppercase tracking-[0.2em] text-white/75">
                     <span class="inline-block w-6 h-px bg-[#E0393E]"></span>
-                    {{ $texts['eyebrow'] }}
-                </p>
+                    {{ __('home-hero.h1') }}
+                </h1>
 
-                {{-- HEADLINE --}}
-                <h1 style="--d: 90ms" class="hero-reveal mt-5 lg:mt-[clamp(8px,1.8vh,24px)] text-[44px] leading-[0.98] sm:text-6xl lg:text-[clamp(42px,6.8vh,80px)] font-extrabold tracking-[-0.035em] drop-shadow-[0_2px_24px_rgba(0,0,0,0.35)]">
+                {{-- HEADLINE (slogan; panelden) --}}
+                <p style="--d: 90ms" class="hero-reveal [overflow-wrap:break-word] [hyphens:auto] mt-5 lg:mt-[clamp(8px,1.8vh,24px)] text-[44px] leading-[0.98] sm:text-6xl lg:text-[clamp(42px,6.8vh,80px)] font-extrabold tracking-[-0.035em] drop-shadow-[0_2px_24px_rgba(0,0,0,0.35)]">
                     @foreach (\App\Models\HeroText::titleLines($texts) as $line)
                         <span class="block">
                             {{ $line }}
@@ -54,7 +56,7 @@
                             @endif
                         </span>
                     @endforeach
-                </h1>
+                </p>
 
                 {{-- ALT BAŞLIK --}}
                 @if (filled($texts['subtitle']))

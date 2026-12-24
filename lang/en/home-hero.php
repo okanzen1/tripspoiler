@@ -28,5 +28,6 @@ return [
     'stat_reviews' => '{0} No reviews yet|{1} :count traveler review|[2,*] :count traveler reviews',
     'stat_languages' => 'Languages',
     'banner_alt' => 'Istanbul, Rome, Paris, Santorini and Giza at sunset',
+    'h1' => 'Travel guides, attraction tickets & city passes',
 
 ];

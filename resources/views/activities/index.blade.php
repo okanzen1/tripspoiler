@@ -82,7 +82,7 @@
                     @if ($cityInTitle)
                         {!! $heroTitleHtml !!}
                     @else
-                        {{ $hero['title'] }}@if ($city)<span class="mt-1 block text-[#FF6B6E] md:mt-1.5">{{ $titleCity }}</span>@endif
+                        {{ $hero['title'] }} @if ($city)<span class="mt-1 block text-[#FF6B6E] md:mt-1.5">{{ $titleCity }}</span>@endif
                     @endif
                 </h1>
                 <p class="mt-3 max-w-xl text-base leading-relaxed text-white/75 md:mt-4 md:text-lg">{{ $hero['description'] }}</p>

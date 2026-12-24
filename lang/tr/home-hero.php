@@ -28,5 +28,6 @@ return [
     'stat_reviews' => '{0} Henüz yorum yok|[1,*] :count gezgin yorumu',
     'stat_languages' => 'Dil',
     'banner_alt' => 'Gün batımında İstanbul, Roma, Paris, Santorini ve Giza',
+    'h1' => 'Seyahat rehberleri, giriş biletleri ve şehir kartları',
 
 ];

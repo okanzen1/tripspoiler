@@ -28,5 +28,6 @@ return [
     'stat_reviews' => '{0} Aún sin reseñas|{1} :count reseña|[2,*] :count reseñas',
     'stat_languages' => 'Idiomas',
     'banner_alt' => 'Estambul, Roma, París, Santorini y Giza al atardecer',
+    'h1' => 'Guías de viaje, entradas a atracciones y pases turísticos',
 
 ];

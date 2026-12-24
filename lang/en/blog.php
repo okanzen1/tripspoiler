@@ -39,4 +39,7 @@ return [
   'shop_picks' => 'From our shop',
   'shop_see_all' => 'See all',
   'shop_note' => 'Request-only: we connect you with the seller.',
+    'editorial_team' => 'TripSpoiler Editorial Team',
+    'byline' => 'By :team',
+    'updated' => 'Updated :date',
 ];

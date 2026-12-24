@@ -30,4 +30,7 @@ return array (
   'shop_picks' => '来自我们的商店',
   'shop_see_all' => '查看全部',
   'shop_note' => '仅限询价：我们为您联系卖家。',
+  'editorial_team' => 'TripSpoiler 编辑团队',
+  'byline' => '作者：:team',
+  'updated' => '更新于 :date',
 );

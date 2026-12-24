@@ -28,5 +28,6 @@ return [
     'stat_reviews' => '{0} Pas encore d\'avis|{1} :count avis|[2,*] :count avis',
     'stat_languages' => 'Langues',
     'banner_alt' => 'Istanbul, Rome, Paris, Santorin et Gizeh au coucher du soleil',
+    'h1' => 'Guides de voyage, billets d’attractions et city pass',
 
 ];
