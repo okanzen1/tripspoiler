@@ -1,7 +1,22 @@
 @extends('layouts.app')
 
-@section('title', $news ? __('blog-page.news_meta_title') : \App\Support\PageSeo::title('blog', __('blog-page.meta_title', ['city' => $city?->name])))
-@section('meta_description', $news ? __('blog-page.news_meta_description') : \App\Support\PageSeo::description('blog', __('blog-page.meta_description', ['city' => $city?->name])))
+@php
+    $cityPage ??= false;
+    // Şehir adresinde (/blog/city/…) Google başlığı şehir adıyla; panel başlığında ":city" yoksa hazır şehirli metin
+    $blogSeo = function (string $field, string $key) use ($city, $cityPage) {
+        $panel = $field === 'title' ? \App\Support\PageSeo::title('blog', __($key, ['city' => $city?->name])) : \App\Support\PageSeo::description('blog', __($key, ['city' => $city?->name]));
+        if (!$cityPage || !$city) {
+            return $panel;
+        }
+
+        return str_contains($panel, ':city') ? str_replace(':city', $city->name, $panel) : __($key, ['city' => $city->name]);
+    };
+@endphp
+@section('title', $news ? __('blog-page.news_meta_title') : $blogSeo('title', 'blog-page.meta_title'))
+@section('meta_description', $news ? __('blog-page.news_meta_description') : $blogSeo('description', 'blog-page.meta_description'))
+@if ($thinCity ?? false)
+    @section('robots', 'noindex, follow')
+@endif
 
 {{--
     Blog: koyu banner (başlık, şehir seçimi, o şehrin aktiviteleri / rehberi düğmeleri; öne çıkan yazı + yanında iki yazı),
@@ -56,7 +71,7 @@
                 ['label' => __('activity-show.home'), 'url' => route('home')],
                 ['label' => __('blog-page.blog'), 'url' => route('blog.index')],
                 ...($news ? [['label' => __('blog-page.tab_news'), 'url' => route('blog.news')]] : []),
-                ...($city ? [['label' => $city->name, 'url' => route('blog.index', ['city_id' => $city->id])]] : []),
+                ...($city ? [['label' => $city->name, 'url' => route('blog.city', ['city' => $city->slug])]] : []),
             ]" />
 
             {{-- İki akış: Destination Guides (şehre göre rehberler) · Travel News (güncel haberler) --}}
@@ -86,7 +101,7 @@
                         {{-- şehir sayfasıyla aynı blok: seçici tam genişlik, altında eşit iki düğme --}}
                         <div class="mt-10 w-full max-w-lg space-y-3">
                             @if ($cities->count() > 1)
-                                <x-city-select :cities="$cities" :current="$city" :url="fn ($c) => route('blog.index', ['city_id' => $c->id])" />
+                                <x-city-select :cities="$cities" :current="$city" :url="fn ($c) => route('blog.city', ['city' => $c->slug])" />
                             @endif
                             @if ($hasActivities || $hasGuide)
                                 <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">

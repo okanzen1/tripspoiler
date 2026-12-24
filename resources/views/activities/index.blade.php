@@ -108,7 +108,7 @@
                             </a>
                         @endif
                         @if ($hasBlog)
-                            <a href="{{ route('blog.index', ['city_id' => $city->id]) }}"
+                            <a href="{{ route('blog.city', ['city' => $city->slug]) }}"
                                 @class(['inline-flex min-h-[56px] items-center justify-center gap-2 rounded-2xl bg-white/10 px-4 text-sm font-bold text-white ring-1 ring-white/25 backdrop-blur-md transition hover:bg-white hover:text-slate-900', 'col-span-2 sm:col-span-1' => $extra === 1])>
                                 <svg class="size-[18px] shrink-0 opacity-80" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7c-1.6-1.7-4.3-2.5-8-2.5v13c3.7 0 6.4.8 8 2.5 1.6-1.7 4.3-2.5 8-2.5v-13c-3.7 0-6.4.8-8 2.5zM12 7v13"/></svg>
                                 <span class="truncate">{{ __('activities-page.hero_blog') }}</span>

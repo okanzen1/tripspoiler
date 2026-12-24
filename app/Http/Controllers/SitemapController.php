@@ -163,6 +163,10 @@ class SitemapController extends Controller
         $add(route('activities.index', [], false), 0.8, Url::CHANGE_FREQUENCY_WEEKLY);
         $add(route('blog.index', [], false), 0.7, Url::CHANGE_FREQUENCY_WEEKLY);
         $add(route('blog.news', [], false), 0.6, Url::CHANGE_FREQUENCY_DAILY);
+        // şehirlerin yazı listeleri (/blog/city/…): yalnızca kendi yazısı olan şehirler
+        foreach (\App\Models\City::visible()->whereHas('blogs', fn ($q) => $q->published()->guides())->pluck('slug') as $slug) {
+            $add(route('blog.city', ['city' => $slug], false), 0.6, Url::CHANGE_FREQUENCY_WEEKLY);
+        }
         $add(route('reviews.index', [], false), 0.5, Url::CHANGE_FREQUENCY_WEEKLY);
         $add(route('about', [], false), 0.5, Url::CHANGE_FREQUENCY_MONTHLY);
         $add(route('contact', [], false), 0.4, Url::CHANGE_FREQUENCY_YEARLY);

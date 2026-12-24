@@ -119,7 +119,7 @@
                         $heroButtons = array_values(array_filter([
                             $city->activities_count ? [route('activities.index', ['city' => $city->slug]), __('cities-page.see_activities', ['city' => $city->name]), 'right'] : null,
                             $guideNav->isNotEmpty() ? ['#' . $guideNav->first()->topic->key, __('cities-page.start_guide'), 'down'] : null,
-                            $city->blogs_count ? [route('blog.index', ['city_id' => $city->id]), __('cities-page.read_blog', ['city' => $city->name]), 'right'] : null,
+                            $city->blogs_count ? [route('blog.city', ['city' => $city->slug]), __('cities-page.read_blog', ['city' => $city->name]), 'right'] : null,
                         ]));
                     @endphp
                     @if ($heroButtons)

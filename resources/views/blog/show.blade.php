@@ -115,7 +115,7 @@
     };
     $extIcon = '<svg class="size-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg>';
     $arrowIcon = '<svg class="size-4 shrink-0 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
-    $blogIndexUrl = route('blog.index', $blog->city_id ? ['city_id' => $blog->city_id] : []);
+    $blogIndexUrl = $blog->city ? route('blog.city', ['city' => $blog->city->slug]) : route('blog.index');
 
     // BlogPosting: Google makale yapısal verisi. Yazar/yayıncı layout'taki Organization'a @id ile bağlanır.
     $pageUrl = \App\Support\Schema::canonical();
@@ -216,7 +216,7 @@
                 <x-breadcrumbs dark :items="[
                     ['label' => __('activity-show.home'), 'url' => route('home')],
                     ['label' => __('blog-page.blog'), 'url' => route('blog.index')],
-                    ...($blog->city ? [['label' => $blog->city->name, 'url' => route('blog.index', ['city_id' => $blog->city_id])]] : []),
+                    ...($blog->city ? [['label' => $blog->city->name, 'url' => route('blog.city', ['city' => $blog->city->slug])]] : []),
                     ['label' => $blog->title, 'url' => url()->current()],
                 ]" />
             </div>

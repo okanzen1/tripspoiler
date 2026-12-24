@@ -12,8 +12,24 @@ class BlogController extends Controller
     /**
      * Blog: seçili şehrin yazıları (şehir seçimi aktiviteler ve şehirler sayfasıyla ortak: session "selected_city_id").
      * En yeni yazı banner'da öne çıkar; diğerleri etiket ve aramayla süzülen kartlar.
+     * Şehrin listesinin kalıcı adresi /blog/city/{şehir} (city()); /blog ziyaretçinin son seçtiği şehri gösterir.
+     * Eski ?city_id= adresleri kalıcı adrese yönlenir (Google çerez taşımadığı için şehir listelerini göremiyordu).
      */
     public function index(Request $request)
+    {
+        if ($request->filled('city_id') && ($old = City::visible()->find((int) $request->get('city_id')))) {
+            return redirect()->route('blog.city', ['city' => $old->slug], 301);
+        }
+
+        return $this->listing(null);
+    }
+
+    public function city(string $city)
+    {
+        return $this->listing($city);
+    }
+
+    private function listing(?string $slug)
     {
         // Seçicide sadece yayında yazısı olan şehirler; genel rehber (şehirsiz) varsa her şehirde okunacak yazı vardır.
         // Haberler (Travel News) şehir listelerine girmez: ayrı sayfada (news)
@@ -29,14 +45,25 @@ class BlogController extends Controller
             // seçicideki yazı sayısı genel yazıları da sayar
             ->each(fn (City $c) => $c->blogs_count += $generalCount);
 
-        $cityId = (int) ($request->get('city_id') ?? session('selected_city_id'));
-        $city = $cities->firstWhere('id', $cityId);
+        if ($slug !== null) {
+            // kalıcı şehir adresi: yazısı olmayan (görünür) şehir blog ana sayfasına, olmayan şehir 404
+            $city = $cities->firstWhere('slug', $slug);
+            if (!$city) {
+                abort_unless(City::visible()->where('slug', $slug)->exists(), 404);
 
-        // Yazısı olan bir şehir seçildiyse seçim ortak olur; yoksa ilk şehrin yazıları gösterilir, seçim değişmez
-        if ($city) {
+                return redirect()->route('blog.index');
+            }
             session(['selected_city_id' => $city->id]);
+            // sayfa önbelleğinden verilen ziyaretçinin seçimi de bu şehir olur (PageCache)
+            request()->attributes->set('page_cache_session', ['selected_city_id' => $city->id]);
         } else {
-            $city = $cities->first();
+            $city = $cities->firstWhere('id', (int) session('selected_city_id'));
+            // Yazısı olan bir şehir seçildiyse seçim ortak olur; yoksa ilk şehrin yazıları gösterilir, seçim değişmez
+            if ($city) {
+                session(['selected_city_id' => $city->id]);
+            } else {
+                $city = $cities->first();
+            }
         }
 
         // seçili şehrin yazıları + genel yazılar (şehir yoksa yalnızca genel yazılar)
@@ -60,6 +87,9 @@ class BlogController extends Controller
             'cityId' => $city?->id,
             'news' => false,
             'newsCount' => Blog::published()->news()->count(),
+            'cityPage' => $slug !== null,
+            // şehrin kendi yazısı yoksa sayfa yalnızca genel yazıları gösterir: Google'a kapalı (kopya şehir sayfaları olmasın)
+            'thinCity' => $slug !== null && $city && $city->blogs_count - $generalCount <= 0,
         ]);
     }
 

@@ -130,6 +130,9 @@ Route::group(
             // Travel News: güncel seyahat haberleri (şehir listelerinden ayrı)
             Route::get('travel-news', [BlogController::class, 'news'])->name('news');
 
+            // şehrin yazı listesi (kalıcı adres; eski ?city_id= buraya yönlenir)
+            Route::get('city/{city}', [BlogController::class, 'city'])->name('city')->where('city', '[a-z0-9-]+');
+
             Route::get('{slug}', [BlogController::class, 'show'])
                 ->name('show')
                 ->where('slug', '.*');
