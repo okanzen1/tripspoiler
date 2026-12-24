@@ -68,15 +68,7 @@
     {{-- yapısal veri: Hakkımızda sayfası, konusu şirketin kendisi --}}
     @jsonld(\App\Support\Schema::webPage('AboutPage', __('about.meta_title'), __('about.meta_description'), ['mainEntity' => \App\Support\Schema::organizationRef(), 'about' => \App\Support\Schema::organizationRef()]))
     {{-- Editör ekibi: blog yazılarının yazarı (BlogPosting.author aynı @id ile buraya bağlanır) --}}
-    @jsonld([
-        '@context' => 'https://schema.org',
-        '@type' => 'Organization',
-        '@id' => route('about') . '#editorial-team',
-        'name' => __('blog.editorial_team'),
-        'url' => route('about') . '#editorial-team',
-        'description' => __('about-page.editorial_intro'),
-        'parentOrganization' => \App\Support\Schema::organizationRef(),
-    ])
+    @jsonld(['@context' => 'https://schema.org', ...\App\Support\Schema::editorialTeam(['description' => __('about-page.editorial_intro')])])
 
     {{-- Kim yazıyor, nasıl araştırıyoruz: yazılardaki yazar satırının bağlandığı yer (#editorial-team) --}}
     @include('sections.about_editorial')

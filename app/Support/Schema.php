@@ -34,6 +34,101 @@ class Schema
         return ['@id' => self::organizationId()];
     }
 
+    /** Markanın diğer yazılışları (Google site adı ve Knowledge Graph eşleştirmesi için) */
+    public const ALTERNATE_NAMES = ['Trip Spoiler', 'TripSpoiler.com'];
+
+    public const EMAIL = 'info@tripspoiler.com';
+
+    /**
+     * Editör ekibi bölümü (Hakkımızda › #editorial-team). Adres her dilde aynı (İngilizce sayfa): @id sabit kalsın,
+     * Google tek bir varlık görsün. Sayfadaki görünür bağlantılar ziyaretçinin kendi dilindeki sayfaya gider.
+     */
+    public static function editorialTeamUrl(): string
+    {
+        return \Mcamara\LaravelLocalization\Facades\LaravelLocalization::getLocalizedURL('en', '/about', [], true) . '#editorial-team';
+    }
+
+    /**
+     * Blog yazılarının yazarı: TripSpoiler Editör Ekibi (uydurma kişi yok), şirketin bir parçası.
+     * Hakkımızda ve blog yazısı aynı düğümü basar (çelişen tanım olmasın).
+     *
+     * @param  array<string, mixed>  $extra
+     */
+    public static function editorialTeam(array $extra = []): array
+    {
+        return [
+            '@type' => 'Organization',
+            '@id' => self::editorialTeamUrl(),
+            'name' => __('blog.editorial_team'),
+            'url' => self::editorialTeamUrl(),
+            'parentOrganization' => self::organizationRef(),
+            ...$extra,
+        ];
+    }
+
+    /**
+     * Sitenin tek Organization düğümü (layouts/app her sayfada bir kez basar; diğer sayfalar @id ile bağlanır).
+     * Google Organization yapısal verisi: name, alternateName, url, logo (≥112px, kendi alan adımız), description,
+     * iletişim, sameAs. Adres yok (fiziksel ofis yok); kuruluş tarihi kesin bilinmediği için yazılmaz.
+     */
+    public static function organization(): array
+    {
+        $languages = array_values(array_map(
+            fn ($p) => $p['name'],
+            \Mcamara\LaravelLocalization\Facades\LaravelLocalization::getSupportedLocales()
+        ));
+
+        return [
+            '@type' => 'Organization',
+            '@id' => self::organizationId(),
+            'name' => 'TripSpoiler',
+            'alternateName' => self::ALTERNATE_NAMES,
+            'url' => self::home(),
+            'logo' => [
+                '@type' => 'ImageObject',
+                '@id' => self::home() . '#logo',
+                'url' => self::logoUrl(),
+                'contentUrl' => self::logoUrl(),
+                'width' => 512,
+                'height' => 512,
+                'caption' => 'TripSpoiler',
+            ],
+            'image' => ['@id' => self::home() . '#logo'],
+            'description' => 'TripSpoiler is an independent travel guide website with city guides, attraction guides and honest comparisons of tours, tickets and city passes from trusted booking partners, published in ' . count($languages) . ' languages.',
+            'email' => self::EMAIL,
+            'contactPoint' => [
+                '@type' => 'ContactPoint',
+                'contactType' => 'customer support',
+                'email' => self::EMAIL,
+                'url' => route('contact'),
+                'availableLanguage' => $languages,
+            ],
+            // Resmî sosyal hesaplar: footer'daki listenin aynısı (App\Support\Socials)
+            'sameAs' => array_values(array_column(Socials::all(), 1)),
+            // Nasıl araştırıyoruz / düzeltmeler: Hakkımızda › Editör ekibi bölümü
+            'publishingPrinciples' => self::editorialTeamUrl(),
+            'correctionsPolicy' => self::editorialTeamUrl(),
+            'knowsAbout' => [
+                'Travel', 'City travel guides', 'Tourist attractions', 'Museums', 'Sightseeing tours',
+                'Attraction tickets', 'City passes', 'Day trips', 'Travel planning', 'Public holidays',
+            ],
+        ];
+    }
+
+    /** WebSite düğümü: name + alternateName Google sonuçlarındaki site adını belirler */
+    public static function website(): array
+    {
+        return [
+            '@type' => 'WebSite',
+            '@id' => self::websiteId(),
+            'url' => self::home(),
+            'name' => 'TripSpoiler',
+            'alternateName' => self::ALTERNATE_NAMES,
+            'publisher' => self::organizationRef(),
+            'inLanguage' => array_keys(\Mcamara\LaravelLocalization\Facades\LaravelLocalization::getSupportedLocales()),
+        ];
+    }
+
     /** Sayfanın kanonik adresi: dil ön ekli, izleme parametreleri (utm_*, gclid…) olmadan */
     public static function canonical(?string $locale = null): string
     {

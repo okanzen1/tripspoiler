@@ -138,13 +138,7 @@
         'description' => $schemaDescription ?: null,
         'image' => $coverImage ? [$coverImage] : [\App\Support\Schema::logoUrl()],
         // Google: author.name + author.url (yazarı tanıtan sayfa) önerilir; ekip TripSpoiler'ın bir parçası
-        'author' => [
-            '@type' => 'Organization',
-            '@id' => $editorialUrl,
-            'name' => $editorialTeam,
-            'url' => $editorialUrl,
-            'parentOrganization' => \App\Support\Schema::organizationRef(),
-        ],
+        'author' => \App\Support\Schema::editorialTeam(),
         'publisher' => \App\Support\Schema::organizationRef(),
         'datePublished' => $publishedAt->toIso8601String(),
         'dateModified' => $modifiedAt->toIso8601String(),

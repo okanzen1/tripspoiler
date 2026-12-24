@@ -92,42 +92,8 @@
     @php
         $schema = [
             '@context' => 'https://schema.org',
-            '@graph' => [
-                [
-                    '@type' => 'Organization',
-                    '@id' => \App\Support\Schema::organizationId(),
-                    'name' => 'TripSpoiler',
-                    'url' => \App\Support\Schema::home(),
-                    'logo' => [
-                        '@type' => 'ImageObject',
-                        '@id' => \App\Support\Schema::home() . '#logo',
-                        'url' => \App\Support\Schema::logoUrl(),
-                        'width' => 512,
-                        'height' => 512,
-                    ],
-                    'image' => ['@id' => \App\Support\Schema::home() . '#logo'],
-                    'description' => 'Curated city experiences, museum guides and travel insights from around the world.',
-                    'foundingDate' => '2024',
-                    'email' => 'info@tripspoiler.com',
-                    'contactPoint' => [
-                        '@type' => 'ContactPoint',
-                        'contactType' => 'customer support',
-                        'email' => 'info@tripspoiler.com',
-                        'url' => route('contact'),
-                        'availableLanguage' => array_values(array_map(fn ($p) => $p['name'], $locales)),
-                    ],
-                    // Resmî sosyal hesaplar: footer'daki listenin aynısı (App\Support\Socials)
-                    'sameAs' => array_column(\App\Support\Socials::all(), 1),
-                ],
-                [
-                    '@type' => 'WebSite',
-                    '@id' => \App\Support\Schema::websiteId(),
-                    'url' => \App\Support\Schema::home(),
-                    'name' => 'TripSpoiler',
-                    'publisher' => \App\Support\Schema::organizationRef(),
-                    'inLanguage' => array_keys($locales),
-                ],
-            ],
+            // Tek Organization + WebSite düğümü (App\Support\Schema); diğer sayfalar bunlara @id ile bağlanır
+            '@graph' => [\App\Support\Schema::organization(), \App\Support\Schema::website()],
         ];
     @endphp
 
