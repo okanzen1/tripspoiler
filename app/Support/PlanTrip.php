@@ -43,8 +43,10 @@ class PlanTrip
     public static function available(): bool
     {
         // talep numarası sütunu da gelmiş olmalı (panel migrate'i: add_reference_to_help_requests)
-        if (Cache::get('schema:help_requests_ref')) {
-            return true;
+        // sayfa başına birkaç kez soruluyor: tablo bir kez kurulunca hep var (işlem içinde hatırlanır)
+        static $has = false;
+        if ($has || Cache::get('schema:help_requests_ref')) {
+            return $has = true;
         }
         $has = Schema::hasTable('help_requests') && Schema::hasColumn('help_requests', 'reference');
         $has ? Cache::forever('schema:help_requests_ref', true) : Cache::put('schema:help_requests_ref', false, now()->addMinutes(5));

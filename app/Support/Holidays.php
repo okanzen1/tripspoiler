@@ -22,6 +22,12 @@ class Holidays
     /** @return Collection<int, object{code:string, slug:string, years:list<int>}> tatil bilgisi olan ülkeler (adı yok: dile göre name()) */
     public static function countries(): Collection
     {
+        // istek başına bir kez (menü ve sayfa ayrı ayrı soruyor)
+        return once(fn () => self::loadCountries());
+    }
+
+    private static function loadCountries(): Collection
+    {
         $cached = Cache::get('holidays:countries');
         if (is_array($cached) && $cached) { // boş liste önbellekten alınmaz: panel bilgiyi çekince hemen görünsün
             return collect($cached)->map(fn ($c) => (object) $c);

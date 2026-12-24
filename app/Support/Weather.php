@@ -48,7 +48,10 @@ class Weather
     /** Şehrin saat dilimi: ülkenin saat dilimlerinden şehre en yakını */
     public static function timezone(City $city): string
     {
-        return Cache::rememberForever("city_tz:{$city->id}", function () use ($city) {
+        // aynı sayfada 15-20 kez soruluyor (hava durumu bölümleri): istek başına bir kez önbellekten okunur
+        static $memo = [];
+
+        return $memo[$city->id . '|' . $city->country_id . '|' . $city->latitude . '|' . $city->longitude] ??= Cache::rememberForever("city_tz:{$city->id}", function () use ($city) {
             $code = $city->country?->code;
             $zones = $code ? \DateTimeZone::listIdentifiers(\DateTimeZone::PER_COUNTRY, $code) : [];
             if (count($zones) <= 1 || $city->latitude === null) {

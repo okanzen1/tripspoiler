@@ -33,8 +33,10 @@ class Shop
      */
     public static function installed(): bool
     {
-        if (Cache::get('schema:shop_products')) {
-            return true;
+        // sayfa başına birkaç kez soruluyor: tablolar bir kez kurulunca hep var (işlem içinde hatırlanır)
+        static $has = false;
+        if ($has || Cache::get('schema:shop_products')) {
+            return $has = true;
         }
         try {
             $has = Schema::hasTable('shop_products') && Schema::hasColumn('faqs', 'shop_product_id') && Schema::hasColumn('reviews', 'shop_product_id');

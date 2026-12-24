@@ -62,7 +62,8 @@ class HomeController extends Controller
             ? (clone $query)->whereIn('id', $ids)->get()->sortBy(fn ($activity) => array_search($activity->id, $ids))->values()->take(self::FEATURED_PICKED_MAX)
             : collect();
 
-        $rest = Popularity::rank((clone $query)->whereNotIn('id', $chosen->pluck('id')->all() ?: [0]))->get();
+        // bütün ürünlerden seçim: hafif liste (id + şehir); seçilenlerin tam kaydı en sonda (Popularity::lightRanked)
+        $rest = Popularity::lightRanked((clone $query)->whereNotIn('id', $chosen->pluck('id')->all() ?: [0]));
 
         // seçilenlerde olmayan her şehirden 1 ürün
         $covered = $chosen->pluck('city_id')->unique()->all();
@@ -78,7 +79,7 @@ class HomeController extends Controller
             ));
         }
 
-        return $featured->values();
+        return $chosen->concat(Popularity::loadInOrder($query, $featured->slice($chosen->count())));
     }
 
     /**

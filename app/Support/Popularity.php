@@ -45,6 +45,30 @@ class Popularity
     }
 
     /**
+     * Bütün ürünlerden seçim yapılan listeler (ana sayfa: her şehrin en popüleri) için hafif sıralama: önce yalnızca
+     * id + şehir çekilir. Eskiden sitedeki BÜTÜN ürünler 12 dilli açıklamalarıyla birlikte yükleniyordu (ana sayfa ~3 sn).
+     * Seçilenlerin tam kaydı sonra loadInOrder() ile, aynı sırayla gelir.
+     *
+     * @return Collection<int, \App\Models\Activity>  yalnızca id ve city_id dolu
+     */
+    public static function lightRanked(Builder $query): Collection
+    {
+        return self::rank((clone $query)->setEagerLoads([]))->get(['activities.id', 'activities.city_id']);
+    }
+
+    /** lightRanked() ile seçilenlerin tam kayıtları (ilişkileriyle), seçim sırasıyla */
+    public static function loadInOrder(Builder $query, Collection $picked): Collection
+    {
+        $ids = $picked->pluck('id')->all();
+        if ($ids === []) {
+            return collect();
+        }
+        $models = (clone $query)->whereIn('activities.id', $ids)->get()->keyBy('id');
+
+        return collect($ids)->map(fn ($id) => $models->get($id))->filter()->values();
+    }
+
+    /**
      * Şehirleri karıştır: sıralı listeden her şehrin en iyisi, sonra ikincisi… (en güçlü şehir başta).
      * $perCity: bir şehirden en fazla kaç tane. $shuffleCities: şehir sırası rastgele (her şehrin kendi içindeki sırası aynı kalır).
      */

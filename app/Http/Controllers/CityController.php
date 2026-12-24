@@ -63,9 +63,15 @@ class CityController extends Controller
      */
     public static function guideCityIds(): array
     {
-        return CityGuideSection::where('active', true)->with('topic')->get()
+        // Bütün şehirlerin rehber yazıları (12 dilde uzun metinler) neredeyse her sayfada yükleniyordu (şehir seçici, arama,
+        // ana sayfa). Liste bir kez hesaplanır ve içerik sürümüyle saklanır: panelde rehber kaydedilince page_cache_version
+        // değişir, liste de yeniden hesaplanır
+        static $memo = [];
+        $key = 'guide-city-ids:' . app()->getLocale() . ':' . (\App\Models\Setting::many(['page_cache_version'])['page_cache_version'] ?? '0');
+
+        return $memo[$key] ??= (array) \Illuminate\Support\Facades\Cache::remember($key, now()->addDay(), fn () => CityGuideSection::where('active', true)->with('topic')->get()
             ->filter(fn (CityGuideSection $section) => $section->topic && $section->isWritten())
-            ->pluck('city_id')->unique()->values()->all();
+            ->pluck('city_id')->unique()->values()->all());
     }
 
     /**
