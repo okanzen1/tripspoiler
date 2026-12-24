@@ -215,7 +215,7 @@ class SeoIndexingTest extends TestCase
 
     public function test_parameter_pages_are_noindex_follow(): void
     {
-        foreach (['/en/weather?city=rome', '/en/time?city=paris', '/en/activities?type=pass', '/en/activities?city=rome',
+        foreach (['/en/weather?city=rome', '/en/time?city=paris', '/en/activities?type=pass', '/en/activities?city=rome&type=pass',
             '/en/blog?tag=food', '/en/reviews?sort=newest', '/en/reviews?page=2&sort=oldest'] as $uri) {
             $this->assertSame('noindex, follow', $this->robotsFor($uri), $uri);
         }
@@ -224,7 +224,9 @@ class SeoIndexingTest extends TestCase
     public function test_clean_tracking_and_paginated_pages_keep_their_robots(): void
     {
         foreach (['/en/weather', '/en/activities', '/en/blog?utm_source=pinterest&utm_medium=social', '/en/weather?gclid=abc',
-            '/en/reviews?page=2', '/en/reviews?page=1'] as $uri) {
+            '/en/reviews?page=2', '/en/reviews?page=1',
+            // şehrin ürün listesi ("Things to do in Rome") dizinde kalır
+            '/en/activities?city=rome', '/en/activities?city=rome&page=2'] as $uri) {
             $this->assertSame('index, follow', $this->robotsFor($uri), $uri);
         }
         // görünümün kendi noindex'i korunur

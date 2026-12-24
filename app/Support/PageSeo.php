@@ -34,6 +34,12 @@ class PageSeo
         parse_str((string) $query, $params);
         unset($params['page']);
 
+        // İstisna: şehrin ürün listesi (/activities?city=prague → "Things to do in Prague", a5ab984) kendi başlığıyla
+        // aranan bir sayfa; tek başına ?city= varsa dizinde kalır. Tür süzgeci (?type=) eklenirse yine noindex.
+        if (array_keys($params) === ['city'] && request()->is('activities', '*/activities')) {
+            return $fromView;
+        }
+
         return $params ? 'noindex, follow' : $fromView;
     }
 
