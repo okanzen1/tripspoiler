@@ -204,7 +204,7 @@
 
             {{-- sosyal medya (App\Support\Socials): cam kutu, markaların kendi renkleri — masaüstünde düğmelerin karşısında (telefonda düğmelerin altında) --}}
             <div style="--d: 360ms" class="hero-reveal hidden lg:block lg:col-span-5 lg:col-start-8 lg:row-start-2">
-                {{-- 9 hesap sığsın diye "Bizi takip et" yazısı yok (ikonların adı üzerine gelince görünür) --}}
+                {{-- 10 hesap sığsın diye "Bizi takip et" yazısı yok (ikonların adı üzerine gelince görünür) --}}
                 {{-- üstteki "Şu an popüler" kartıyla aynı genişlik ve hiza (ikisi de en fazla 460px, sağa yaslı); kare ikonlar satıra eşit aralıkla yayılır, çerçeve yok --}}
                 <div class="@container relative flex w-full items-center lg:ml-auto lg:max-w-[460px]" aria-label="{{ __('footer.follow') }}">
                     <div class="flex w-full items-center justify-between gap-1.5">
