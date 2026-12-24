@@ -36,13 +36,13 @@
 
         <div class="overflow-hidden pr-10 rtl:pl-10 rtl:pr-0" dir="ltr">
             <div class="announcement-track flex w-max" style="--announcement-duration: {{ $duration }}s">
-                @foreach ([0, 1] as $copy)
-                    <ul class="flex shrink-0 items-center" @if ($copy) aria-hidden="true" @endif>
+                {{-- tek kopya yazılır; kesintisiz kayma için ikinci kopyayı tarayıcı üretir (hemen alttaki küçük betik): HTML yarıya iner --}}
+                    <ul class="flex shrink-0 items-center" data-marquee>
                         @foreach ($items as $announcement)
                             <li class="flex items-center h-9 text-[13px] font-semibold tracking-wide whitespace-nowrap">
                                 <span class="mx-6 inline-block size-1.5 rounded-full bg-[#E04848]"></span>
                                 @if ($announcement->url())
-                                    <a href="{{ $announcement->url() }}" @if ($copy) tabindex="-1" @endif
+                                    <a href="{{ $announcement->url() }}"
                                         @if ($announcement->isExternal()) target="_blank" rel="noopener noreferrer" @endif
                                         class="announcement-glow hover:brightness-125 underline-offset-4 hover:underline">
                                         {{ $announcement->text }}
@@ -54,7 +54,7 @@
                             </li>
                         @endforeach
                     </ul>
-                @endforeach
+<script>(s=>{const u=s.previousElementSibling,c=u.cloneNode(true);c.removeAttribute("data-marquee");c.setAttribute("aria-hidden","true");c.querySelectorAll("a,button").forEach(e=>e.tabIndex=-1);u.after(c)})(document.currentScript)</script>
             </div>
         </div>
 

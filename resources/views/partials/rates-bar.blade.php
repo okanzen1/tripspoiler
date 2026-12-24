@@ -44,8 +44,8 @@
             {{-- kayan kurlar --}}
             <div class="min-w-0 flex-1 overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_24px,#000_calc(100%-24px),transparent)]" dir="ltr">
                 <div class="announcement-track flex h-full w-max" style="--announcement-duration: {{ $duration }}s">
-                    @foreach ([0, 1] as $copy)
-                        <ul class="flex shrink-0 items-center" @if ($copy) aria-hidden="true" @endif>
+                    {{-- tek kopya yazılır; kesintisiz kayma için ikinci kopyayı tarayıcı üretir (hemen alttaki küçük betik): HTML yarıya iner --}}
+                        <ul class="flex shrink-0 items-center" data-marquee>
                             @foreach ($items as $item)
                                 <li class="flex items-center gap-2.5 whitespace-nowrap px-5 text-[12.5px] tabular-nums">
                                     @if ($item['country'])
@@ -65,7 +65,7 @@
                                 </li>
                             @endforeach
                         </ul>
-                    @endforeach
+<script>(s=>{const u=s.previousElementSibling,c=u.cloneNode(true);c.removeAttribute("data-marquee");c.setAttribute("aria-hidden","true");c.querySelectorAll("a,button").forEach(e=>e.tabIndex=-1);u.after(c)})(document.currentScript)</script>
                 </div>
             </div>
 

@@ -17,7 +17,7 @@
 
         <div class="features-scroller overflow-hidden" dir="ltr">
             <div class="features-track flex w-max py-3" style="--features-duration: {{ $duration }}s">
-                @foreach ([0, 1] as $copy)
+                @foreach ([0] as $copy)  {{-- ikinci kopyayı tarayıcı üretir (alttaki betik): HTML küçülür --}}
                     <ul class="flex shrink-0 gap-4 pr-4 md:gap-5 md:pr-5" @if ($copy) aria-hidden="true" @endif>
                         @foreach ($loopItems as $feature)
                             <li @if ($copy || $loop->index >= $features->count()) aria-hidden="true" @endif
@@ -43,6 +43,7 @@
                         @endforeach
                     </ul>
                 @endforeach
+                <script>(s=>{const u=s.previousElementSibling,c=u.cloneNode(true);c.setAttribute("aria-hidden","true");c.querySelectorAll("a,button").forEach(e=>e.tabIndex=-1);u.after(c)})(document.currentScript)</script>
             </div>
         </div>
     </section>
