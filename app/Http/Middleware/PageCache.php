@@ -42,9 +42,11 @@ class PageCache
         // Panelde içerik değişince (page_cache_version) ve site her güncellendiğinde (derlenmiş CSS/JS'in listesi değişir)
         // hazır sayfalar eskir: yoksa eski sayfa silinmiş CSS dosyasını ister, site stilsiz görünür
         $version = (string) (Setting::many(['page_cache_version'])['page_cache_version'] ?? '0')
-            . '|' . (@filemtime(public_path('build/manifest.json')) ?: 0) . '|' . (@md5_file(public_path('build/manifest.json')) ?: '')
-            // yeni kod gönderimi (git pull) da: sadece sayfa kodu değişse de eski hazır sayfa kalmasın
-            . '|' . (@filemtime(base_path('.git/HEAD')) ?: 0) . '|' . (@filemtime(base_path('.git/ORIG_HEAD')) ?: 0) . '|' . (@filemtime(base_path('.git/FETCH_HEAD')) ?: 0);
+            . '|' . (@md5_file(public_path('build/manifest.json')) ?: '')
+            // yeni kod gönderimi (git pull) da: sadece sayfa kodu değişse de eski hazır sayfa kalmasın. Dosya tarihine değil
+            // kodun sürüm numarasına bakılır: sunucu yeni kod var mı diye her baktığında (FETCH_HEAD) tarih değişiyor,
+            // yeni kod gelmese de bütün hazır sayfalar dakikada bir eskiyordu (2026-12-24)
+            . '|' . self::commit();
         $store = Cache::store('file');
         $hit = rescue(fn () => $store->get($key), null, false);
 
@@ -78,6 +80,27 @@ class PageCache
         }
 
         return $response;
+    }
+
+    /** Çalışan kodun sürümü (git commit); .git yoksa boş */
+    private static function commit(): string
+    {
+        static $commit = null;
+        if ($commit !== null) {
+            return $commit;
+        }
+        $head = trim((string) @file_get_contents(base_path('.git/HEAD')));
+        if (!str_starts_with($head, 'ref: ')) {
+            return $commit = $head; // ayrık HEAD: doğrudan commit
+        }
+        $ref = substr($head, 5);
+        $sha = trim((string) @file_get_contents(base_path('.git/' . $ref)));
+        if ($sha === '' && is_string($packed = @file_get_contents(base_path('.git/packed-refs')))
+            && preg_match('/^([0-9a-f]{40}) ' . preg_quote($ref, '/') . '$/m', $packed, $m)) {
+            $sha = $m[1];
+        }
+
+        return $commit = $sha;
     }
 
     /** Önbellek anahtarı; bu istek önbelleğe uygun değilse null */
