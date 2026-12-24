@@ -13,7 +13,9 @@ use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
  *  1) Panelin yönlendirme kayıtları (redirects tablosu; slug değişince panel otomatik ekler; zincir en fazla 5 adım).
  *  2) /{dil}/sitemap.xml → /sitemap.xml.
  *  3) Eski sitenin 12 dile çevrilmiş adresleri (/{dil}/activities|blog/{eski-slug}): adresteki konu (Topkapı, Boğaz, Ayasofya…)
- *     hangi dilde yazılmış olursa olsun tanınır, aynı konudaki güncel sayfaya; eşleşme yoksa liste sayfasına gidilir.
+ *     hangi dilde yazılmış olursa olsun tanınır, aynı konudaki güncel sayfaya. Eşleşme yoksa gerçek 404 (eskiden liste
+ *     sayfasına gidiliyordu: Google bunu "gizli 404" sayar). "pass", "airport" gibi her şehirde olan konular tek başına
+ *     yetmez, şehir de tutmalı (Prag kartı adresi Singapur teleferiği yazısına gidiyordu, 2026-12 denetimi).
  * Google Search Console'daki "Bulunamadı (404)" sayfaları böylece değerini yeni sayfaya aktarır.
  */
 class LegacyRedirects
@@ -35,6 +37,9 @@ class LegacyRedirects
         'blue_mosque' => ['blue-mosque', 'sultanahmet', 'mosquee-bleue', 'mosquée-bleue', 'mezquita-azul', 'moschea-blu', 'голуб', '蓝色清真寺', 'ブルーモスク', '블루-모스크', 'الأزرق'],
         'acropolis' => ['acropol', 'akropol', 'parthenon', 'partenon', 'акропол', '卫城', 'アクロポリス', '아크로폴리스', 'الأكروبوليس'],
     ];
+
+    /** Her şehirde olan konular: tek başına eşleşme sayılmaz, adresteki şehir de tutmalı */
+    private const GENERIC = ['city_pass', 'airport'];
 
     public static function respond(Request $request): ?\Symfony\Component\HttpFoundation\Response
     {
@@ -67,9 +72,10 @@ class LegacyRedirects
         [, $section, $slug] = $mm;
 
         $target = self::bestMatch($section, mb_strtolower($slug));
-        $url = $target
-            ? '/' . $locale . '/' . $section . '/' . $target->localSlug($locale)
-            : '/' . $locale . '/' . $section;
+        if (!$target) {
+            return null; // gerçek 404 (sayfa bulunamadı)
+        }
+        $url = '/' . $locale . '/' . $section . '/' . $target->localSlug($locale);
 
         return $url === $path ? null : redirect()->to($url . $query, 301);
     }
@@ -115,17 +121,25 @@ class LegacyRedirects
             return null;
         }
         $candidates ??= $section === 'activities'
-            ? Activity::visible()->get()
-            : Blog::published()->whereNotNull('slug')->get();
+            ? Activity::visible()->with('city')->get()
+            : Blog::published()->whereNotNull('slug')->with('city')->get();
 
         $best = null;
         $bestScore = 0;
         foreach ($candidates as $candidate) {
             $label = $section === 'activities' ? $candidate->getTranslation('name', 'en', false) : $candidate->getTranslation('title', 'en', false);
             $have = self::topics($candidate->slug . ' ' . str_replace(' ', '-', (string) $label));
-            $overlap = count(array_intersect($wanted, $have));
+            $common = array_intersect($wanted, $have);
+            $overlap = count($common);
             if ($overlap === 0) {
                 continue;
+            }
+            // sadece genel konu (pass, havalimanı) ortaksa adresteki şehir de aynı olmalı
+            if (array_diff($common, self::GENERIC) === []) {
+                $citySlug = (string) $candidate->city?->slug;
+                if ($citySlug === '' || !str_contains($slug, $citySlug)) {
+                    continue;
+                }
             }
             $score = $overlap * 10 - count(array_diff($have, $wanted));
             if ($score > $bestScore) {
