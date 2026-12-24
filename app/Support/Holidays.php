@@ -52,6 +52,30 @@ class Holidays
         return self::countries()->isNotEmpty();
     }
 
+    /**
+     * Google'a (site haritası + index) verilen tatil sayfaları: yalnızca sitede şehri olan ülkeler, bu yıl ve sonrası.
+     * 204 ülke × 2 yıl = 408 sayfanın çoğu herkesin sunduğu tatil listesinden ibaret (timeanddate, officeholidays…);
+     * bizim ülkemizin sayfasında ise o ülkedeki şehirlerimiz, turlarımız ve yazılarımız da var (kendi içeriğimiz).
+     * Diğer ülkelerin sayfaları açılır ama "noindex, follow" ve haritada yok (2026-12-25).
+     */
+    public static function isIndexed(object $country, int $year): bool
+    {
+        return $year >= (int) now()->year && in_array($country->code, self::ourCountryCodes(), true);
+    }
+
+    /** @return list<string> sitede görünen şehri olan ülkelerin kodları (bir saat önbellekte) */
+    public static function ourCountryCodes(): array
+    {
+        try {
+            // hata önbelleğe girmesin: sorgu patlarsa boş liste döner, bir sonraki istek yeniden dener
+            return Cache::remember('holidays:our-countries', now()->addHour(), fn () => \App\Models\City::visible()
+                ->with('country:id,code')->get(['id', 'country_id'])
+                ->pluck('country.code')->filter()->map(fn ($code) => strtoupper((string) $code))->unique()->values()->all());
+        } catch (\Throwable) {
+            return [];
+        }
+    }
+
     public static function find(string $slug): ?object
     {
         return self::countries()->firstWhere('slug', $slug);

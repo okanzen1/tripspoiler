@@ -10,15 +10,24 @@ use Illuminate\Support\Facades\Cache;
 /**
  * Şehir karşılaştırma (/distance/{şehir}/{şehir}): kuş uçuşu mesafe, yaklaşık uçuş süresi, saat farkı, aramak için uygun saatler.
  * Dış servis yok: mesafe şehirlerin kayıtlı konumundan (haversine), saat farkı PHP'nin saat dilimi listesinden (yaz saati dahil).
- * Bütün çiftler açılır (arama kutusu), ama Google'a yalnızca seçilmiş çiftler verilir (kullanıcı kararı, 2026-12-23):
- * her şehrin en yakın 10 şehri + büyük merkezler (HUBS). Diğer çiftler noindex.
+ * Bütün çiftler açılır (arama kutusu), ama Google'a yalnızca seçilmiş çiftler verilir; diğerleri "noindex, follow" ve site
+ * haritasında yok. 2026-12-25'e kadar her şehrin en yakın 10 şehri + her şehir × 15 merkez veriliyordu (139 şehirde 2.685 çift):
+ * Google yeni siteye günde birkaç düzine sayfa ayırıyor, bu sayfalar asıl sayfaların (şehir, yer, ürün, blog) sırasını yiyordu.
+ * Şimdi yalnızca gerçekten aranan çiftler (139 şehirde ~455):
+ *  - her şehrin en yakın 3 şehri ("Roma Floransa arası kaç km" gibi: komşu şehirler en çok aranan çiftler),
+ *  - her şehrin kendisine en yakın büyük merkezi (çoğu yolculuk oradan başlar),
+ *  - büyük merkezlerin kendi aralarındaki çiftler (Londra–New York gibi).
  */
 class CityPairs
 {
     /** Herkesin aradığı büyük merkezler: her şehir bunlarla da eşleşir */
     public const HUBS = ['istanbul', 'london', 'new-york', 'dubai', 'paris', 'rome', 'barcelona', 'amsterdam', 'tokyo', 'singapore', 'bangkok', 'los-angeles', 'berlin', 'madrid', 'hong-kong'];
 
-    public const NEAREST = 10;
+    /** Her şehrin Google'a verilen en yakın komşu sayısı */
+    public const NEAREST = 3;
+
+    /** Her şehrin Google'a verilen en yakın merkez sayısı */
+    public const NEAREST_HUBS = 1;
 
     /** @return Collection<int, City> konumu olan, sitede görünen şehirler (adları sitenin dilinde) */
     public static function cities(): Collection
@@ -82,21 +91,38 @@ class CityPairs
      */
     public static function indexed(): array
     {
-        return Cache::remember('city-pairs:indexed', now()->addHour(), function () {
-            $cities = self::cities();
-            $hubs = $cities->whereIn('slug', self::HUBS);
-            $pairs = [];
-            foreach ($cities as $city) {
-                $near = $cities->where('id', '!=', $city->id)->sortBy(fn ($other) => self::km($city, $other))->take(self::NEAREST);
-                foreach ($near->concat($hubs)->unique('id') as $other) {
-                    if ($other->id !== $city->id) {
-                        $pairs[self::key($city->slug, $other->slug)] = true;
-                    }
+        // v2: kural 2026-12-25'te daraldı; eski (geniş) liste önbellekten okunmasın
+        return Cache::remember('city-pairs:indexed:v2', now()->addHour(), fn () => self::pairsFor(self::cities()));
+    }
+
+    /**
+     * Kuralın kendisi (önbelleksiz; testler de bunu kullanır): en yakın komşular + en yakın merkez + merkezler arası.
+     *
+     * @param  Collection<int, City>  $cities
+     * @return array<string, true>
+     */
+    public static function pairsFor(Collection $cities): array
+    {
+        $hubs = $cities->whereIn('slug', self::HUBS);
+        $pairs = [];
+        foreach ($cities as $city) {
+            $others = $cities->where('id', '!=', $city->id);
+            $near = $others->sortBy(fn ($other) => self::km($city, $other))->take(self::NEAREST);
+            $hub = $hubs->where('id', '!=', $city->id)->sortBy(fn ($other) => self::km($city, $other))->take(self::NEAREST_HUBS);
+            foreach ($near->concat($hub) as $other) {
+                $pairs[self::key($city->slug, $other->slug)] = true;
+            }
+        }
+        foreach ($hubs as $a) {
+            foreach ($hubs as $b) {
+                if ($a->id !== $b->id) {
+                    $pairs[self::key($a->slug, $b->slug)] = true;
                 }
             }
+        }
+        ksort($pairs);
 
-            return $pairs;
-        });
+        return $pairs;
     }
 
     public static function key(string $a, string $b): string

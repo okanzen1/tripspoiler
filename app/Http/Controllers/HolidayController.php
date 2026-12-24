@@ -112,6 +112,8 @@ class HolidayController extends Controller
             'name' => Holidays::name($found->code),
             'flag' => Holidays::flag($found->code),
             'year' => $year,
+            // Google'a yalnızca sitede şehri olan ülkeler (Holidays::isIndexed); diğerleri noindex, follow
+            'indexed' => Holidays::isIndexed($found, $year),
             'holidays' => $holidays,
             'weekends' => Holidays::longWeekends($found->code, $year),
             'next' => $next,

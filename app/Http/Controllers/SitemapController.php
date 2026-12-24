@@ -9,7 +9,6 @@ use DateTimeInterface;
 use Illuminate\Support\Facades\Cache;
 use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
 use Spatie\Sitemap\Sitemap;
-use Spatie\Sitemap\SitemapIndex;
 use Spatie\Sitemap\Tags\Url;
 
 /**
@@ -33,8 +32,11 @@ class SitemapController extends Controller
 
     public function index()
     {
-        $xml = Cache::remember('sitemap-index.xml', now()->addHour(), function () {
-            $index = SitemapIndex::create();
+        // v2: <lastmod> artık haritanın gerçek son değişikliği (eskiden her harita için oluşturulma anı yazılıyordu)
+        $xml = Cache::remember('sitemap-index:v2.xml', now()->addHour(), function () {
+            $e = fn ($v) => htmlspecialchars((string) $v, ENT_XML1 | ENT_QUOTES, 'UTF-8');
+            $out = '<?xml version="1.0" encoding="UTF-8"?>'."\n".'<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n";
+            $modified = [];
             foreach (array_intersect(self::INDEX_LOCALES, $this->locales()) as $locale) {
                 foreach (self::TYPES as $type) {
                     // Mağaza: yayında ürün yoksa haritada da yok
@@ -45,14 +47,44 @@ class SitemapController extends Controller
                     if ($type === 'holidays' && !\App\Support\Holidays::available()) {
                         continue;
                     }
-                    $index->add(url("/sitemaps/{$locale}-{$type}.xml"));
+                    $modified[$type] ??= self::lastModified($type);
+                    $out .= '  <sitemap><loc>'.$e(url("/sitemaps/{$locale}-{$type}.xml")).'</loc>'
+                        .($modified[$type] ? '<lastmod>'.$e($modified[$type]->toAtomString()).'</lastmod>' : '')
+                        .'</sitemap>'."\n";
                 }
             }
 
-            return $index->render();
+            return $out.'</sitemapindex>';
         });
 
         return $this->xml($xml);
+    }
+
+    /**
+     * Dizindeki <lastmod>: o haritadaki sayfaların en son değişme anı (her dilde aynı). Google bu tarihe bakıp haritayı
+     * yeniden okuyup okumayacağına karar verir; her saat "şimdi" yazmak tarihi anlamsız kılıyordu (Google güvenmeyi bırakır).
+     * Sayfaları kendi tarihini taşımayan haritalarda (sabit sayfalar, tatil, karşılaştırma) tarih yazılmaz: yanlış tarih
+     * vermektense hiç vermemek doğru (sitemaps.org'da isteğe bağlı).
+     */
+    public static function lastModified(string $type): ?\Illuminate\Support\Carbon
+    {
+        try {
+            $value = match ($type) {
+                'blog' => collect([
+                    Blog::published()->whereNotNull('slug')->max('updated_at'),
+                    Blog::published()->whereNotNull('slug')->max('published_at'),
+                ])->filter()->max(),
+                'activities' => Activity::visible()->whereNotNull('slug')->max('updated_at'),
+                'cities' => City::visible()->whereNotNull('slug')->max('updated_at'),
+                'attractions' => \App\Models\Attraction::visible()->max('updated_at'),
+                'shop' => \App\Models\ShopProduct::visible()->max('updated_at'),
+                default => null,
+            };
+        } catch (\Throwable) {
+            return null;
+        }
+
+        return $value ? \Illuminate\Support\Carbon::parse($value) : null;
     }
 
     public function show(string $locale, string $type)
@@ -183,7 +215,7 @@ class SitemapController extends Controller
         }
     }
 
-    /** Şehir karşılaştırma: giriş sayfası + seçilmiş çiftler (her şehrin en yakın 10'u + büyük merkezler; App\Support\CityPairs) */
+    /** Şehir karşılaştırma: giriş sayfası + seçilmiş çiftler (en yakın 3 komşu + en yakın merkez + merkezler arası; App\Support\CityPairs) */
     private function distance(\Closure $add): void
     {
         $add(route('distance.index', [], false), 0.6, Url::CHANGE_FREQUENCY_MONTHLY);
@@ -193,12 +225,12 @@ class SitemapController extends Controller
         }
     }
 
-    /** Tatil Takvimi: giriş sayfası + her ülkenin her yılı (/holidays/{ülke}/{yıl}) */
+    /** Tatil Takvimi: giriş sayfası + sitede şehri olan ülkelerin bu yılı ve sonrası (Holidays::isIndexed; diğerleri noindex) */
     private function holidays(\Closure $add): void
     {
         $add(route('holidays.index', [], false), 0.6, Url::CHANGE_FREQUENCY_MONTHLY);
         foreach (\App\Support\Holidays::countries() as $country) {
-            foreach ($country->years as $year) {
+            foreach (array_filter($country->years, fn ($year) => \App\Support\Holidays::isIndexed($country, $year)) as $year) {
                 $add(route('holidays.show', ['country' => $country->slug, 'year' => $year], false), 0.5, Url::CHANGE_FREQUENCY_MONTHLY);
             }
         }

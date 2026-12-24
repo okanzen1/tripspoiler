@@ -13,6 +13,10 @@
 
 @section('title', __('holidays.meta_title', ['country' => $name, 'year' => $year]) . ' | TripSpoiler')
 @section('meta_description', __('holidays.meta_description', ['country' => $name, 'year' => $year, 'count' => $count]))
+{{-- Google'a yalnızca sitede şehri olan ülkelerin sayfaları (App\Support\Holidays::isIndexed): diğerleri açılır ama dizine girmez --}}
+@if (!($indexed ?? true))
+    @section('robots', 'noindex, follow')
+@endif
 
 {{--
     Ülkenin tatil sayfası (/holidays/{ülke}/{yıl}): sıradaki tatil, yıl düğmeleri, tatil tablosu (tarih, gün, ad; tahmini ve

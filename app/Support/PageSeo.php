@@ -21,6 +21,22 @@ class PageSeo
         return self::get($key, 'meta_description') ?? $fallback;
     }
 
+    /**
+     * Sayfanın robots değeri. Adreste içerik parametresi varsa (?city=, ?type=, ?tag=, ?sort=, ?q=…) sayfa "noindex, follow":
+     * /weather?city=rome, /activities?city=…&type=pass, /blog?tag=… gibi sürümler ya ana sayfanın kopyası ya da süzülmüş
+     * hali; haritada yoklar ama iç bağlantılardan bulunuyorlar ve Google'ın az zamanını yiyorlardı (2026-12 denetimi).
+     * Bağlantıları izlenir (follow). İzleme parametreleri (utm_…, gclid…) zaten canonical'dan atıldığı için sayılmaz;
+     * ?page=N sayfalı listenin kendi sayfası (Google sayfalamayı noindex yapmamayı önerir).
+     */
+    public static function robots(string $fromView): string
+    {
+        $query = parse_url(Schema::stripTracking(request()->fullUrl()), PHP_URL_QUERY);
+        parse_str((string) $query, $params);
+        unset($params['page']);
+
+        return $params ? 'noindex, follow' : $fromView;
+    }
+
     private static function get(string $key, string $field): ?string
     {
         $locale = app()->getLocale();

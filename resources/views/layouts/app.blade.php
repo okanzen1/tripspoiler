@@ -41,7 +41,8 @@
 
     <title>{!! $pageTitle !!}</title>
     <meta name="description" content="{!! $pageDescription !!}" />
-    <meta name="robots" content="@yield('robots', 'index, follow, max-image-preview:large, max-snippet:-1')" />
+    {{-- Parametreli adres (?city=, ?type=, ?tag=…) her zaman noindex, follow: App\Support\PageSeo::robots --}}
+    <meta name="robots" content="{{ \App\Support\PageSeo::robots(trim($__env->yieldContent('robots', 'index, follow, max-image-preview:large, max-snippet:-1'))) }}" />
     <meta name="theme-color" content="#C62E2E" />
     <meta name="p:domain_verify" content="8b263291d9f5e7d042415fd68edaf422" />
     <meta name="yandex-verification" content="a7cedc75b9464208" />

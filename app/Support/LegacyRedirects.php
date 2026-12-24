@@ -16,6 +16,7 @@ use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
  *     hangi dilde yazılmış olursa olsun tanınır, aynı konudaki güncel sayfaya. Eşleşme yoksa gerçek 404 (eskiden liste
  *     sayfasına gidiliyordu: Google bunu "gizli 404" sayar). "pass", "airport" gibi her şehirde olan konular tek başına
  *     yetmez, şehir de tutmalı (Prag kartı adresi Singapur teleferiği yazısına gidiyordu, 2026-12 denetimi).
+ *  4) Eski WordPress RSS adresleri: ana akış blog akışına (301), yazı akışları 410 (feed()).
  * Google Search Console'daki "Bulunamadı (404)" sayfaları böylece değerini yeni sayfaya aktarır.
  */
 class LegacyRedirects
@@ -58,6 +59,11 @@ class LegacyRedirects
         }
 
         $locales = array_keys(LaravelLocalization::getSupportedLocales());
+
+        if ($feed = self::feed($path, $locales)) {
+            return $feed;
+        }
+
         if (!preg_match('#^/([a-z]{2})/(.+)$#u', $path, $m) || !in_array($m[1], $locales, true)) {
             return null;
         }
@@ -78,6 +84,27 @@ class LegacyRedirects
         $url = '/' . $locale . '/' . $section . '/' . $target->localSlug($locale);
 
         return $url === $path ? null : redirect()->to($url . $query, 301);
+    }
+
+    /**
+     * Eski WordPress sitesinin RSS adresleri (botlar hâlâ yokluyor, Search Console'da 404 yığını):
+     *  - sitenin ana akışı (/feed, /en/feed, /comments/feed, /feed/rss2, /rss…) → bu dildeki blog akışına (301),
+     *  - tek yazının / kategorinin akışı (/eski-yazi/feed, /category/x/feed…) → 410 (kalıcı olarak yok: Google tekrar sormaz).
+     *
+     * @param  list<string>  $locales
+     */
+    private static function feed(string $path, array $locales): ?\Symfony\Component\HttpFoundation\Response
+    {
+        if (preg_match('#^(?:/([a-z]{2}))?(?:/comments)?/(?:feed(?:/(?:rss2?|atom|rdf))?|rss2?|atom)$#', $path, $m)) {
+            $locale = !empty($m[1]) && in_array($m[1], $locales, true) ? $m[1] : 'en';
+
+            return redirect()->to(url("/{$locale}/blog/feed"), 301);
+        }
+        if (preg_match('#/feed(?:/(?:rss2?|atom|rdf))?$#', $path)) {
+            return response('410 Gone', 410, ['Content-Type' => 'text/plain; charset=UTF-8', 'X-Robots-Tag' => 'noindex']);
+        }
+
+        return null;
     }
 
     /** Panel kayıtları; zincirleme yönlendirme tek adıma indirilir */
