@@ -11,10 +11,13 @@ use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
 
 /**
  * /llms.txt (llmstxt.org): yapay zekâ asistanlarına sitenin ne olduğunu ve önemli sayfaları anlatan düz metin
- * (Markdown). Şehir rehberleri ve yazılar veritabanından gelir; bir saat önbellekte tutulur.
+ * (Markdown). Şehir rehberleri, yerler, şehir başına öne çıkan aktiviteler ve yazılar veritabanından gelir; bir saat önbellekte tutulur.
  */
 class LlmsController extends Controller
 {
+    /** llms.txt'de şehir başına gösterilen aktivite sayısı */
+    private const ACTIVITIES_PER_CITY = 5;
+
     public function index()
     {
         $text = Cache::remember('llms.txt', now()->addHour(), fn () => $this->build());
@@ -78,6 +81,34 @@ class LlmsController extends Controller
             foreach ($places as $place) {
                 $out[] = '- [' . self::line((string) $place->getTranslation('name', 'en', false)) . ', ' . $place->city?->name . '](' . $this->url(route('attractions.show', ['slug' => $place->slug], false)) . ')'
                     . (($s = self::line((string) $place->getTranslation('summary', 'en', false))) !== '' ? ': ' . \Illuminate\Support\Str::limit($s, 180) : '');
+            }
+        }
+
+        // Şehir başına en çok ilgi gören aktiviteler (öne çıkan → Wikipedia ilgisi → paneldeki sıra), kısa açıklamayla
+        $activities = \App\Models\Activity::visible()
+            ->select(['id', 'city_id', 'name', 'slug', 'slugs', 'meta_description', 'is_popular', 'wiki_views', 'sort_order'])
+            ->orderByDesc('is_popular')->orderByDesc('wiki_views')->orderBy('sort_order')->orderByDesc('id')
+            ->get()->groupBy('city_id')->map(fn ($rows) => $rows->take(self::ACTIVITIES_PER_CITY));
+        if ($activities->isNotEmpty()) {
+            $activityCities = City::whereIn('id', $activities->keys())->with('country')->orderBy('name')->get();
+            // kısa açıklaması (SEO açıklaması) boş olanlara açıklamanın başı: yalnızca seçilenler için okunur
+            $missing = $activities->flatten()->filter(fn ($a) => self::line((string) $a->getTranslation('meta_description', 'en', false)) === '')->pluck('id');
+            $descriptions = $missing->isEmpty() ? collect() : \App\Models\Activity::whereIn('id', $missing)->get(['id', 'description'])->keyBy('id');
+            $out[] = '';
+            $out[] = '## Things to do by city (top tours, tickets and experiences)';
+            foreach ($activityCities as $city) {
+                $out[] = '';
+                $out[] = '### [Things to do in ' . $city->name . ($city->country ? ', ' . $city->country->name : '') . '](' . $this->url(route('activities.city', ['city' => $city->slug], false)) . ')';
+                $out[] = '';
+                foreach ($activities->get($city->id) as $activity) {
+                    $name = self::line((string) $activity->getTranslation('name', 'en', false));
+                    if ($name === '' || !$activity->slug) {
+                        continue;
+                    }
+                    $about = self::line((string) $activity->getTranslation('meta_description', 'en', false))
+                        ?: self::line((string) $descriptions->get($activity->id)?->getTranslation('description', 'en', false));
+                    $out[] = '- [' . $name . '](' . $this->url(route('activities.show', ['slug' => $activity->localSlug('en')], false)) . ')' . ($about !== '' ? ': ' . Str::limit($about, 160) : '');
+                }
             }
         }
 
