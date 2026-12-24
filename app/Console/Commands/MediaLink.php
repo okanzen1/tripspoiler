@@ -113,7 +113,7 @@ class MediaLink extends Command
                 return null;
             }
             // Hedefi yok olmuş bağlantı (ör. panel taşındı): yalnızca bağlantının kendisi kaldırılır, veri silinmez
-            if (!@unlink($link)) {
+            if (!function_exists('unlink') || !@unlink($link)) {
                 $this->error('Kırık public/media bağlantısı kaldırılamadı.');
 
                 return null;
@@ -125,7 +125,9 @@ class MediaLink extends Command
             return null;
         }
 
-        if (!@symlink($root, $link) || realpath($link) !== $root) {
+        // Hostinger gibi paylaşımlı sunucularda symlink() PHP'de kapalı olabilir (disable_functions): çağırmak
+        // "undefined function" hatasıyla komutu çökertir; kapalıysa elle kurma adımı yazılır, resimler panel adresinde kalır
+        if (!function_exists('symlink') || !@symlink($root, $link) || realpath($link) !== $root) {
             $this->error('public/media bağlantısı kurulamadı (sunucu izin vermedi).');
             $this->line(self::symlinkHelp($root, $link));
 
@@ -202,8 +204,12 @@ class MediaLink extends Command
     /** Sunucu PHP'nin bağlantı kurmasına izin vermezse: hPanel'de bir kerelik zamanlanmış görev */
     public static function symlinkHelp(string $root, string $link): string
     {
-        return "\nNE YAPMALI (tek adım): hPanel › Gelişmiş › Cron Jobs › \"Özel\" seçin, her dakika çalışacak şekilde şu komutu ekleyin\n"
-            . "(bağlantı varsa hiçbir şey yapmaz; bir saat sonra silebilirsiniz):\n"
-            . '   [ -e ' . escapeshellarg($link) . ' ] || [ -L ' . escapeshellarg($link) . ' ] || ln -s ' . escapeshellarg($root) . ' ' . escapeshellarg($link);
+        // escapeshellarg da sunucuda kapalı olabilir: tırnaklama elle
+        $q = fn (string $s) => "'" . str_replace("'", "'\\''", $s) . "'";
+
+        return "\nNE YAPMALI (tek adım): SSH'de ya da hPanel › Gelişmiş › Cron Jobs › \"Özel\" ile (her dakika; bir saat sonra silin) şu komutu çalıştırın\n"
+            . "(bağlantı varsa hiçbir şey yapmaz):\n"
+            . '   [ -e ' . $q($link) . ' ] || [ -L ' . $q($link) . ' ] || ln -s ' . $q($root) . ' ' . $q($link);
     }
+
 }
