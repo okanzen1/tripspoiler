@@ -124,6 +124,9 @@
                 <template x-if="results.length">
                     <div class="space-y-3" x-transition:enter="transition duration-500 ease-out delay-100"
                         x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" x-show="true">
+                        <template x-if="correctedNote()">
+                            <p class="px-3 pt-1 text-[13px] text-slate-500">{!! str_replace(':q', '<strong class="text-slate-900" x-text="correctedNote()"></strong>', e(__('search-modal.showing_for'))) !!}</p>
+                        </template>
                         <template x-for="group in groups()" :key="group.type">
                             <div>
                                 <p class="px-3 pb-1 pt-2 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400" x-text="labels[group.type]"></p>
@@ -149,6 +152,12 @@
                                 </template>
                             </div>
                         </template>
+                        {{-- tam sonuç sayfası: kutuda türe göre ilk birkaç sonuç var, hepsi orada --}}
+                        <a :href="resultsUrl()" x-show="total > results.length"
+                            class="mx-1 flex items-center justify-center gap-2 rounded-2xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#C62E2E]">
+                            <span x-text="@js(__('search-modal.see_all', ['count' => '__N__'])).replace('__N__', total)"></span>
+                            <svg class="size-4 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                        </a>
                     </div>
                 </template>
 
@@ -234,15 +243,23 @@
                     loading: false,
                     ticket: 0,
                     active: 0,
+                    // tam sonuç sayfası için (Enter, "Tüm sonuçlar"); yazım düzeltmesi notu
+                    total: 0,
+                    allUrl: '',
+                    corrected: null,
+                    // ok tuşlarıyla bir satır seçildiyse Enter o satırı açar; seçilmediyse tam sonuç sayfasını
+                    navigated: false,
 
                     labels: {
                         city: @json(__('search-modal.group_cities')),
+                        attraction: @json(__('search-modal.group_places')),
                         activity: @json(__('search-modal.group_activities')),
                         blog: @json(__('search-modal.group_guides')),
                     },
 
                     icons: {
                         city: '<svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 10h.01M15 10h.01M9 14h.01M15 14h.01"/></svg>',
+                        attraction: '<svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
                         activity: '<svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v1.5a2.5 2.5 0 0 0 0 5V16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1.5a2.5 2.5 0 0 0 0-5z"/></svg>',
                         blog: '<svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h6M8 11h4"/></svg>',
                     },
@@ -294,7 +311,7 @@
                     // Sonuçlar tür sırasına göre gruplanır; klavye için her satıra sıra numarası verilir
                     groups() {
                         let index = 0
-                        return ['city', 'activity', 'blog']
+                        return ['city', 'attraction', 'activity', 'blog']
                             .map(type => ({ type, items: this.results.filter(r => r.type === type) }))
                             .filter(group => group.items.length)
                             .map(group => ({ ...group, items: group.items.map(item => ({ ...item, index: index++ })) }))
@@ -318,13 +335,28 @@
                     move(step) {
                         const count = this.results.length
                         if (!count) return
+                        this.navigated = true
                         this.active = (this.active + step + count) % count
                         this.$nextTick(() => this.$refs.list.querySelector(`[data-index="${this.active}"]`)?.scrollIntoView({ block: 'nearest' }))
                     },
 
                     go() {
                         const item = this.ordered()[this.active]
-                        if (item) window.location.href = item.url
+                        if (this.navigated && item) {
+                            window.location.href = item.url
+                        } else if (this.ready()) {
+                            window.location.href = this.resultsUrl()
+                        }
+                    },
+
+                    resultsUrl() {
+                        return this.allUrl || `{{ route('search.results') }}?q=${encodeURIComponent(this.query.trim())}`
+                    },
+
+                    // düzeltilmiş arama aranan şeyden farklıysa "… için sonuçlar" notu
+                    correctedNote() {
+                        const flat = (t) => String(t || '').toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i').replace(/\s+/g, ' ').trim()
+                        return this.corrected && flat(this.corrected) !== flat(this.query) ? this.corrected : null
                     },
 
                     // Aranan kelimeleri vurgular (metin önce kaçışlanır)
@@ -359,10 +391,14 @@
 
                             if (ticket === this.ticket) {
                                 this.results = data.search ?? []
+                                this.total = data.total ?? this.results.length
+                                this.allUrl = data.all_url ?? ''
+                                this.corrected = data.corrected ?? null
                                 this.active = 0
+                                this.navigated = false
                             }
                         } catch (e) {
-                            if (ticket === this.ticket) this.results = []
+                            if (ticket === this.ticket) { this.results = []; this.total = 0 }
                         } finally {
                             if (ticket === this.ticket) this.loading = false
                         }

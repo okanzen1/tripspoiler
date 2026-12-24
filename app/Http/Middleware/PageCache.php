@@ -83,7 +83,7 @@ class PageCache
     }
 
     /** Çalışan kodun sürümü (git commit); .git yoksa boş */
-    private static function commit(): string
+    public static function commit(): string
     {
         static $commit = null;
         if ($commit !== null) {

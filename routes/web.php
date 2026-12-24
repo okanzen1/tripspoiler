@@ -146,6 +146,11 @@ Route::group(
             ->name('search')
             ->middleware('throttle:90,1');
 
+        // tam sonuç sayfası (Enter / "Tüm sonuçlar"); Google'a kapalı
+        Route::get('/search/results', [SearchController::class, 'results'])
+            ->name('search.results')
+            ->middleware('throttle:60,1');
+
 
         /*
     |--------------------------------------------------------------------------
