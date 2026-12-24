@@ -7,7 +7,8 @@
     Bağlantı metni doğal ve açıklayıcı ("İspanya resmi tatilleri"): Google'ın bağlantı kurallarına uygun, gizli bağlantı yok.
 --}}
 @php
-    $config ??= \App\Support\Embed::box($type, $values, $indexed ?? null);
+    // @include üst sayfanın değişkenlerini de taşır: tatil sayfasının kendi $indexed'i (true/false) buraya liste sanılmasın
+    $config ??= \App\Support\Embed::box($type, $values, is_array($indexed ?? null) ? $indexed : null);
     $choices ??= [];
     $bare ??= false;
     foreach ($choices as $part => $list) {
