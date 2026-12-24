@@ -22,6 +22,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Resimler ana alan adından (tripspoiler.com/media/…) — yalnızca media:link bağlantıyı kurup doğruladıysa;
+        // yoksa panel adresleri (admin.tripspoiler.com/storage/media/…) aynen kalır. Ayrıntı: App\Support\MainDomainMedia
+        \App\Support\MainDomainMedia::apply();
+
         // Gizlilik: ziyaretçi oturumlarına IP / tarayıcı yazılmaz (App\Support\PrivateSessionHandler)
         \Illuminate\Support\Facades\Session::extend('database', fn ($app) => new \App\Support\PrivateSessionHandler(
             $app['db']->connection($app['config']['session.connection']), $app['config']['session.table'], $app['config']['session.lifetime'], $app,

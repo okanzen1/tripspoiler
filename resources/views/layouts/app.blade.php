@@ -83,8 +83,10 @@
     <meta name="twitter:image" content="{!! $ogImage !!}" />
     @stack('meta')
 
-    {{-- Bağlantıyı önceden aç: resimler panel sunucusundan gelir --}}
+    {{-- Bağlantıyı önceden aç: resimler panel sunucusundan gelir (ana alan adından veriliyorsa gerek yok: App\Support\MainDomainMedia) --}}
+    @if (\App\Support\MainDomainMedia::baseUrl() === null)
     <link rel="preconnect" href="https://admin.tripspoiler.com">
+    @endif
     {{-- Yazı tipi (Latin) CSS okunmadan inmeye başlasın; sayfanın en büyük görseli (ör. anasayfa kapağı) de --}}
     <link rel="preload" href="/fonts/jakarta-latin-v5.woff2" as="font" type="font/woff2" crossorigin>
     @stack('preload')
