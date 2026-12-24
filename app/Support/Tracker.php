@@ -81,6 +81,17 @@ class Tracker
         return $list !== '' && in_array($request->ip(), array_map('trim', explode(',', $list)), true);
     }
 
+    /**
+     * Meta (Facebook / Instagram) ağı: paylaşılan bağlantıyı kontrol eden robotlar sıradan Chrome kimliğiyle gelir
+     * (ör. 2a03:2880:… "m.facebook.com"dan, ziyaretçi sayısını şişirip tıklama oranını düşürüyordu). Gerçek kişiler bu ağdan gezmez.
+     */
+    private const META_NETWORKS = ['2a03:2880::/32', '31.13.24.0/21', '31.13.64.0/18', '66.220.144.0/20', '69.63.176.0/20', '69.171.224.0/19', '173.252.64.0/18', '57.141.0.0/16'];
+
+    public static function isMetaNetwork(?string $ip): bool
+    {
+        return $ip !== null && $ip !== '' && \Symfony\Component\HttpFoundation\IpUtils::checkIp($ip, self::META_NETWORKS);
+    }
+
     public static function isBot(Request $request): bool
     {
         $agent = (string) $request->userAgent();
@@ -88,6 +99,7 @@ class Tracker
         return self::isIgnoredIp($request)
             || $agent === ''
             || preg_match(self::BOTS, $agent) === 1
+            || self::isMetaNetwork(self::ip($request))
             || !$request->hasHeader('Accept-Language'); // gerçek tarayıcılar her zaman gönderir
     }
 
