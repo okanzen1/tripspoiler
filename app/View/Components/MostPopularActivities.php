@@ -35,6 +35,14 @@ class MostPopularActivities extends Component
         return $this->activities ??= $this->loadActivities();
     }
 
+    /** Bileşen dışından (ör. seo:link-graph) aynı liste; Blade'e değişken olarak verilmez ($except) */
+    public function items(): \Illuminate\Support\Collection
+    {
+        return collect($this->activities());
+    }
+
+    protected $except = ['items'];
+
     private function loadActivities()
     {
         $locale = app()->getLocale();

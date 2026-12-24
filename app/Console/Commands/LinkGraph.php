@@ -297,8 +297,8 @@ class LinkGraph extends Command
             } elseif ($section === 'popular') {
                 // ilk 8 kart sayfayla gelir, kalanı tarayıcıda çizilir
                 $list = $activity
-                    ? (new MostPopularActivities('similar', $activity->id, 12, $activity->city_id, $activity->id, false))->activities()
-                    : ($cityId ? (new MostPopularActivities('city', $cityId, 12, $cityId))->activities() : collect());
+                    ? (new MostPopularActivities('similar', $activity->id, 12, $activity->city_id, $activity->id, false))->items()
+                    : ($cityId ? (new MostPopularActivities('city', $cityId, 12, $cityId))->items() : collect());
                 $this->links($from, self::actKeys(collect($list)->take(8)));
             } elseif ($section === 'blog' && SiteSections::enabled('blog')) {
                 $blogs = $activity ? (new MostPopularBlog($activity->city_id, $activity->id))->blogs() : ($cityId ? (new MostPopularBlog($cityId))->blogs() : collect());
