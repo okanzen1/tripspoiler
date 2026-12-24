@@ -290,6 +290,8 @@
             </div>
         </section>
 
+        @include('embed.box', ['type' => 'time', 'values' => ['city' => [$city->slug, $city->name]]])
+
         {{-- SİTEDEKİ ŞEHİRLERİN SAATLERİ --}}
         @if ($cities->count() > 1)
             <section class="bg-slate-50 py-14 md:py-20" x-data="{ q: '', country: '' }">
