@@ -31,7 +31,8 @@
         default => __('most-popular-activities.category_product'),
     };
     $partnerLogo = $activity->partner?->logo_path ? $activity->partner->logoUrl() : null;
-    $plainDescription = trim(strip_tags((string) $activity->description));
+    // düz metin: bloklar arasına boşluk ("…three days.Why we like itUnlimited…" bitişik çıkmasın)
+    $plainDescription = trim(preg_replace('/\s+/u', ' ', strip_tags(preg_replace('/<\/(p|li|h[1-6]|div|ul|ol|tr|td|th|blockquote)>|<br\s*\/?>/i', '$0 ', (string) $activity->description))));
 
     // Bilgi kartları: sadece bilinenler
     $facts = array_values(array_filter([
@@ -51,28 +52,36 @@
         default => ['col-span-2 row-span-2', '', '', '', ''],
     };
 
-    // TouristAttraction: aktivite (fiyat bilgisi partnerde olduğu için Offer/Product verilmez; uydurma fiyat
-    // Google'da "yanıltıcı yapısal veri" sayılır). Şehir ve ülke containedInPlace ile bağlanır.
+    // TouristTrip: aktivite bir deneyim (bilet, tur, şehir kartı); yer (TouristAttraction) değil. Product kullanılmaz:
+    // Google Product için fiyat (Offer) ister, fiyat partnerde olduğu için yazılmaz (uydurma fiyat "yanıltıcı yapısal veri"
+    // sayılır) ve fiyatsız Product Search Console'da hata verir. Bağlı yerler "about" ve "itinerary" ile; yer yoksa
+    // itinerary şehrin kendisi.
     $pageUrl = \App\Support\Schema::canonical();
+    $cityPlace = array_filter([
+        '@type' => 'City',
+        'name' => $city->name,
+        'url' => route('cities.show', $city->slug),
+        'containedInPlace' => $city->country ? ['@type' => 'Country', 'name' => $city->country->name] : null,
+        'geo' => $city->latitude && $city->longitude
+            ? ['@type' => 'GeoCoordinates', 'latitude' => (float) $city->latitude, 'longitude' => (float) $city->longitude]
+            : null,
+    ]);
+    $places = $activity->attractions()->get()->map(fn ($place) => array_filter([
+        '@type' => 'TouristAttraction',
+        'name' => $place->getTranslation('name', $locale),
+        'url' => route('attractions.show', ['slug' => $place->slug]),
+    ]))->values()->all();
     $activitySchema = [
         '@context' => 'https://schema.org',
-        '@type' => 'TouristAttraction',
-        '@id' => $pageUrl . '#attraction',
+        '@type' => 'TouristTrip',
+        '@id' => $pageUrl . '#trip',
         'name' => $name,
         'description' => Str::limit($plainDescription, 300) ?: null,
         'image' => $imageUrls ?: [asset('images/all-activities-cover.webp')],
         'url' => $pageUrl,
-        'isAccessibleForFree' => false,
-        'containedInPlace' => array_filter([
-            '@type' => 'City',
-            'name' => $city->name,
-            'url' => route('cities.show', $city->slug),
-            'containedInPlace' => $city->country ? ['@type' => 'Country', 'name' => $city->country->name] : null,
-        ]),
-        'address' => array_filter(['@type' => 'PostalAddress', 'addressLocality' => $city->name, 'addressCountry' => $city->country?->code ?: $city->country?->name]),
-        'geo' => $city->latitude && $city->longitude
-            ? ['@type' => 'GeoCoordinates', 'latitude' => (float) $city->latitude, 'longitude' => (float) $city->longitude]
-            : null,
+        'itinerary' => $places ? ['@type' => 'ItemList', 'itemListElement' => collect($places)->map(fn ($p, $i) => ['@type' => 'ListItem', 'position' => $i + 1, 'item' => $p])->all()] : $cityPlace,
+        'about' => $places ?: null,
+        'provider' => $activity->partner ? ['@type' => 'Organization', 'name' => $activity->partner->name] : null,
         'subjectOf' => ['@type' => 'WebPage', '@id' => $pageUrl, 'isPartOf' => ['@id' => \App\Support\Schema::websiteId()], 'publisher' => \App\Support\Schema::organizationRef()],
     ];
     // Onaylı yorumlardan puan özeti (yıldız ve yorum sayısı)
