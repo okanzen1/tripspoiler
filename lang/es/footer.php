@@ -23,6 +23,7 @@ return [
     'time' => 'Hora local',
     'holidays' => 'Festivos',
     'distance' => 'Distancia y hora',
+    'widgets' => 'Widgets gratuitos',
     'affiliate' => 'TripSpoiler es gratuito. Cuando reservas a través de nuestros enlaces, podemos recibir una comisión del socio. El precio no cambia para ti y no influye en nuestras recomendaciones.',
   'plan' => 'Planifica tu viaje',
 ];

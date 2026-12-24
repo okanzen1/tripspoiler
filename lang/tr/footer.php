@@ -23,6 +23,7 @@ return [
     'time' => 'Yerel saat',
     'holidays' => 'Tatil takvimi',
     'distance' => 'Uzaklık ve saat farkı',
+    'widgets' => 'Ücretsiz araçlar (widget)',
     'affiliate' => 'TripSpoiler ücretsizdir. Bağlantılarımız üzerinden rezervasyon yaptığınızda iş ortağından komisyon alabiliriz. Fiyat sizin için değişmez ve önerilerimizi etkilemez.',
   'plan' => 'Gezini planla',
 ];

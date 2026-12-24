@@ -20,6 +20,7 @@
             ...(\App\Support\Holidays::available() ? [[__('footer.holidays'), route('holidays.index'), 'holidays.*']] : []),
             [__('footer.distance'), route('distance.index'), 'distance.*'],
             [__('footer.rates'), route('rates'), 'rates'],
+            [__('footer.widgets'), route('widgets'), 'widgets'],
             [__('footer.privacy'), route('privacy'), 'privacy'],
         ],
     ];
