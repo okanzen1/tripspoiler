@@ -23,14 +23,8 @@
         {{-- NAV --}}
         <nav class="hidden xl:flex flex-1 items-center justify-center gap-8 text-[15px] font-semibold text-slate-700 group-data-[transparent=true]:text-white">
 
-            {{-- Oteller açıkken "Anasayfa" kalkar (logo zaten anasayfaya götürür): Aktiviteler başta, Oteller hemen yanında --}}
+            {{-- "Anasayfa" yok (logo zaten anasayfaya götürür): Aktiviteler başta; Oteller açıksa hemen yanında --}}
             @php $hotelsOpen = \App\Support\TravelLinks::available('hotel'); @endphp
-            @unless ($hotelsOpen)
-            <a href="{{ route('home') }}"
-                class="{{ request()->routeIs('home') ? 'text-[#C62E2E] group-data-[transparent=true]:text-[#FF6B6E]' : 'hover:text-[#C62E2E] group-data-[transparent=true]:hover:text-[#FF6B6E]' }}">
-                {{ __('navbar.home') }}
-            </a>
-            @endunless
 
             {{-- Aktiviteler: boşken çerçeveli hap, üstüne gelince kırmızı çerçeve, seçiliyken kırmızı dolu --}}
             <a href="{{ route('activities.index') }}"
