@@ -31,3 +31,8 @@ Illuminate\Support\Facades\Schedule::command('cache:prune-files')->dailyAt('04:4
 // Gömülü araçların kullanıldığı siteler (App\Support\EmbedUsage): istekler tampon dosyaya satır yazar, bu komut 10 dakikada bir
 // sırayla günlük toplamlara işler (en fazla 50.000 satır). Tablolar panelde; yoksa tampon saklanır. Diğer işlerle çakışmasın diye 3, 13, 23…
 Illuminate\Support\Facades\Schedule::command('embeds:aggregate')->cron('3-59/10 * * * *')->withoutOverlapping(10);
+
+// Robot ziyaretleri (Googlebot, GPTBot…; App\Support\BotTraffic): istekler tampon dosyaya satır yazar, bu komut 10 dakikada bir
+// günlük / saatlik toplamlara işler, Googlebot / Bingbot'u DNS'ten doğrular (panel › Analitik › Robotlar ve › Yapay zekâ).
+// Tablolar panelde; yoksa tampon saklanır. embeds:aggregate (3, 13…) ve page-cache:warm (5, 15…) ile çakışmasın diye 7, 17, 27…
+Illuminate\Support\Facades\Schedule::command('bots:aggregate')->cron('7-59/10 * * * *')->withoutOverlapping(10);

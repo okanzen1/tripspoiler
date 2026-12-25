@@ -45,8 +45,8 @@ class Tracker
 
     /**
      * Yapay zekâ tarayıcıları (sayfayı okuyan bot) → panelde görünen ad. Sıra önemli: ilk eşleşen kazanır.
-     * Bunlar JavaScript çalıştırmadığı için ziyaret sayılmaz; sunucu tarafında ai_crawler_hits'e günlük toplam olarak
-     * yazılır (App\Http\Middleware\RecordAiCrawlers, panel › Analitik › Yapay zekâ).
+     * Bunlar JavaScript çalıştırmadığı için ziyaret sayılmaz; sunucu tarafında tampona yazılır, bots:aggregate ai_crawler_hits'e
+     * günlük toplam olarak işler (App\Http\Middleware\RecordBotTraffic, panel › Analitik › Yapay zekâ).
      * Not: "Google-Extended" ve "Applebot-Extended" ayrı tarayıcı değil, robots.txt izin adı; okuma Googlebot / Applebot ile olur.
      */
     public const AI_BOTS = [
@@ -97,13 +97,6 @@ class Tracker
         }
 
         return null;
-    }
-
-    /** ai_crawler_hits tablosu var mı (panelde migrate yapılınca gelir). Yoksa tarayıcılar yazılmaz, site eskisi gibi çalışır */
-    public static function aiCrawlersReady(): bool
-    {
-        return once(fn () => (bool) rescue(fn () => \Illuminate\Support\Facades\Cache::remember('track:ai-crawlers-ready', 600,
-            fn () => \Illuminate\Support\Facades\Schema::hasTable('ai_crawler_hits') ? 1 : 0), 0, false));
     }
 
     /**
@@ -209,6 +202,7 @@ class Tracker
         return self::isIgnoredIp($request)
             || $agent === ''
             || preg_match(self::BOTS, $agent) === 1
+            || BotTraffic::classify($agent) !== null // panel › Robotlar'da görünen her robot burada da robot
             || self::isMetaNetwork(self::ip($request))
             || !$request->hasHeader('Accept-Language'); // gerçek tarayıcılar her zaman gönderir
     }
