@@ -10,6 +10,9 @@ Artisan::command('inspire', function () {
 // IP → ülke/şehir veritabanı (DB-IP Lite) her ayın 3'ünde yenilenir (canlıda cron: * * * * * php artisan schedule:run)
 Illuminate\Support\Facades\Schedule::command('geoip:update')->monthlyOn(3, '05:00')->withoutOverlapping();
 
+// Ziyaretlerin geldiği ağ (ev interneti mi, sunucu mu): panel robotları bununla ayırır (App\Console\Commands\VisitsNetwork)
+Illuminate\Support\Facades\Schedule::command('visits:network')->cron('4-59/5 * * * *')->withoutOverlapping(10);
+
 // Resimler ana alan adından (tripspoiler.com/media/…, Google Görseller ana siteyi kaynak göstersin): panelin resim klasörüne
 // public/media bağlantısını kurar, günde bir internetten doğrular; doğrulanmazsa site panel adreslerinde kalır (App\Support\MainDomainMedia)
 Illuminate\Support\Facades\Schedule::command('media:link')->hourlyAt(52)->withoutOverlapping(10);

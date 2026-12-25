@@ -50,6 +50,7 @@ if (document.prerendering) {
 window.addEventListener('pageshow', (event) => event.persisted && view());
 
 function click(event) {
+    if (!event.isTrusted) return; // betiğin ürettiği tıklama (robot) sayılmaz
     if (event.type === 'auxclick' && event.button !== 1) return; // sadece orta tık (yeni sekme)
     const link = event.target.closest?.('a[href]');
     if (!link) return;

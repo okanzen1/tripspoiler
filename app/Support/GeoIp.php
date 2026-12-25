@@ -13,6 +13,11 @@ class GeoIp
 {
     public const PATH = 'app/geoip/dbip-city-lite.mmdb';
 
+    /** IP → ağ sahibi (Amazon, Türk Telekom…); panel sunucudan gelen robotları bununla ayırır */
+    public const ASN_PATH = 'app/geoip/dbip-asn-lite.mmdb';
+
+    private static ?Reader $asnReader = null;
+
     private static ?Reader $reader = null;
 
     private static bool $missing = false;
@@ -37,6 +42,30 @@ class GeoIp
             'country' => preg_match('/^[A-Z]{2}$/', $country) ? $country : null,
             'city' => isset($record['city']['names']['en']) ? mb_substr($record['city']['names']['en'], 0, 80) : null,
         ];
+    }
+
+    /**
+     * @return array{asn: int, network: ?string}|null null: veritabanı yok; asn 0: ağ bilinmiyor
+     */
+    public static function network(?string $ip): ?array
+    {
+        $path = storage_path(self::ASN_PATH);
+        if (!self::$asnReader && !is_file($path)) {
+            return null;
+        }
+        $unknown = ['asn' => 0, 'network' => null];
+        if (!$ip || !filter_var($ip, FILTER_VALIDATE_IP)) {
+            return $unknown;
+        }
+        self::$asnReader ??= new Reader($path);
+        try {
+            $record = self::$asnReader->get($ip);
+        } catch (\Throwable) {
+            return $unknown;
+        }
+        $name = trim((string) ($record['autonomous_system_organization'] ?? ''));
+
+        return ['asn' => (int) ($record['autonomous_system_number'] ?? 0), 'network' => $name !== '' ? mb_substr($name, 0, 120) : null];
     }
 
     private static function reader(): ?Reader
