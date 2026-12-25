@@ -20,6 +20,8 @@ return [
     'search' => 'Hotels suchen…',
     'reviews' => ':count Bewertungen',
     'more_text' => 'Alle Hotels und Apartments in :city',
+    'firms_title' => 'Wo möchtest du dein Hotel buchen?',
+    'firms_text' => 'Wähle eine Buchungsseite und sieh dir alle Hotels und Apartments in :city an.',
     'how_1' => 'Hotel auswählen und Gästebewertung ansehen',
     'how_2' => 'Anklicken und zu unserem Buchungspartner wechseln',
     'how_3' => 'Reisedaten wählen, dort buchen und bezahlen',

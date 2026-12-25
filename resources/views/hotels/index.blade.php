@@ -149,7 +149,7 @@
                     });
                 },
                 norm(t) { return String(t).toLocaleLowerCase('tr').replace(/ı/g, 'i').normalize('NFD').replace(/[̀-ͯ]/g, '') },
-                // Kartlar ortağın canlı listesinden (kaydedilmez); gelmezse yalnızca sondaki kart kalır
+                // Kartlar ortağın canlı listesinden (kaydedilmez); gelmezse yalnızca alttaki firma kaydırıcısı kalır
                 async load() {
                     try {
                         const r = await fetch(@js($city ? route('hotels.list', ['city' => $city->slug]) : ''), { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
@@ -160,11 +160,10 @@
                     this.$nextTick(() => { this.loading = false; this.$nextTick(() => this.reveal()) });
                 },
                 match(el) {
-                    if ('extra' in el.dataset) return true;
                     const words = this.norm(this.q).split(/\s+/).filter(Boolean);
                     return (this.type === 'all' || el.dataset.type === this.type) && words.every(w => el.dataset.search.includes(w));
                 },
-                get shown() { return [...this.$refs.grid.children].filter(el => !('extra' in el.dataset) && this.match(el)).length },
+                get shown() { return [...this.$refs.grid.children].filter(el => this.match(el)).length },
             }">
             <div class="mx-auto max-w-7xl px-4">
 
@@ -206,7 +205,7 @@
                         <span x-show="loading" x-cloak class="acts-progress pointer-events-none absolute inset-x-0 bottom-0 h-[3px]"></span>
                     </div>
                     {{-- sonuç sayısı gösterilmiyor (kullanıcı isteği: "22 aktivite" gibi sayılar yok); sadece yükleniyor noktaları --}}
-                    <p class="mt-5 flex h-5 items-center text-sm text-slate-500">
+                    <p x-show="!failed" class="mt-5 flex h-5 items-center text-sm text-slate-500">
                         <span x-show="loading" x-cloak class="inline-flex gap-1" aria-hidden="true">
                             <span class="acts-dot size-1.5 rounded-full bg-[#C62E2E]"></span><span class="acts-dot size-1.5 rounded-full bg-[#C62E2E] [animation-delay:.15s]"></span><span class="acts-dot size-1.5 rounded-full bg-[#C62E2E] [animation-delay:.3s]"></span>
                         </span>
@@ -228,12 +227,42 @@
                     </ul>
 
                     {{-- KARTLAR: telefonda blog listesi gibi iki sütun (resim + başlık), tablet ve üstünde beyaz kart --}}
-                    <ul x-ref="grid" x-show="!loading" class="mt-4 grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
-                        {{-- otel kartları buraya gelir (hotels/cards); sonda şehrin bütün otelleri: site site kart (hep kalır, liste gelmese de) --}}
-                        @foreach (\App\Support\TravelLinks::hotelCards($city) as $card)
-                            <li data-extra class="h-full">
+                    <ul x-ref="grid" x-show="!loading && !failed" class="mt-4 grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
+                        {{-- otel kartları buraya gelir (hotels/cards) --}}
+                    </ul>
+
+                    <div x-show="!loading && !failed && shown === 0" x-cloak class="mx-auto mt-6 max-w-md rounded-3xl bg-white p-8 text-center ring-1 ring-slate-200">
+                        <p class="font-bold text-slate-900">{{ __('activities-page.no_results_hint') }}</p>
+                    </div>
+
+                    {{-- FİRMALAR: şehrin bütün otelleri, site site kart; yana kayar (hep kalır, otel listesi gelse de gelmese de) --}}
+                    @if ($firmCards = \App\Support\TravelLinks::hotelCards($city))
+                        <div x-show="!loading" class="mt-4" x-data="{
+                                atStart: true, atEnd: true,
+                                update() { const s = this.$refs.firms; const x = Math.abs(s.scrollLeft); this.atStart = x < 8; this.atEnd = x + s.clientWidth >= s.scrollWidth - 8 },
+                                go(dir) { const s = this.$refs.firms; const rtl = getComputedStyle(s).direction === 'rtl';
+                                    s.scrollBy({ left: (s.querySelector('li').offsetWidth + 16) * 2 * dir * (rtl ? -1 : 1), behavior: 'smooth' }) },
+                            }" x-init="new ResizeObserver(() => update()).observe($refs.firms)">
+                            <div class="flex items-end justify-between gap-5">
+                                <div class="min-w-0">
+                                    <p class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-[#C62E2E]"><span class="h-px w-6 bg-[#C62E2E]"></span>{{ __('hotels.title_city', ['city' => $city->name]) }}</p>
+                                    <h2 class="mt-3 text-2xl font-extrabold leading-[1.08] tracking-[-0.025em] text-slate-900 sm:text-4xl">{{ __('hotels.firms_title') }}</h2>
+                                    <p class="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">{{ __('hotels.firms_text', ['city' => $city->name]) }}</p>
+                                </div>
+                                <div class="hidden shrink-0 gap-2 md:flex" x-show="!(atStart && atEnd)">
+                                    @foreach ([-1 => ['prev', 'M15 18l-6-6 6-6'], 1 => ['next', 'M9 6l6 6-6 6']] as $dir => [$label, $path])
+                                        <button type="button" @click="go({{ $dir }})" :disabled="{{ $dir < 0 ? 'atStart' : 'atEnd' }}" aria-label="{{ __('most-popular-activities.' . $label) }}"
+                                            class="grid size-11 place-items-center rounded-full bg-white text-slate-900 shadow-sm ring-1 ring-slate-200 transition hover:bg-slate-900 hover:text-white hover:ring-slate-900 disabled:pointer-events-none disabled:opacity-35">
+                                            <svg class="size-4 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $path }}" /></svg>
+                                        </button>
+                                    @endforeach
+                                </div>
+                            </div>
+                            <ul x-ref="firms" @scroll.debounce.50ms="update()" class="-mx-2 flex snap-x snap-mandatory scroll-px-2 gap-3 overflow-x-auto mt-4 px-2 pb-8 pt-3 [scrollbar-width:none] sm:gap-4 [&::-webkit-scrollbar]:hidden">
+                        @foreach ($firmCards as $card)
+                            <li class="w-[9.75rem] shrink-0 snap-start sm:w-56">
                                 <a href="{{ $card['url'] }}" target="_blank" rel="nofollow sponsored noopener"
-                                    class="group relative isolate flex h-full min-h-[15rem] flex-col overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-[#1f2a4d] to-[#C62E2E] p-4 text-white shadow-[0_18px_40px_-22px_rgba(198,46,46,0.8)] ring-1 ring-white/10 transition duration-500 hover:-translate-y-1.5 sm:min-h-[22rem] sm:rounded-3xl sm:p-6">
+                                    class="group relative isolate flex h-full min-h-[12.5rem] flex-col overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-[#1f2a4d] to-[#C62E2E] p-3.5 text-white shadow-[0_18px_40px_-22px_rgba(198,46,46,0.8)] ring-1 ring-white/10 transition duration-500 hover:-translate-y-1 sm:min-h-[16rem] sm:p-5">
                                     @if ($card['image'])
                                         {{-- panelden yüklenen resim arka planda, üstünde koyu geçiş (yazılar okunsun); Aktiviteler'deki partner kartıyla aynı --}}
                                         <img src="{{ $card['image'] }}" alt="" loading="lazy" decoding="async" class="absolute inset-0 -z-20 h-full w-full object-cover transition duration-700 group-hover:scale-105">
@@ -247,25 +276,25 @@
                                         @if ($card['logo'])
                                             {{-- koyu kart için beyaz logolar; kutusuz. agoda iki katlı olduğu için biraz daha yüksek --}}
                                             <span class="inline-flex h-8 min-w-0 items-center sm:h-9">
-                                                <img src="{{ $card['logo'] }}" alt="{{ $card['name'] }}" @class(['w-auto max-w-full object-contain drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]', 'h-5 sm:h-6' => in_array($card['name'], ['Agoda', 'Airbnb', 'Vrbo'], true), 'h-3.5 sm:h-5' => !in_array($card['name'], ['Agoda', 'Airbnb', 'Vrbo'], true)])>
+                                                <img src="{{ $card['logo'] }}" alt="{{ $card['name'] }}" @class(['w-auto max-w-full object-contain drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]', 'h-[18px] sm:h-[22px]' => in_array($card['name'], ['Agoda', 'Airbnb', 'Vrbo'], true), 'h-3 sm:h-4' => !in_array($card['name'], ['Agoda', 'Airbnb', 'Vrbo'], true)])>
                                             </span>
                                         @else
                                             <span class="inline-flex h-9 max-w-[75%] items-center rounded-xl bg-white px-2.5 shadow sm:h-11 sm:px-3">
                                                 <span class="truncate text-xs font-extrabold text-slate-900 sm:text-sm">{{ $card['name'] }}</span>
                                             </span>
                                         @endif
-                                        <span class="grid size-8 shrink-0 place-items-center rounded-full bg-white/15 transition group-hover:bg-white group-hover:text-slate-900 sm:size-9">
+                                        <span class="grid size-7 shrink-0 place-items-center rounded-full bg-white/15 transition group-hover:bg-white group-hover:text-slate-900 sm:size-8">
                                             <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>
                                         </span>
                                     </span>
 
                                     <span class="mt-auto block pt-5">
                                         <span class="text-[10px] font-bold uppercase tracking-[0.18em] text-amber-300 sm:text-[11px]">{{ __('hotels.nav') }}</span>
-                                        <span class="mt-1.5 block text-base font-extrabold leading-tight sm:text-2xl">{{ __('hotels.title_city', ['city' => $city->name]) }}</span>
-                                        <span class="mt-1.5 block text-xs leading-snug text-white/75 sm:text-sm">{{ __('hotels.more_text', ['city' => $city?->name]) }}</span>
+                                        <span class="mt-1.5 block text-sm font-extrabold leading-tight sm:text-lg">{{ __('hotels.title_city', ['city' => $city->name]) }}</span>
+                                        <span class="mt-1.5 block text-[11px] leading-snug text-white/75 sm:text-xs">{{ __('hotels.more_text', ['city' => $city?->name]) }}</span>
                                     </span>
 
-                                    <span class="mt-4 inline-flex items-center justify-center gap-1.5 rounded-xl bg-white px-3 py-2.5 text-xs font-bold text-slate-900 transition group-hover:bg-amber-300 sm:mt-5 sm:py-3 sm:text-sm">
+                                    <span class="mt-3 inline-flex items-center justify-center gap-1.5 rounded-xl bg-white px-3 py-2 text-xs font-bold text-slate-900 transition group-hover:bg-amber-300 sm:mt-4 sm:py-2.5">
                                         <span class="truncate">{{ __('hotels.see') }}</span>
                                         <svg class="size-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg>
                                     </span>
@@ -273,11 +302,9 @@
                                 </a>
                             </li>
                         @endforeach
-                    </ul>
-
-                    <div x-show="!loading && !failed && shown === 0" x-cloak class="mx-auto mt-6 max-w-md rounded-3xl bg-white p-8 text-center ring-1 ring-slate-200">
-                        <p class="font-bold text-slate-900">{{ __('activities-page.no_results_hint') }}</p>
-                    </div>
+                            </ul>
+                        </div>
+                    @endif
 
                     {{-- NASIL ÇALIŞIR: satış değil, partnere yönlendirme --}}
                     <div x-show="!failed" class="mt-12 grid gap-4 rounded-3xl bg-white p-6 ring-1 ring-slate-200/80 sm:grid-cols-3 sm:p-8">

@@ -20,6 +20,8 @@ return [
     'search' => 'Search hotels…',
     'reviews' => ':count reviews',
     'more_text' => 'All hotels and apartments in :city',
+    'firms_title' => 'Where would you like to book your hotel?',
+    'firms_text' => 'Pick a booking site and see all its hotels and apartments in :city.',
     'how_1' => 'Pick a hotel and check its guest rating',
     'how_2' => 'Click it to go to our booking partner',
     'how_3' => 'Choose your dates, then book and pay there',

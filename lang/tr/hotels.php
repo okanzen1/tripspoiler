@@ -20,6 +20,8 @@ return [
     'search' => 'Otel ara…',
     'reviews' => ':count yorum',
     'more_text' => ':city için bütün oteller ve daireler',
+    'firms_title' => 'Otelini hangi siteden ayırtmak istersin?',
+    'firms_text' => ':city için bir site seç, bütün otel ve dairelerini gör.',
     'how_1' => 'Bir otel seç, misafir puanına bak',
     'how_2' => 'Üstüne bas, rezervasyon ortağımıza git',
     'how_3' => 'Tarihini seç, orada yer ayırt ve öde',
