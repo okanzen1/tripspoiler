@@ -229,17 +229,17 @@
 
                     {{-- KARTLAR: telefonda blog listesi gibi iki sütun (resim + başlık), tablet ve üstünde beyaz kart --}}
                     <ul x-ref="grid" x-show="!loading" class="mt-4 grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
-                        {{-- otel kartları buraya gelir (hotels/cards); sonda ortağın şehir sayfası --}}
-                        @foreach (\App\Support\TravelLinks::firms('hotel') as $firm)
+                        {{-- otel kartları buraya gelir (hotels/cards); sonda şehrin bütün otelleri: site site kart (hep kalır, liste gelmese de) --}}
+                        @foreach (\App\Support\TravelLinks::hotelCards($city) as $card)
                             <li data-extra class="h-full">
-                                <a href="{{ \App\Support\TravelLinks::url('hotel', $city, $firm) }}" target="_blank" rel="nofollow sponsored noopener"
+                                <a href="{{ $card['url'] }}" target="_blank" rel="nofollow sponsored noopener"
                                     class="group relative isolate flex h-full min-h-[15rem] flex-col overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-[#1f2a4d] to-[#C62E2E] p-4 text-white shadow-[0_18px_40px_-22px_rgba(198,46,46,0.8)] ring-1 ring-white/10 transition duration-500 hover:-translate-y-1.5 sm:min-h-[22rem] sm:rounded-3xl sm:p-6">
                                         <span class="pointer-events-none absolute -right-12 -top-12 -z-10 size-44 rounded-full bg-white/10 blur-2xl transition duration-500 group-hover:scale-125" aria-hidden="true"></span>
                                         <span class="pointer-events-none absolute -bottom-16 -left-10 -z-10 size-44 rounded-full bg-amber-400/20 blur-3xl" aria-hidden="true"></span>
 
                                     <span class="flex items-start justify-between gap-2">
                                         <span class="inline-flex h-9 max-w-[75%] items-center rounded-xl bg-white px-2.5 shadow sm:h-11 sm:px-3">
-                                            <span class="truncate text-xs font-extrabold text-slate-900 sm:text-sm">{{ $firm['name'] }}</span>
+                                            <span class="truncate text-xs font-extrabold text-slate-900 sm:text-sm">{{ $card['name'] }}</span>
                                         </span>
                                         <span class="grid size-8 shrink-0 place-items-center rounded-full bg-white/15 transition group-hover:bg-white group-hover:text-slate-900 sm:size-9">
                                             <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>
@@ -247,8 +247,8 @@
                                     </span>
 
                                     <span class="mt-auto block pt-5">
-                                        <span class="text-[10px] font-bold uppercase tracking-[0.18em] text-amber-300 sm:text-[11px]">{{ __('activities-page.more_eyebrow') }}</span>
-                                        <span class="mt-1.5 block text-base font-extrabold leading-tight sm:text-2xl">{{ __('activities-page.more_title') }}</span>
+                                        <span class="text-[10px] font-bold uppercase tracking-[0.18em] text-amber-300 sm:text-[11px]">{{ __('hotels.nav') }}</span>
+                                        <span class="mt-1.5 block text-base font-extrabold leading-tight sm:text-2xl">{{ __('hotels.title_city', ['city' => $city->name]) }}</span>
                                         <span class="mt-1.5 block text-xs leading-snug text-white/75 sm:text-sm">{{ __('hotels.more_text', ['city' => $city?->name]) }}</span>
                                     </span>
 
@@ -267,7 +267,7 @@
                     </div>
 
                     {{-- NASIL ÇALIŞIR: satış değil, partnere yönlendirme --}}
-                    <div class="mt-12 grid gap-4 rounded-3xl bg-white p-6 ring-1 ring-slate-200/80 sm:grid-cols-3 sm:p-8">
+                    <div x-show="!failed" class="mt-12 grid gap-4 rounded-3xl bg-white p-6 ring-1 ring-slate-200/80 sm:grid-cols-3 sm:p-8">
                         <p class="text-lg font-extrabold text-slate-900 sm:col-span-3">{{ __('activities-page.how_title') }}</p>
                         @foreach (['how_1', 'how_2', 'how_3'] as $step)
                             <div class="flex items-start gap-3">

@@ -84,6 +84,32 @@ class TravelLinks
         ]));
     }
 
+    /** Stay22'nin otel siteleri (adresteki ad => sitede görünen ad): şehir sayfasında her birine ayrı kart */
+    private const SITES = ['booking' => 'Booking.com', 'expedia' => 'Expedia', 'hotelscom' => 'Hotels.com', 'agoda' => 'Agoda'];
+
+    /**
+     * Şehrin bütün otellerini açan kartlar. Stay22 adresinde (…/allez/roam?…) otel sitesi seçilebildiği için site site
+     * ayrı kart olur; başka firmada tek kart, kendi adıyla.
+     *
+     * @return list<array{name: string, url: string}>
+     */
+    public static function hotelCards(City $city): array
+    {
+        $cards = [];
+        foreach (self::firms(self::HOTEL) as $firm) {
+            $url = self::url(self::HOTEL, $city, $firm);
+            if (preg_match('~^(https://www\.stay22\.com/allez/)[a-z0-9]+(\?.*)$~i', $url, $parts) !== 1) {
+                $cards[] = ['name' => $firm['name'], 'url' => $url];
+                continue;
+            }
+            foreach (self::SITES as $code => $name) {
+                $cards[] = ['name' => $name, 'url' => $parts[1] . $code . $parts[2]];
+            }
+        }
+
+        return $cards;
+    }
+
     /** Tıklamanın hangi şehir ve dilden geldiği; tire firmada etiketi böldüğü için alt çizgi (ör. la_spezia_tr). Otel dışındaki tür sona yazılır (la_spezia_tr_car) */
     public static function campaign(City $city, string $type = self::HOTEL): string
     {

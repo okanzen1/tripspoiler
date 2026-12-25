@@ -243,6 +243,25 @@ class TravelLinksTest extends TestCase
         $this->assertEquals(6, $row->city_id);
     }
 
+    public function test_city_page_has_one_card_per_booking_site_and_their_clicks_are_counted(): void
+    {
+        $this->open(url: 'https://www.stay22.com/allez/roam?aid=x&address={city},%20{country}&campaign={campaign}');
+        $cards = TravelLinks::hotelCards(City::find(6));
+
+        $this->assertSame(['Booking.com', 'Expedia', 'Hotels.com', 'Agoda'], array_column($cards, 'name'));
+        $this->assertSame('https://www.stay22.com/allez/booking?aid=x&address=La%20Spezia,%20Italy&campaign=la_spezia_en', $cards[0]['url']);
+        foreach ($cards as $card) {
+            $this->assertSame(['type' => 'hotel', 'partner' => 'stay22', 'city_id' => 6], TravelLinks::match($card['url'], 'en'));
+        }
+    }
+
+    public function test_other_hotel_firms_keep_a_single_card(): void
+    {
+        $this->open(url: 'https://firma.test/{city}');
+
+        $this->assertSame([['name' => 'Stay22', 'url' => 'https://firma.test/Rome']], TravelLinks::hotelCards(City::find(5)));
+    }
+
     public function test_only_stay_posts_get_the_box(): void
     {
         foreach (['Where to Stay in Rome' => true, 'Best Areas to Stay in Rome' => true, 'Rome Hotels Guide' => true, 'How to Visit the Vatican' => false, 'How Long to Stay at the Colosseum' => false,
