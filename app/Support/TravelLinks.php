@@ -86,7 +86,7 @@ class TravelLinks
     }
 
     /** Stay22'nin otel siteleri (adresteki ad => sitede görünen ad): şehir sayfasında her birine ayrı kart */
-    private const SITES = ['booking' => 'Booking.com', 'expedia' => 'Expedia', 'hotelscom' => 'Hotels.com', 'agoda' => 'Agoda'];
+    private const SITES = ['booking' => 'Booking.com', 'expedia' => 'Expedia', 'hotelscom' => 'Hotels.com', 'agoda' => 'Agoda', 'airbnb' => 'Airbnb', 'vrbo' => 'Vrbo'];
 
     /**
      * Şehrin bütün otellerini açan kartlar. Stay22 adresinde (…/allez/roam?…) otel sitesi seçilebildiği için site site
@@ -108,7 +108,7 @@ class TravelLinks
                 continue;
             }
             foreach (self::SITES as $code => $name) {
-                $cards[] = ['name' => $name, 'url' => $parts[1] . $code . $parts[2], 'image' => ActivityImage::mediaUrl($images["kart-$code"] ?? null, 'sm'), 'logo' => asset("images/partners/$code.svg")];
+                $cards[] = ['name' => $name, 'url' => $parts[1] . $code . $parts[2], 'image' => ActivityImage::mediaUrl($images["kart-$code"] ?? null, 'sm'), 'logo' => asset("images/partners/$code-light.svg")];
             }
         }
 

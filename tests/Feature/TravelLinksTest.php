@@ -248,7 +248,7 @@ class TravelLinksTest extends TestCase
         $this->open(url: 'https://www.stay22.com/allez/roam?aid=x&address={city},%20{country}&campaign={campaign}');
         $cards = TravelLinks::hotelCards(City::find(6));
 
-        $this->assertSame(['Booking.com', 'Expedia', 'Hotels.com', 'Agoda'], array_column($cards, 'name'));
+        $this->assertSame(['Booking.com', 'Expedia', 'Hotels.com', 'Agoda', 'Airbnb', 'Vrbo'], array_column($cards, 'name'));
         $this->assertSame([null], array_unique(array_column($cards, 'image'))); // tablo yok: resimsiz kart, hata yok
         Schema::create('hotel_choices', function (Blueprint $t) {
             $t->id();
@@ -265,9 +265,9 @@ class TravelLinksTest extends TestCase
         $images = array_column(TravelLinks::hotelCards(City::find(6)), 'image');
         $this->assertStringEndsWith('hotels/x-sm.webp', $images[1]);
         $this->assertStringEndsWith('hotels/genel-sm.webp', $images[3]);
-        foreach (['booking', 'expedia', 'hotelscom', 'agoda'] as $i => $code) {
-            $this->assertStringEndsWith("images/partners/$code.svg", $cards[$i]['logo']);
-            $this->assertFileExists(public_path("images/partners/$code.svg"));
+        foreach (['booking', 'expedia', 'hotelscom', 'agoda', 'airbnb', 'vrbo'] as $i => $code) {
+            $this->assertStringEndsWith("images/partners/$code-light.svg", $cards[$i]['logo']);
+            $this->assertFileExists(public_path("images/partners/$code-light.svg"));
         }
         $this->assertSame('https://www.stay22.com/allez/booking?aid=x&address=La%20Spezia,%20Italy&campaign=la_spezia_en', $cards[0]['url']);
         foreach ($cards as $card) {
