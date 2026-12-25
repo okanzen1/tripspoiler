@@ -346,4 +346,58 @@ class PageCacheTest extends TestCase
         // sırada denenmemiş kalan sayfa kaybolmaz: bir sonraki çalışmaya kalır
         $this->assertSame(['/en/blog/a'], array_keys(Cache::store('file')->get(PageCache::QUEUE, [])));
     }
+
+    public function test_busy_server_serves_stale_page_and_queues_refresh_for_the_warmer(): void
+    {
+        $this->get('/en/pc-test');
+        $this->bumpVersion();
+        self::$body = 'v2';
+
+        config(['app.load_limit' => 6]);
+        \App\Support\ServerLoad::$fake = 9.0;
+        try {
+            $this->get('/en/pc-test')->assertHeader('X-Page-Cache', 'stale')->assertSee('en v1');
+            $this->assertSame(1, self::$renders); // arkada yenilenmedi
+            $this->assertArrayHasKey('/en/pc-test', Cache::store('file')->get(PageCache::QUEUE));
+        } finally {
+            \App\Support\ServerLoad::$fake = null;
+        }
+    }
+
+    public function test_warm_command_stops_at_page_limit_and_keeps_the_rest_queued(): void
+    {
+        $this->warmTables();
+        config(['app.url' => 'https://example.test']);
+        Http::fake(fn () => Http::response('<html></html>', 200, ['X-Page-Cache' => 'miss']));
+        foreach (['/en/blog/a', '/en/blog/b', '/en/blog/c'] as $path) {
+            PageCache::enqueue($path);
+        }
+
+        $this->artisan('page-cache:warm', ['--pause' => 0, '--limit' => 2])->assertSuccessful();
+
+        $pages = collect(Http::recorded())->map(fn ($pair) => parse_url($pair[0]->url(), PHP_URL_PATH))
+            ->reject(fn ($path) => str_contains($path, 'sitemap'))->values()->all();
+        $this->assertCount(2, $pages);
+        $this->assertSame(['/en/blog/a'], array_keys(Cache::store('file')->get(PageCache::QUEUE, [])));
+    }
+
+    public function test_scheduled_warming_is_lighter_and_skipped_when_server_is_busy(): void
+    {
+        $event = collect(app(\Illuminate\Console\Scheduling\Schedule::class)->events())
+            ->first(fn ($e) => str_contains((string) $e->command, 'page-cache:warm'));
+        $this->assertSame('5,35 * * * *', $event->expression);
+        $this->assertStringContainsString('--max-time=60 --limit=40', (string) $event->command);
+
+        config(['app.load_limit' => 6]);
+        try {
+            \App\Support\ServerLoad::$fake = 1.0;
+            $this->assertTrue($event->filtersPass($this->app));
+            \App\Support\ServerLoad::$fake = 9.0;
+            $this->assertFalse($event->filtersPass($this->app));
+            config(['app.load_limit' => 0]); // koruma kapalı
+            $this->assertTrue($event->filtersPass($this->app));
+        } finally {
+            \App\Support\ServerLoad::$fake = null;
+        }
+    }
 }

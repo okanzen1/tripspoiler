@@ -70,6 +70,11 @@ return [
 
     'timezone' => env('APP_TIMEZONE', 'Europe/Istanbul'), // panel ile aynı (analitik saatleri)
 
+    // Sunucu yükü koruması (App\Support\ServerLoad): 1 dk yük ortalaması bunu geçerse ağır arka plan işleri o tur atlanır.
+    // 0 = kapalı. Yük hiç düşmezse iş en fazla load_max_skip_minutes dakika bekler, sonra bir kez çalışır.
+    'load_limit' => (float) env('SERVER_LOAD_LIMIT', 6),
+    'load_max_skip_minutes' => (int) env('SERVER_LOAD_MAX_SKIP', 30),
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration

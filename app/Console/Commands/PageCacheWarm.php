@@ -25,12 +25,13 @@ use Throwable;
  * Taze sayfaya istek atılmaz: durum aynı sunucudaki önbellek dosyasından okunur. Sayfalar TEK TEK, aralarında bekleyerek
  * istenir (paylaşımlı sunucu aynı anda birkaç ağır istekte çöktü, 2026-12-24); süre sınırı dolunca kalan bir sonraki
  * çalışmaya kalır. Sunucu arka arkaya hata verirse çalışma durur.
- * Zamanlayıcı: 10 dk'da bir (routes/console.php).
+ * Zamanlayıcı: 30 dk'da bir, en fazla 60 sn / 40 sayfa; sunucu yoğunsa atlanır (routes/console.php, 2026-12-25).
  */
 class PageCacheWarm extends Command
 {
     protected $signature = 'page-cache:warm
         {--max-time=150 : En fazla kaç saniye çalışsın}
+        {--limit=0 : En fazla kaç sayfa hazırlansın (0 = sınırsız; zamanlayıcı 40)}
         {--pause=1500 : Hazırlanan sayfadan sonra kaç milisaniye beklensin}
         {--dry-run : İstek atmadan sırayı göster}';
 
@@ -45,6 +46,7 @@ class PageCacheWarm extends Command
         $deadline = $started + max(5, (int) $this->option('max-time'));
         $pause = max(0, (int) $this->option('pause')) * 1000;
         $dry = (bool) $this->option('dry-run');
+        $limit = max(0, (int) $this->option('limit'));
 
         $base = rtrim((string) config('app.url'), '/');
         // Önbellek anahtarı canlıdaki gerçek adresle (şema + alan adı) kurulur; PageCache son gördüğünü yazar
@@ -66,7 +68,7 @@ class PageCacheWarm extends Command
         $failures = 0;
         $left = [];
         foreach ($plan as $i => [$path, $why]) {
-            if (microtime(true) > $deadline || $failures >= 3) {
+            if (microtime(true) > $deadline || $failures >= 3 || ($limit && $done['rendered'] >= $limit)) {
                 // kalanların sıradakileri bir sonraki çalışmaya
                 foreach ($plan->slice($i) as [$rest, $restWhy]) {
                     if ($restWhy === 'queue') {
@@ -110,7 +112,7 @@ class PageCacheWarm extends Command
                 PageCache::enqueue($path);
             }
             rescue(fn () => Cache::store('file')->put(self::SKIP, array_filter($skip, fn ($at) => $at > time() - 86400), 86400), null, false);
-            $done['sitemaps'] = microtime(true) < $deadline && $failures < 3 ? $this->sitemaps($base, $deadline, $pause) : 0;
+            $done['sitemaps'] = microtime(true) < $deadline && $failures < 3 && !\App\Support\ServerLoad::high() ? $this->sitemaps($base, $deadline, $pause) : 0;
         }
 
         $this->info(sprintf('%d sayfa hazırlandı, %d zaten tazeydi, %d hata%s, %d sn.',

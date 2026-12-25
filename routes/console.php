@@ -15,14 +15,17 @@ Illuminate\Support\Facades\Schedule::command('geoip:update')->monthlyOn(3, '05:0
 Illuminate\Support\Facades\Schedule::command('media:link')->hourlyAt(52)->withoutOverlapping(10);
 
 // Site hızı: önemli sayfaların hazır HTML'i (App\Http\Middleware\PageCache) yeni kod gönderiminden / panel değişikliğinden
-// sonra sırayla, tek tek tazelenir (App\Console\Commands\PageCacheWarm). Panelin site:cache-refresh'i (0, 10, 20…) ile
-// aynı dakikaya düşmesin diye 5, 15, 25…; en fazla 150 sn sürer, kalan bir sonrakine kalır
-Illuminate\Support\Facades\Schedule::command('page-cache:warm')->cron('5-59/10 * * * *')->withoutOverlapping(15)->runInBackground();
+// sonra sırayla, tek tek tazelenir (App\Console\Commands\PageCacheWarm). Sayfaları önceden hazırlayan TEK iş budur (panelin
+// site:cache-refresh'i artık yalnızca değişiklikleri yansıtır, 0 ve 30'da). 2026-12-25 işlemci acili: 10 dk'da bir 150 sn →
+// 30 dk'da bir (5 ve 35) en fazla 60 sn / 40 sayfa; sunucu yoğunsa o tur atlanır (App\Support\ServerLoad)
+Illuminate\Support\Facades\Schedule::command('page-cache:warm --max-time=60 --limit=40')->cron('5,35 * * * *')->withoutOverlapping(15)->runInBackground()
+    ->skip(fn () => App\Support\ServerLoad::busy('page-cache:warm'));
 
 // Site haritaları hazır dosyadan verilir (App\Support\SitemapFiles): saatte bir sırayla yeniden yazılır, Google hiçbir
 // zaman haritanın hazırlanmasını beklemez (eskiden önbellek dolunca tr-blog 30 sn'de açılmıyordu). page-cache:warm ve
 // panelin site:cache-refresh'iyle aynı dakikaya düşmesin diye :37
-Illuminate\Support\Facades\Schedule::command('sitemap:build')->hourlyAt(37)->withoutOverlapping(30)->runInBackground();
+Illuminate\Support\Facades\Schedule::command('sitemap:build')->hourlyAt(37)->withoutOverlapping(30)->runInBackground()
+    ->skip(fn () => App\Support\ServerLoad::busy('sitemap:build'));
 
 // Dosya önbelleğinde süresi dolmuş kayıtlar (hazır sayfalar 3 gün, gömülü araçlar 1 gün…) yalnızca biri onları tekrar okuyunca
 // silinir; hiç açılmayan sayfaların dosyası diskte birikmesin diye her gece süresi geçmişler silinir (App\Console\Commands\PruneFileCache)

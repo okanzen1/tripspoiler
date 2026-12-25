@@ -224,6 +224,12 @@ class PageCache
 
     private function scheduleRefresh(Request $request, \Illuminate\Contracts\Cache\Repository $store): void
     {
+        // Sunucu yoğun (2026-12-25 işlemci acili): ziyaretçi eski sayfayı alır, yenileme page-cache:warm'a kalır
+        if (\App\Support\ServerLoad::high()) {
+            self::enqueue($request->getPathInfo());
+
+            return;
+        }
         $lock = $store->lock(self::LOCK, 60);
         if (rescue(fn () => $lock->get(), false, false)) {
             $request->attributes->set('page_cache_refresh_lock', $lock->owner());
