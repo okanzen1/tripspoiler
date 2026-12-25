@@ -31,4 +31,7 @@ return [
     'compare_yes' => 'Dahil',
     'compare_no' => 'Dahil değil',
     'compare_score' => 'Kapsam',
+    'tickets_cta' => ':name biletleri ve turları',
+    'top_pick' => 'Öne çıkan',
+    'all_options' => 'Tüm :count seçeneği gör',
 ];

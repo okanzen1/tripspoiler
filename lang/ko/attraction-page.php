@@ -31,4 +31,7 @@ return [
     'compare_yes' => '포함',
     'compare_no' => '미포함',
     'compare_score' => '포함 범위',
+    'tickets_cta' => ':name 티켓 및 투어',
+    'top_pick' => '추천',
+    'all_options' => '옵션 :count개 모두 보기',
 ];

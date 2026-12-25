@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Activity;
 use App\Models\AffiliateClick;
-use App\Models\Partner;
 use App\Support\Tracker;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -38,7 +37,7 @@ class TrackClickController extends Controller
                 ->where('affiliate_url', 'like', str_replace(['%', '_'], ['\\%', '\\_'], strtok($url, '?')) . '?%discountCode=%')->first() : null);
         // "Aradığını bulamadın mı?" kartı (partner bağlantısı): partneri ve şehri bağlantıdan
         $link = $activity ? null : rescue(fn () => \App\Models\PartnerLink::query()->with('partner')->where('url', $url)->first(), null, false);
-        $partner = $activity?->partner?->slug ?? $link?->partner?->slug ?? $this->partnerByHost($host);
+        $partner = $activity?->partner?->slug ?? $link?->partner?->slug ?? \App\Support\PartnerHosts::partnerFor($host);
         if (!$partner) {
             return response()->noContent();
         }
@@ -61,17 +60,5 @@ class TrackClickController extends Controller
         ]);
 
         return response()->noContent();
-    }
-
-    private function partnerByHost(string $host): ?string
-    {
-        $host = preg_replace('/^www\./', '', $host);
-
-        return Partner::query()->whereNotNull('website')->get(['slug', 'website'])
-            ->first(function ($partner) use ($host) {
-                $site = preg_replace('/^www\./', '', strtolower((string) parse_url($partner->website, PHP_URL_HOST)));
-
-                return $site && ($host === $site || str_ends_with($host, '.' . $site));
-            })?->slug;
     }
 }

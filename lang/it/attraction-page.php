@@ -31,4 +31,7 @@ return [
     'compare_yes' => 'Incluso',
     'compare_no' => 'Non incluso',
     'compare_score' => 'Copertura',
+    'tickets_cta' => 'Biglietti e tour per :name',
+    'top_pick' => 'Consigliato',
+    'all_options' => 'Vedi tutte le :count opzioni',
 ];

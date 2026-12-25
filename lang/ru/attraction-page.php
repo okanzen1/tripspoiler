@@ -31,4 +31,7 @@ return [
     'compare_yes' => 'Включено',
     'compare_no' => 'Не включено',
     'compare_score' => 'Охват',
+    'tickets_cta' => 'Билеты и туры: :name',
+    'top_pick' => 'Выбор редакции',
+    'all_options' => 'Все варианты (:count)',
 ];

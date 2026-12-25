@@ -31,4 +31,7 @@ return [
     'compare_yes' => '含まれる',
     'compare_no' => '含まれない',
     'compare_score' => 'カバー',
+    'tickets_cta' => ':nameのチケット・ツアー',
+    'top_pick' => 'おすすめ',
+    'all_options' => '全:count件を見る',
 ];

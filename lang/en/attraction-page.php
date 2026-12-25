@@ -31,4 +31,7 @@ return [
     'compare_yes' => 'Included',
     'compare_no' => 'Not included',
     'compare_score' => 'Coverage',
+    'tickets_cta' => 'Tickets & tours for :name',
+    'top_pick' => 'Top pick',
+    'all_options' => 'See all :count options',
 ];

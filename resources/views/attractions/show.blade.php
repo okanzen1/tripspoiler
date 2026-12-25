@@ -21,6 +21,10 @@
         default => __('most-popular-activities.category_product'),
     };
     $goodToKnow = $attraction->goodToKnow();
+    // Öne çıkan bilet (passler ve en çok talep gören önce): hero kutusu ve telefon çubuğu doğrudan partnere gider (fiyat yok)
+    $top = $tickets->first(fn ($t) => filled($t->affiliate_url));
+    $ext = \App\Support\Icon::svg('ext', 'size-3.5 shrink-0', 'stroke-width="2.2"');
+    $buy = fn ($t) => $t->campaign() ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-[#C62E2E] hover:bg-[#A82424]';
 @endphp
 
 @section('content')
@@ -45,27 +49,84 @@
                 @if ($attraction->summary)
                     <p class="mt-4 max-w-2xl text-base leading-relaxed text-white/80 md:text-lg">{{ $attraction->summary }}</p>
                 @endif
-                {{-- Düğmeler + "Takip et" kutusu aynı genişlikte: düğmeler eşit iki parça, yarım kalmaz --}}
-                @php $buttons = ($tickets->isNotEmpty() ? 1 : 0) + ($info ? 1 : 0); @endphp
-                <div class="mt-7 grid w-full gap-3 sm:w-max sm:min-w-[26rem]">
-                    @if ($buttons)
-                        <div @class(['grid gap-3', 'grid-cols-2' => $buttons === 2])>
-                            @if ($tickets->isNotEmpty())
-                                <a href="#tickets" class="inline-flex items-center justify-center gap-2 text-center leading-tight sm:whitespace-nowrap rounded-2xl bg-[#C62E2E] px-5 py-3.5 text-sm font-bold text-white shadow-[0_14px_30px_-12px_rgba(198,46,46,0.8)] transition hover:bg-[#A82424]">
-                                    {{ __('attraction-page.see_tickets') }}
-                                    <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+                {{-- Biletler kutusu (ilk ekranda): öne çıkan bilet doğrudan partnere + bütün seçenekler; altında ziyaret bilgisi ve "Takip et" --}}
+                <div class="mt-7 grid w-full gap-3 sm:w-max sm:min-w-[26rem] sm:max-w-md">
+                    @if ($top)
+                        <div class="rounded-3xl bg-white p-4 text-slate-900 shadow-[0_24px_60px_-28px_rgba(0,0,0,0.7)]">
+                            <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-[#C62E2E]">{{ __('attraction-page.tickets_cta', ['name' => $attraction->name]) }}</p>
+                            <a href="{{ route('activities.show', $top->localSlug()) }}" class="mt-2.5 flex items-center gap-3">
+                                @if ($img = $top->images->first())
+                                    <img src="{{ $img->url('sm') }}" alt="{{ $top->name }}" width="48" height="48" class="size-12 shrink-0 rounded-xl bg-slate-100 object-cover">
+                                @endif
+                                <span class="min-w-0">
+                                    <span class="block text-[11px] font-semibold text-slate-500">{{ __('attraction-page.top_pick') }} · {{ $typeLabel($top->type) }}</span>
+                                    <span class="line-clamp-2 text-[15px] font-bold leading-snug hover:text-[#C62E2E]">{{ $top->name }}</span>
+                                </span>
+                            </a>
+                            <div class="mt-3.5 grid gap-2 {{ $tickets->count() > 1 ? 'grid-cols-2' : '' }}">
+                                <a href="{{ $top->affiliate_url }}" target="_blank" rel="nofollow sponsored noopener"
+                                    class="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-2xl px-2.5 text-center text-[13px] font-bold leading-tight text-white transition sm:text-sm {{ $buy($top) }}">
+                                    {{ __('activity-show.cta') }} <x-deal-pill :activity="$top" /> {!! $ext !!}
                                 </a>
-                            @endif
-                            @if ($info)
-                                <a href="#visit" class="inline-flex items-center justify-center gap-2 text-center leading-tight sm:whitespace-nowrap rounded-2xl bg-white/10 px-5 py-3.5 text-sm font-bold text-white ring-1 ring-white/25 backdrop-blur-md transition hover:bg-white hover:text-slate-900">{{ __('attraction-page.plan_visit') }}</a>
-                            @endif
+                                @if ($tickets->count() > 1)
+                                    <a href="#tickets" class="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-2xl px-2.5 text-center text-[13px] font-bold leading-tight text-slate-800 sm:text-sm ring-1 ring-slate-200 transition hover:bg-slate-50">
+                                        {{ __('attraction-page.all_options', ['count' => $tickets->count()]) }}
+                                    </a>
+                                @endif
+                            </div>
                         </div>
+                    @elseif ($tickets->isNotEmpty())
+                        <a href="#tickets" class="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#C62E2E] px-5 py-3.5 text-sm font-bold text-white transition hover:bg-[#A82424]">{{ __('attraction-page.tickets_cta', ['name' => $attraction->name]) }}</a>
+                    @endif
+                    @if ($info)
+                        <a href="#visit" class="inline-flex items-center justify-center gap-2 text-center leading-tight sm:whitespace-nowrap rounded-2xl bg-white/10 px-5 py-3.5 text-sm font-bold text-white ring-1 ring-white/25 backdrop-blur-md transition hover:bg-white hover:text-slate-900">{{ __('attraction-page.plan_visit') }}</a>
                     @endif
                     <x-social-follow full />
                 </div>
             </div>
         </div>
     </section>
+
+    {{-- BİLETLER --}}
+    @if ($tickets->isNotEmpty())
+        <section id="tickets" class="scroll-mt-24 bg-white py-12 md:py-16">
+            <div class="mx-auto max-w-7xl px-4">
+                <h2 class="text-2xl font-extrabold tracking-[-0.02em] text-slate-900 sm:text-3xl">{{ __('attraction-page.tickets_title', ['name' => $attraction->name]) }}</h2>
+                <p class="mt-2 max-w-2xl text-slate-500">{{ __('attraction-page.tickets_text') }}</p>
+                <ul class="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                    @foreach ($tickets as $ticket)
+                        <li class="flex h-full flex-col overflow-hidden rounded-3xl bg-white ring-1 ring-slate-200 transition duration-300 hover:-translate-y-1 hover:shadow-[0_24px_50px_-26px_rgba(15,23,42,0.5)]">
+                            <a href="{{ route('activities.show', $ticket->localSlug()) }}" class="group flex flex-1 flex-col">
+                                <span class="relative block aspect-[16/10] overflow-hidden bg-slate-100">
+                                    @if ($img = $ticket->images->first())
+                                        <img src="{{ $img->url('sm') }}" alt="{{ $ticket->name }}" loading="lazy" class="h-full w-full object-cover transition duration-700 group-hover:scale-105">
+                                    @endif
+                                    <span @class(['absolute left-3 top-3 rounded-full px-3 py-1 text-[11px] font-bold rtl:left-auto rtl:right-3', 'bg-[#C62E2E] text-white' => $ticket->type === 'pass', 'bg-white/90 text-slate-900 backdrop-blur' => $ticket->type !== 'pass'])>{{ $typeLabel($ticket->type) }}</span>
+                                </span>
+                                <span class="flex flex-1 flex-col p-5">
+                                    <span class="line-clamp-3 text-[17px] font-bold leading-snug text-slate-900 group-hover:text-[#C62E2E]">{{ $ticket->name }}</span>
+                                    <span class="mt-auto flex flex-wrap items-center gap-2 pt-4 text-xs font-semibold text-slate-500">
+                                        @if ($ticket->duration)<span class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1">{!! \App\Support\FeatureIcons::svg('clock', 'size-3.5') !!}{{ $ticket->duration }}</span>@endif
+                                        @if ($ticket->audio_guide)<span class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1">{!! \App\Support\FeatureIcons::svg('headphones', 'size-3.5') !!}{{ __('activity-show.audio_yes') }}</span>@endif
+                                    </span>
+                                </span>
+                            </a>
+                            {{-- doğrudan partner (fiyat partnerde) + bizim detay sayfamız --}}
+                            <div class="flex gap-2 px-5 pb-5">
+                                @if ($ticket->affiliate_url)
+                                    <a href="{{ $ticket->affiliate_url }}" target="_blank" rel="nofollow sponsored noopener"
+                                        class="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-2xl px-3 text-sm font-bold text-white transition {{ $buy($ticket) }}">
+                                        {{ __('activity-show.cta') }} <x-deal-pill :activity="$ticket" /> {!! $ext !!}
+                                    </a>
+                                @endif
+                                <a href="{{ route('activities.show', $ticket->localSlug()) }}" @class(['inline-flex min-h-[44px] items-center justify-center rounded-2xl px-4 text-sm font-bold text-slate-800 ring-1 ring-slate-200 transition hover:bg-slate-50', 'flex-1' => !$ticket->affiliate_url])>{{ __('attraction-page.compare_view') }}</a>
+                            </div>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+        </section>
+    @endif
 
     {{-- ZİYARET BİLGİLERİ: tablo --}}
     @if ($info || $attraction->official_url)
@@ -102,37 +163,6 @@
                     </table>
                     <p class="mt-4 text-xs text-slate-500">{{ __('attraction-page.check_note') }}</p>
                 </div>
-            </div>
-        </section>
-    @endif
-
-    {{-- BİLETLER --}}
-    @if ($tickets->isNotEmpty())
-        <section id="tickets" class="scroll-mt-24 bg-white py-12 md:py-16">
-            <div class="mx-auto max-w-7xl px-4">
-                <h2 class="text-2xl font-extrabold tracking-[-0.02em] text-slate-900 sm:text-3xl">{{ __('attraction-page.tickets_title', ['name' => $attraction->name]) }}</h2>
-                <p class="mt-2 max-w-2xl text-slate-500">{{ __('attraction-page.tickets_text') }}</p>
-                <ul class="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                    @foreach ($tickets as $ticket)
-                        <li>
-                            <a href="{{ route('activities.show', $ticket->localSlug()) }}" class="group flex h-full flex-col overflow-hidden rounded-3xl bg-white ring-1 ring-slate-200 transition duration-300 hover:-translate-y-1 hover:shadow-[0_24px_50px_-26px_rgba(15,23,42,0.5)]">
-                                <span class="relative block aspect-[16/10] overflow-hidden bg-slate-100">
-                                    @if ($img = $ticket->images->first())
-                                        <img src="{{ $img->url('sm') }}" alt="{{ $ticket->name }}" loading="lazy" class="h-full w-full object-cover transition duration-700 group-hover:scale-105">
-                                    @endif
-                                    <span @class(['absolute left-3 top-3 rounded-full px-3 py-1 text-[11px] font-bold rtl:left-auto rtl:right-3', 'bg-[#C62E2E] text-white' => $ticket->type === 'pass', 'bg-white/90 text-slate-900 backdrop-blur' => $ticket->type !== 'pass'])>{{ $typeLabel($ticket->type) }}</span>
-                                </span>
-                                <span class="flex flex-1 flex-col p-5">
-                                    <span class="line-clamp-3 text-[17px] font-bold leading-snug text-slate-900 group-hover:text-[#C62E2E]">{{ $ticket->name }}</span>
-                                    <span class="mt-auto flex flex-wrap items-center gap-2 pt-4 text-xs font-semibold text-slate-500">
-                                        @if ($ticket->duration)<span class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1">{!! \App\Support\FeatureIcons::svg('clock', 'size-3.5') !!}{{ $ticket->duration }}</span>@endif
-                                        @if ($ticket->audio_guide)<span class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1">{!! \App\Support\FeatureIcons::svg('headphones', 'size-3.5') !!}{{ __('activity-show.audio_yes') }}</span>@endif
-                                    </span>
-                                </span>
-                            </a>
-                        </li>
-                    @endforeach
-                </ul>
             </div>
         </section>
     @endif
@@ -210,6 +240,22 @@
         'title' => $aboutTitle ? __('links.about_place', ['place' => $attraction->name]) : null,
         'more' => $aboutPosts,
     ])
+    {{-- TELEFON: alttaki sabit bilet çubuğu (hero kutusu geçilince kayarak gelir; öne çıkan bilet doğrudan partnere) --}}
+    @if ($top)
+        <div data-bottom-bar x-data="{ s: false }" x-init="s = scrollY > 520" @scroll.window.passive="s = scrollY > 520" :class="s && '!translate-y-0'"
+            class="fixed inset-x-0 bottom-0 z-40 translate-y-full border-t border-slate-200 bg-white/95 px-4 py-3 shadow-[0_-10px_30px_-12px_rgba(15,23,42,0.25)] backdrop-blur transition-transform duration-300 lg:hidden">
+            <div class="mx-auto flex max-w-xl items-center gap-3">
+                <a href="#tickets" class="min-w-0 flex-1">
+                    <p class="truncate text-[11px] font-semibold text-slate-500">{{ __('attraction-page.tickets_cta', ['name' => $attraction->name]) }}</p>
+                    <p class="truncate text-sm font-bold text-slate-900">{{ $top->name }}</p>
+                </a>
+                <a href="{{ $top->affiliate_url }}" target="_blank" rel="nofollow sponsored noopener"
+                    class="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl px-4 text-sm font-bold text-white transition active:scale-[0.98] {{ $buy($top) }}">
+                    {{ __('activity-show.cta') }} <x-deal-pill :activity="$top" /> {!! $ext !!}
+                </a>
+            </div>
+        </div>
+    @endif
 @endsection
 
 @push('scripts')

@@ -31,4 +31,7 @@ return [
     'compare_yes' => 'مشمول',
     'compare_no' => 'غير مشمول',
     'compare_score' => 'التغطية',
+    'tickets_cta' => 'تذاكر وجولات :name',
+    'top_pick' => 'الأبرز',
+    'all_options' => 'عرض كل الخيارات (:count)',
 ];

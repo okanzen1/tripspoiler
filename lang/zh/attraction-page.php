@@ -31,4 +31,7 @@ return [
     'compare_yes' => '包含',
     'compare_no' => '不包含',
     'compare_score' => '覆盖',
+    'tickets_cta' => ':name门票与行程',
+    'top_pick' => '精选',
+    'all_options' => '查看全部 :count 个选项',
 ];
