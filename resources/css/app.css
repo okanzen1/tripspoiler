@@ -397,6 +397,17 @@ button:not(:disabled), [role="button"]:not([aria-disabled="true"]), label[for], 
 }
 
 @layer components {
+  /* Yer sayfası "Hangi bileti almalıyım?" tablosu (partials/which-ticket): masaüstünde tablo, telefonda her satır bir kart
+     (hücre başlığı data-label'dan). Tek HTML, resim yok */
+  .wt-table { @apply w-full border-collapse text-start text-sm max-md:block; }
+  .wt-th { @apply px-4 py-3 text-start text-[11px] font-bold uppercase tracking-[0.1em] text-slate-500; }
+  .wt-tr { @apply border-t border-slate-200/80 max-md:block max-md:rounded-3xl max-md:border-0 max-md:bg-white max-md:p-4 max-md:ring-1 max-md:ring-slate-200; }
+  .wt-td { @apply px-4 py-3.5 align-top leading-relaxed text-slate-600 max-md:flex max-md:gap-3 max-md:px-0 max-md:py-1.5 max-md:before:w-28 max-md:before:shrink-0 max-md:before:text-xs max-md:before:font-semibold max-md:before:text-slate-400 max-md:before:content-[attr(data-label)]; }
+  .wt-kind { @apply inline-block whitespace-nowrap rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-800; }
+  .wt-btn { @apply inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-2xl px-3 text-[13px] font-bold leading-tight transition; }
+}
+
+@layer components {
   /* Hava durumu bölümü: 7 günlük listenin satırı (components/weather-section) */
   .wd { @apply grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-4 rounded-2xl px-3 py-2.5 text-left transition sm:grid-cols-[8rem_minmax(0,1fr)_auto_auto] rtl:text-right; }
   .wd-on { @apply bg-white/[0.09] ring-1 ring-amber-300/40; }

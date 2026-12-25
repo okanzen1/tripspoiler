@@ -19,7 +19,11 @@ class AttractionController extends Controller
         \App\Support\LocalUrl::current('attractions.show', $attraction);
 
         // passler başta, sonra en çok talep gören (Popularity::cityOrder)
-        $tickets = \App\Support\Popularity::cityOrder($attraction->activities()->visible()->with(['images', 'partner']))->get();
+        $tickets = \App\Support\Popularity::cityOrder($attraction->activities()->visible()
+            ->with(['images', 'partner', 'faqs', 'attractions' => fn ($q) => $q->visible()]))->get();
+
+        // "Hangi bileti almalıyım?" (en az 2 seçenek; fiyat yok, yalnızca kendi ürün verimiz): App\Support\WhichTicket
+        $whichTicket = \App\Support\WhichTicket::build($attraction, $tickets);
 
         $others = Attraction::visible()->where('city_id', $attraction->city_id)->whereKeyNot($attraction->id)
             ->orderBy('sort_order')->orderBy('id')->limit(6)->get();
@@ -42,7 +46,24 @@ class AttractionController extends Controller
             'subjectOf' => array_filter(['@type' => 'WebPage', '@id' => $url, 'isPartOf' => ['@id' => Schema::websiteId()], 'publisher' => Schema::organizationRef(), 'dateModified' => $attraction->updated_at?->toIso8601String()]),
         ], fn ($v) => $v !== null && $v !== '');
 
+        // Karar cümlesi SSS şeması olarak da: yalnızca bu yerin kendi SSS'si yoksa (sayfada ikinci FAQPage olmasın)
+        $whichFaq = $whichTicket && $whichTicket['recommendation']
+            && !\App\Models\Faq::where('active', true)->where('attraction_id', $attraction->id)->exists()
+            ? [
+                '@context' => 'https://schema.org',
+                '@type' => 'FAQPage',
+                '@id' => $url . '#which-ticket',
+                'mainEntity' => [[
+                    '@type' => 'Question',
+                    'name' => __('which-ticket.title', ['name' => $attraction->name]),
+                    'acceptedAnswer' => ['@type' => 'Answer', 'text' => $whichTicket['recommendation']],
+                ]],
+            ]
+            : null;
+
         return view('attractions.show', [
+            'whichTicket' => $whichTicket,
+            'whichFaq' => $whichFaq,
             'attraction' => $attraction,
             'tickets' => $tickets,
             'others' => $others,

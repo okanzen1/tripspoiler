@@ -91,6 +91,10 @@
     @if ($tickets->isNotEmpty())
         <section id="tickets" class="scroll-mt-24 bg-white py-12 md:py-16">
             <div class="mx-auto max-w-7xl px-4">
+                {{-- Hangi bileti almalıyım? (en az 2 seçenek): türler, neler dahil, rehber… fiyat yok --}}
+                @if ($whichTicket)
+                    @include('partials.which-ticket', ['which' => $whichTicket, 'buy' => $buy, 'ext' => $ext])
+                @endif
                 <h2 class="text-2xl font-extrabold tracking-[-0.02em] text-slate-900 sm:text-3xl">{{ __('attraction-page.tickets_title', ['name' => $attraction->name]) }}</h2>
                 <p class="mt-2 max-w-2xl text-slate-500">{{ __('attraction-page.tickets_text') }}</p>
                 <ul class="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -260,6 +264,9 @@
 
 @push('scripts')
     @jsonld($schema)
+    @if ($whichFaq)
+        @jsonld($whichFaq)
+    @endif
     @if ($itemList)
         @jsonld(\App\Support\Schema::webPage('CollectionPage', $metaTitle, $metaDescription, ['mainEntity' => $itemList]))
     @endif
