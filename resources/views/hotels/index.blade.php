@@ -234,8 +234,14 @@
                             <li data-extra class="h-full">
                                 <a href="{{ $card['url'] }}" target="_blank" rel="nofollow sponsored noopener"
                                     class="group relative isolate flex h-full min-h-[15rem] flex-col overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-[#1f2a4d] to-[#C62E2E] p-4 text-white shadow-[0_18px_40px_-22px_rgba(198,46,46,0.8)] ring-1 ring-white/10 transition duration-500 hover:-translate-y-1.5 sm:min-h-[22rem] sm:rounded-3xl sm:p-6">
+                                    @if ($card['image'])
+                                        {{-- panelden yüklenen resim arka planda, üstünde koyu geçiş (yazılar okunsun); Aktiviteler'deki partner kartıyla aynı --}}
+                                        <img src="{{ $card['image'] }}" alt="" loading="lazy" decoding="async" class="absolute inset-0 -z-20 h-full w-full object-cover transition duration-700 group-hover:scale-105">
+                                        <span class="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-t from-slate-950/95 via-slate-950/60 to-slate-950/20" aria-hidden="true"></span>
+                                    @else
                                         <span class="pointer-events-none absolute -right-12 -top-12 -z-10 size-44 rounded-full bg-white/10 blur-2xl transition duration-500 group-hover:scale-125" aria-hidden="true"></span>
                                         <span class="pointer-events-none absolute -bottom-16 -left-10 -z-10 size-44 rounded-full bg-amber-400/20 blur-3xl" aria-hidden="true"></span>
+                                    @endif
 
                                     <span class="flex items-start justify-between gap-2">
                                         <span class="inline-flex h-9 max-w-[75%] items-center rounded-xl bg-white px-2.5 shadow sm:h-11 sm:px-3">

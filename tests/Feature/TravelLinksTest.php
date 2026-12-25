@@ -249,6 +249,17 @@ class TravelLinksTest extends TestCase
         $cards = TravelLinks::hotelCards(City::find(6));
 
         $this->assertSame(['Booking.com', 'Expedia', 'Hotels.com', 'Agoda'], array_column($cards, 'name'));
+        $this->assertSame([null], array_unique(array_column($cards, 'image'))); // tablo yok: resimsiz kart, hata yok
+        Schema::create('hotel_choices', function (Blueprint $t) {
+            $t->id();
+            $t->integer('city_id');
+            $t->string('hotel_id');
+            $t->string('image')->nullable();
+        });
+        DB::table('hotel_choices')->insert([['city_id' => 6, 'hotel_id' => 'kart-expedia', 'image' => 'hotels/x.webp'], ['city_id' => 5, 'hotel_id' => 'kart-booking', 'image' => 'hotels/roma.webp']]);
+        $images = array_column(TravelLinks::hotelCards(City::find(6)), 'image');
+        $this->assertStringEndsWith('hotels/x-sm.webp', $images[1]);
+        $this->assertNull($images[0]);
         $this->assertSame('https://www.stay22.com/allez/booking?aid=x&address=La%20Spezia,%20Italy&campaign=la_spezia_en', $cards[0]['url']);
         foreach ($cards as $card) {
             $this->assertSame(['type' => 'hotel', 'partner' => 'stay22', 'city_id' => 6], TravelLinks::match($card['url'], 'en'));
@@ -259,7 +270,7 @@ class TravelLinksTest extends TestCase
     {
         $this->open(url: 'https://firma.test/{city}');
 
-        $this->assertSame([['name' => 'Stay22', 'url' => 'https://firma.test/Rome']], TravelLinks::hotelCards(City::find(5)));
+        $this->assertSame([['name' => 'Stay22', 'url' => 'https://firma.test/Rome', 'image' => null]], TravelLinks::hotelCards(City::find(5)));
     }
 
     public function test_only_stay_posts_get_the_box(): void

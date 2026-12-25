@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\ActivityImage;
 use App\Models\Blog;
 use App\Models\City;
 use App\Models\Setting;
@@ -89,21 +90,22 @@ class TravelLinks
 
     /**
      * Şehrin bütün otellerini açan kartlar. Stay22 adresinde (…/allez/roam?…) otel sitesi seçilebildiği için site site
-     * ayrı kart olur; başka firmada tek kart, kendi adıyla.
+     * ayrı kart olur; başka firmada tek kart, kendi adıyla. Resim: panelde Oteller › şehir › Kart resimleri (hotel_choices, "kart-booking"…).
      *
-     * @return list<array{name: string, url: string}>
+     * @return list<array{name: string, url: string, image: ?string}>
      */
     public static function hotelCards(City $city): array
     {
         $cards = [];
+        $images = rescue(fn () => DB::table('hotel_choices')->where('city_id', $city->id)->where('hotel_id', 'like', 'kart-%')->pluck('image', 'hotel_id'), collect(), false);
         foreach (self::firms(self::HOTEL) as $firm) {
             $url = self::url(self::HOTEL, $city, $firm);
             if (preg_match('~^(https://www\.stay22\.com/allez/)[a-z0-9]+(\?.*)$~i', $url, $parts) !== 1) {
-                $cards[] = ['name' => $firm['name'], 'url' => $url];
+                $cards[] = ['name' => $firm['name'], 'url' => $url, 'image' => null];
                 continue;
             }
             foreach (self::SITES as $code => $name) {
-                $cards[] = ['name' => $name, 'url' => $parts[1] . $code . $parts[2]];
+                $cards[] = ['name' => $name, 'url' => $parts[1] . $code . $parts[2], 'image' => ActivityImage::mediaUrl($images["kart-$code"] ?? null, 'sm')];
             }
         }
 
