@@ -54,8 +54,8 @@ class TrackClickController extends Controller
             'session_id' => $session,
             'partner' => Str::limit($partner, 50, ''),
             'activity_id' => $activity?->id,
-            // ürün türü: otel / araba (TravelLinks), diğer bütün partnerler aktivite satar
-            ...(Tracker::clickTypeReady() ? ['type' => $travel ? $travel['type'] : 'activity'] : []),
+            // ürün türü: otel / araba (TravelLinks), ürünün kendi linki aktivite, gerisi partnerin sattığı
+            ...(Tracker::clickTypeReady() ? ['type' => $travel ? $travel['type'] : ($activity || $link ? 'activity' : \App\Support\TravelLinks::clickType($partner))] : []),
             'city_id' => $activity?->city_id ?? $link?->city_id ?? $travel['city_id'] ?? null,
             'path' => Str::limit($path, 500, ''),
             'page_type' => Tracker::pageTypeFromPath($path),

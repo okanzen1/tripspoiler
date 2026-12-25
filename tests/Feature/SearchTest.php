@@ -54,6 +54,7 @@ class SearchTest extends TestCase
         $table('city_guide_topics', ['key', 'name', 'icon']);
         $table('city_guide_sections', ['city_id', 'topic_id', 'title', 'content', 'image_path']);
         $table('page_banners', ['page_key', 'city_id', 'image', 'image_mobile', 'focus']);
+        $table('partners', ['slug', 'name', 'types', 'hotel_url']);
         $table('campaigns', ['name', 'partner_id', 'starts_at', 'ends_at']);
 
         DB::table('countries')->insert([['id' => 1, 'name' => 'Italy', 'code' => 'IT'], ['id' => 2, 'name' => 'France', 'code' => 'FR'], ['id' => 3, 'name' => 'Russia', 'code' => 'RU']]);
@@ -96,7 +97,7 @@ class SearchTest extends TestCase
 
     private function openHotels(string $active = '1'): void
     {
-        $this->set('travel_hotel_firms', json_encode([['code' => 'stay22', 'name' => 'Stay22', 'url' => 'https://www.stay22.com/go?address={city}', 'active' => true]]));
+        DB::table('partners')->updateOrInsert(['id' => 1], ['slug' => 'stay22', 'name' => 'Stay22', 'types' => '["hotel"]', 'hotel_url' => 'https://www.stay22.com/go?address={city}']);
         $this->set('travel_hotel_active', $active);
     }
 

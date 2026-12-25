@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Http;
 /**
  * Şehrin otelleri: ortağın (Stay22) canlı listesi. Şartları gereği HİÇBİR ŞEY saklanmaz (veritabanı, önbellek, resim kopyası);
  * her açılışta sorulur. Resim ile bağlantı aynı satıcıdan alınır. Fiyat istenmez.
- * Anahtar panelde (Yönetim › Otel firmaları) şifreli durur. Anahtar yoksa ya da ortak cevap vermezse liste boş döner.
+ * Anahtar panelde (Yönetim › Partnerler, Otel etiketi) şifreli durur. Anahtar yoksa ya da ortak cevap vermezse liste boş döner.
  *
  * Panelde otel otel seçim (hotel_choices; yalnızca ortağın otel numarası durur): gizlenen otel çıkmaz, öne çıkarılan başa
  * gelir, bizim yüklediğimiz resim ortağınkinin yerine geçer. Bağlantı ve puan hep ortağındır. Tablo yoksa düz liste.

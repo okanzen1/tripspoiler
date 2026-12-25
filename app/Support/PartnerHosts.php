@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Partner alan adları: partnerin sitesi (panelde yazılıysa) + partnerin aktivite ve "Aradığını bulamadın mı?" bağlantılarının
+ * Partner alan adları: partnerin sitesi (panelde yazılıysa), otel / araç adresi + partnerin aktivite ve "Aradığını bulamadın mı?" bağlantılarının
  * alan adları. Tıklama sayımı (TrackClickController) ve yazı içindeki partner bağlantıları (rel="sponsored", yeni sekme) bunu kullanır.
  * Partner sitesi boş olsa da yazı içindeki, kampanya sayfasındaki ya da linki sonradan değişmiş partner bağlantısı tanınır. 10 dk önbellek.
  */
@@ -62,7 +62,8 @@ class PartnerHosts
     /** @return array<string, string> */
     private static function build(): array
     {
-        $partners = DB::table('partners')->whereNotNull('slug')->pluck('slug', 'id');
+        $rows = DB::table('partners')->get();
+        $partners = $rows->whereNotNull('slug')->pluck('slug', 'id');
         $hosts = [];
         $add = function (?string $url, $partnerId) use (&$hosts, $partners) {
             $site = self::clean($url);
@@ -71,8 +72,10 @@ class PartnerHosts
             }
         };
 
-        foreach (DB::table('partners')->whereNotNull('website')->get(['id', 'website']) as $row) {
-            $add($row->website, $row->id);
+        foreach (['website', 'hotel_url', 'car_url'] as $column) { // sütun yoksa (panelde migrate çalışmadıysa) atlanır
+            foreach ($rows as $row) {
+                $add($row->{$column} ?? null, $row->id);
+            }
         }
         foreach (DB::table('activities')->whereNotNull('affiliate_url')->whereNotNull('partner_id')->distinct()->get(['partner_id', 'affiliate_url']) as $row) {
             $add($row->affiliate_url, $row->partner_id);

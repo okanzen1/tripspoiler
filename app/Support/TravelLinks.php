@@ -5,13 +5,14 @@ namespace App\Support;
 use App\Models\Blog;
 use App\Models\City;
 use App\Models\Setting;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Seyahat ortaklıkları (şimdilik otel; araba, eSIM, transfer aynı yapıya eklenir): şehir şehir bağlantı tutulmaz, her
- * firmanın tek adres kalıbı vardır (panel: Yönetim › Otel firmaları), şehrin adı buraya yerleşir. Kapalıysa ya da açık
+ * firmanın tek adres kalıbı vardır (panel: Yönetim › Partnerler, Otel / Araç kiralama etiketi), şehrin adı buraya yerleşir. Kapalıysa ya da açık
  * firma yoksa sitede hiçbir yerde görünmez.
  *
- * Ayarlar: travel_{tür}_active (1/0), travel_{tür}_firms (JSON: code, name, url, key (şifreli), active; sıra panelle aynı).
+ * Ayar: travel_{tür}_active (1/0). Firmalar: aktif partnerler (types içinde tür, {tür}_url adresi, hotel_key şifreli; sıra panelle aynı).
  */
 class TravelLinks
 {
@@ -30,13 +31,34 @@ class TravelLinks
         return Setting::many(["travel_{$type}_active"])["travel_{$type}_active"] === '1' && self::firms($type) !== [];
     }
 
-    /** @return list<array{code: string, name: string, url: string, key?: ?string}> açık firmalar */
+    /** @return list<array{code: string, name: string, url: string, key: ?string, activities: bool}> bu türü satan açık partnerler (activities: aktivite de satıyor) */
     public static function firms(string $type): array
     {
-        $firms = json_decode((string) Setting::many(["travel_{$type}_firms"])["travel_{$type}_firms"], true);
+        $firms = [];
+        foreach (self::partners()->filter(fn ($partner) => $partner->active ?? false) as $partner) {
+            // panelde migrate henüz çalışmadıysa sütunlar yok: firma da yok
+            $types = json_decode((string) ($partner->types ?? ''), true) ?: [];
+            $url = (string) ($partner->{"{$type}_url"} ?? '');
+            if (in_array($type, $types, true) && preg_match('~^https://~i', $url) === 1) {
+                $firms[] = ['code' => $partner->slug, 'name' => $partner->name, 'url' => $url, 'key' => $partner->{"{$type}_key"} ?? null, 'activities' => in_array('activity', $types, true)];
+            }
+        }
 
-        return array_values(array_filter(is_array($firms) ? $firms : [], fn ($firm) => ($firm['active'] ?? false)
-            && preg_match('~^https://~i', (string) ($firm['url'] ?? '')) === 1));
+        return $firms;
+    }
+
+    /** Partnerin linkine tıklanınca yazılacak tür: aktivite satıyorsa aktivite, tek tür satıyorsa o; belli değilse boş */
+    public static function clickType(string $slug): ?string
+    {
+        $types = json_decode((string) (self::partners()->firstWhere('slug', $slug)->types ?? ''), true) ?: ['activity'];
+
+        return in_array('activity', $types, true) ? 'activity' : (count($types) === 1 ? $types[0] : null);
+    }
+
+    /** Partnerler, istek başına tek sorgu */
+    private static function partners(): \Illuminate\Support\Collection
+    {
+        return once(fn () => rescue(fn () => DB::table('partners')->orderBy('sort_order')->orderBy('name')->get(), collect(), false));
     }
 
     /** Şehrin bizim sayfamız (/hotels/city/{şehir}); tür kapalıysa, sayfası yoksa ya da şehir gizliyse null (bağlantı yazılmaz) */
@@ -107,6 +129,10 @@ class TravelLinks
             }
         } finally {
             app()->setLocale($before);
+        }
+        // Aktivite de satan firmanın şehre bağlanamayan adresi (ör. yazıdaki tur linki) otel sayılmaz: partner linki olarak sayılır
+        if ($candidates[0][1]['activities']) {
+            return null;
         }
         $types = array_unique(array_column($candidates, 0));
 

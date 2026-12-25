@@ -48,7 +48,15 @@ class TravelLinksTest extends TestCase
             $t->integer('population')->default(0);
             $t->boolean('active')->default(true);
         });
-        foreach (['partners', 'activities', 'partner_links'] as $table) {
+        Schema::create('partners', function (Blueprint $t) {
+            $t->id();
+            foreach (['slug', 'name', 'website', 'types', 'hotel_url', 'hotel_key', 'car_url'] as $column) {
+                $t->text($column)->nullable();
+            }
+            $t->boolean('active')->default(true);
+            $t->integer('sort_order')->default(0);
+        });
+        foreach (['activities', 'partner_links'] as $table) {
             Schema::create($table, function (Blueprint $t) {
                 $t->id();
                 foreach (['slug', 'website', 'affiliate_url', 'url', 'partner_id', 'city_id'] as $column) {
@@ -78,12 +86,11 @@ class TravelLinksTest extends TestCase
 
     private function open(string $active = '1', string $url = 'https://www.stay22.com/go?aid=x&address={city},{country}&campaign={campaign}', ?string $key = null): void
     {
-        DB::table('settings')->insert([
-            ['key' => 'travel_hotel_active', 'value' => $active],
-            ['key' => 'travel_hotel_firms', 'value' => json_encode([
-                ['code' => 'kapali', 'name' => 'Kapalı', 'url' => 'https://kapali.test/{city}', 'key' => null, 'active' => false],
-                ['code' => 'stay22', 'name' => 'Stay22', 'url' => $url, 'key' => $key ? \Illuminate\Support\Facades\Crypt::encryptString($key) : null, 'active' => true],
-            ])],
+        DB::table('settings')->insert(['key' => 'travel_hotel_active', 'value' => $active]);
+        DB::table('partners')->insert([
+            ['id' => 90, 'slug' => 'kapali', 'name' => 'Kapalı', 'types' => '["hotel"]', 'hotel_url' => 'https://kapali.test/{city}', 'hotel_key' => null, 'active' => false],
+            ['id' => 91, 'slug' => 'turcu', 'name' => 'Turcu', 'types' => '["activity"]', 'hotel_url' => 'https://turcu.test/{city}', 'hotel_key' => null, 'active' => true], // etiketi yok
+            ['id' => 92, 'slug' => 'stay22', 'name' => 'Stay22', 'types' => '["hotel"]', 'hotel_url' => $url, 'hotel_key' => $key ? \Illuminate\Support\Facades\Crypt::encryptString($key) : null, 'active' => true],
         ]);
     }
 
@@ -167,13 +174,11 @@ class TravelLinksTest extends TestCase
     public function test_one_firm_selling_hotels_and_cars_is_told_apart(): void
     {
         $this->open();
-        DB::table('settings')->insert([
-            ['key' => 'travel_car_active', 'value' => '1'],
-            ['key' => 'travel_car_firms', 'value' => json_encode([['code' => 'stay22-cars', 'name' => 'Stay22', 'url' => 'https://www.stay22.com/cars?address={city}&campaign={campaign}', 'active' => true]])],
-        ]);
+        DB::table('settings')->insert(['key' => 'travel_car_active', 'value' => '1']);
+        DB::table('partners')->where('slug', 'stay22')->update(['types' => '["hotel","car"]', 'car_url' => 'https://www.stay22.com/cars?address={city}&campaign={campaign}']);
         $this->assertSame('https://www.stay22.com/cars?address=La%20Spezia&campaign=la_spezia_en_car', TravelLinks::url('car', City::find(6)));
         $hotel = ['type' => 'hotel', 'partner' => 'stay22', 'city_id' => 6];
-        $car = ['type' => 'car', 'partner' => 'stay22-cars', 'city_id' => 6];
+        $car = ['type' => 'car', 'partner' => 'stay22', 'city_id' => 6];
         // şehrin adresi
         $this->assertSame($hotel, TravelLinks::match(TravelLinks::url('hotel', City::find(6))));
         $this->assertSame($car, TravelLinks::match(TravelLinks::url('car', City::find(6))));
@@ -184,6 +189,42 @@ class TravelLinksTest extends TestCase
         $this->assertSame(['type' => null, 'partner' => 'stay22', 'city_id' => null], TravelLinks::match('https://www.stay22.com/about'));
         $this->assertNull(TravelLinks::match('https://other.test/x'));
         $this->assertSame('en', app()->getLocale());
+    }
+
+    public function test_partner_with_several_tags_works_for_each_and_activity_links_stay_activities(): void
+    {
+        $this->open();
+        DB::table('partners')->insert(['id' => 1, 'slug' => 'gyg', 'name' => 'GYG', 'website' => 'https://gyg.test', 'types' => '["activity","hotel"]', 'hotel_url' => 'https://gyg.test/stay/{city}?campaign={campaign}', 'sort_order' => 5]);
+        $this->assertSame(['stay22', 'gyg'], array_column(TravelLinks::firms('hotel'), 'code'));
+        $this->assertSame([], TravelLinks::firms('car'));
+        Schema::table('affiliate_clicks', fn (Blueprint $t) => $t->string('type', 20)->nullable());
+
+        $this->click('https://gyg.test/stay/Rome?campaign=rome_en', '/en/hotels/city/rome');
+        $this->click('https://gyg.test/colosseum-tour', '/en/blog/x'); // yazıdaki tur linki otel sayılmaz
+        \Illuminate\Support\Once::flush();
+        DB::table('settings')->update(['value' => '0']);
+        $this->click('https://www.stay22.com/about', '/en/blog/x'); // oteller kapalı, partner yalnız otel satıyor
+        $this->assertSame([['gyg', 'hotel'], ['gyg', 'activity'], ['stay22', 'hotel']], DB::table('affiliate_clicks')->orderBy('id')->get()->map(fn ($c) => [$c->partner, $c->type])->all());
+
+        // yazıdaki otel partneri linki de reklam olarak işaretlenir (web sitesi boş olsa da)
+        $this->assertStringContainsString('rel="nofollow sponsored noopener"', \App\Support\PartnerHosts::mark('<a href="https://www.stay22.com/x">x</a>'));
+        $this->assertStringNotContainsString('hotel_key', \App\Models\Partner::find(92)->toJson());
+    }
+
+    public function test_no_hotels_but_no_error_before_the_panel_migration(): void
+    {
+        $this->open();
+        Schema::table('partners', fn (Blueprint $t) => $t->dropColumn(['types', 'hotel_url', 'hotel_key', 'car_url']));
+        DB::table('partners')->insert(['id' => 1, 'slug' => 'gyg', 'website' => 'https://gyg.test']);
+        $this->assertSame([], TravelLinks::firms('hotel'));
+        $this->assertFalse(TravelLinks::available('hotel'));
+        $this->assertSame([], \App\Support\Stays::forCity(City::find(5)));
+        $this->assertSame('gyg', \App\Support\PartnerHosts::partnerFor('gyg.test'));
+        $this->assertSame('activity', TravelLinks::clickType('gyg'));
+        // tablo hiç yoksa da
+        \Illuminate\Support\Once::flush();
+        Schema::drop('partners');
+        $this->assertFalse(TravelLinks::available('hotel'));
     }
 
     public function test_click_is_counted_with_city_and_partner(): void
@@ -232,6 +273,7 @@ class TravelLinksTest extends TestCase
         $this->assertSame([], \App\Support\Stays::forCity($city)); // anahtar yok: istek de yok
 
         DB::table('settings')->delete();
+        DB::table('partners')->delete();
         $this->open(key: 'gizli');
         \Illuminate\Support\Once::flush(); // ayarlar istek başına bir kez okunur
         $row = fn ($name, $image, $link = 'https://www.stay22.com/a') => ['name' => $name, 'suppliers' => ['vrbo' => ['link' => 'https://www.stay22.com/v', 'media' => ['thumbnail' => null]],
@@ -250,7 +292,7 @@ class TravelLinksTest extends TestCase
         $stays[0]['reviews'] = null; // ortak vermediyse yazılmaz
         $this->assertStringNotContainsString('reviews', view('hotels.cards', compact('city', 'stays'))->render());
         $this->assertStringContainsString('rel="nofollow sponsored noopener"', $html);
-        $this->assertSame(2, DB::table('settings')->count());
+        $this->assertSame(1, DB::table('settings')->count());
     }
 
     /** Otel sayfasının kendisi için gereken tablolar; üst/alt menü gibi parçalar boş taslak (sayfa ve bölümler gerçek) */

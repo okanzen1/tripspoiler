@@ -9,6 +9,9 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Partner extends Model
 {
+    /** Otel listesi anahtarı (şifreli): hiçbir çıktıya girmez */
+    protected $hidden = ['hotel_key'];
+
     protected $casts = ['active' => 'boolean', 'show_on_site' => 'boolean'];
 
     public function logoUrl(): ?string
