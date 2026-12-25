@@ -400,4 +400,20 @@ class PageCacheTest extends TestCase
             \App\Support\ServerLoad::$fake = null;
         }
     }
+
+    public function test_default_load_limit_fits_shared_server(): void
+    {
+        // Paylaşımlı sunucunun genel yükü bizden bağımsız hep 17–35 civarı: varsayılan sınır bunun üstünde olmalı
+        $old = [$_ENV['SERVER_LOAD_LIMIT'] ?? null, $_SERVER['SERVER_LOAD_LIMIT'] ?? null, getenv('SERVER_LOAD_LIMIT')];
+        unset($_ENV['SERVER_LOAD_LIMIT'], $_SERVER['SERVER_LOAD_LIMIT']);
+        putenv('SERVER_LOAD_LIMIT');
+        try {
+            $config = require config_path('app.php');
+            $this->assertSame(45.0, $config['load_limit']);
+        } finally {
+            if ($old[0] !== null) { $_ENV['SERVER_LOAD_LIMIT'] = $old[0]; }
+            if ($old[1] !== null) { $_SERVER['SERVER_LOAD_LIMIT'] = $old[1]; }
+            if ($old[2] !== false) { putenv('SERVER_LOAD_LIMIT=' . $old[2]); }
+        }
+    }
 }

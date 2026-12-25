@@ -14,7 +14,7 @@ use Throwable;
  * işleri (sayfa hazırlama, site haritası, eski sayfanın arkada yenilenmesi) sunucu yoğunken o tur çalışmaz, sonraya kalır.
  *
  * Ölçü: sys_getloadavg() 1 dakikalık yük ortalaması (yoksa koruma devre dışı). Sınır config app.load_limit
- * (SERVER_LOAD_LIMIT, varsayılan 6; 0 = kapalı). Bir iş en fazla app.load_max_skip_minutes (varsayılan 30) dakika üst
+ * (SERVER_LOAD_LIMIT, varsayılan 45 — paylaşımlı sunucunun genel yükü bizden bağımsız hep 17–35 civarı; 0 = kapalı). Bir iş en fazla app.load_max_skip_minutes (varsayılan 30) dakika üst
  * üste atlanır, sonra bir kez çalışır. Atlanan tur panelin günlük raporunda sebebiyle görünür (ortak cron_runs tablosu).
  */
 class ServerLoad
@@ -37,7 +37,7 @@ class ServerLoad
 
     public static function limit(): float
     {
-        return (float) config('app.load_limit', 6);
+        return (float) config('app.load_limit', 45);
     }
 
     /** Sunucu şu an yoğun mu (yalnızca ölçüm, kayıt yok) */
