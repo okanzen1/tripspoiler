@@ -156,10 +156,10 @@ class PageCacheWarm extends Command
             // ziyaret tablosu yoksa (yerel kurulum) yalnızca yukarıdakiler
         }
 
-        // yalnızca sayfa önbelleğine giren türde adresler (şehirler listesi /xx/cities başta)
-        return collect(['/en/cities', '/tr/cities'])->concat($paths->filter(fn ($path) => is_string($path) && strlen($path) < 300
+        // yalnızca sayfa önbelleğine giren türde adresler
+        return $paths->filter(fn ($path) => is_string($path) && strlen($path) < 300
             && preg_match('#^/[a-z]{2}/(cities|activities|attractions|blog)/[a-z0-9][a-z0-9/-]*$#', $path)
-            && !preg_match('#^/[a-z]{2}/blog/feed$#', $path)))
+            && !preg_match('#^/[a-z]{2}/blog/feed$#', $path))
             ->unique()->values();
     }
 

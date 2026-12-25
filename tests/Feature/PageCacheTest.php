@@ -326,7 +326,7 @@ class PageCacheTest extends TestCase
         $this->assertContains('/ja', $pages);
         // önce hiç hazır olmayanlar, sonra eskimişler
         $rest = array_slice($pages, 12);
-        $this->assertSame(['/en/cities', '/tr/cities', '/en/attractions/eiffel-tower', '/en/blog/paris-in-winter', '/de/activities/louvre-tickets', '/tr/cities/paris'], $rest);
+        $this->assertSame(['/en/attractions/eiffel-tower', '/en/blog/paris-in-winter', '/de/activities/louvre-tickets', '/tr/cities/paris'], $rest);
         Http::assertSent(fn ($request) => str_contains($request->url(), 'sitemap') || $request->header(PageCache::WARM_HEADER) === [PageCache::warmToken()]);
         $this->assertSame([], $store->get(PageCache::QUEUE, []));
     }

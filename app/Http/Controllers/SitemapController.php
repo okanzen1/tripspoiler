@@ -206,8 +206,6 @@ class SitemapController extends Controller
     {
         $add(route('home', [], false), 1.0, Url::CHANGE_FREQUENCY_DAILY);
         $add(route('activities.index', [], false), 0.8, Url::CHANGE_FREQUENCY_WEEKLY);
-        // bütün şehirlerin listesi (App\Support\CityDirectory)
-        $add(route('cities.index', [], false), 0.8, Url::CHANGE_FREQUENCY_WEEKLY);
         $add(route('blog.index', [], false), 0.7, Url::CHANGE_FREQUENCY_WEEKLY);
         $add(route('blog.news', [], false), 0.6, Url::CHANGE_FREQUENCY_DAILY);
         // şehirlerin yazı listeleri (/blog/city/…): yalnızca kendi yazısı olan şehirler

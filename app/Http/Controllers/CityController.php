@@ -10,21 +10,31 @@ use Illuminate\Support\Str;
 class CityController extends Controller
 {
     /**
-     * Şehirler sayfası (/cities): sayfasında bir şey olan bütün şehirler kıta › ülke › şehir, her biri rehberine bağlı;
-     * sayılar ve şehrin "yapılacaklar" / yazı listesi bağlantıları (App\Support\CityDirectory). Eskiden burası seçili ya da
-     * en kalabalık şehre 302 ile yönleniyordu (her sayfadaki menü bağlantısı Google için tek şehre giden yönlendirmeydi).
-     * Seçili şehir (session "selected_city_id") burada değişmez; aktiviteler / şehir sayfalarındaki davranış aynı.
+     * Seçili şehir (aktiviteler sayfasıyla ortak: session "selected_city_id"), yoksa en kalabalık şehir.
      */
     public function index()
     {
-        $directory = \App\Support\CityDirectory::build();
-        abort_if($directory['total'] === 0, 404);
+        $withGuide = City::visible()->whereIn('id', self::guideCityIds());
+        $city = (clone $withGuide)->find(session('selected_city_id'));
 
-        return view('cities.index', $directory);
+        // Seçili şehrin rehberi yoksa rehberi olan ilk şehir; ama kullanıcının seçimi (aktivitelerdeki şehir) değişmez
+        if (!$city) {
+            $city = self::defaultCity();
+
+            if (!$city) {
+                // Veritabanında henüz şehir yok (sıfır kurulum): ana sayfaya yönlendir
+                return redirect()->route('home');
+            }
+
+            return redirect()->route('cities.show', ['slug' => $city->slug])->with('keep_selected_city', true);
+        }
+
+        return redirect()->route('cities.show', ['slug' => $city->slug]);
     }
 
     /**
-     * Rehberi olan en kalabalık şehir, yoksa en kalabalık şehir (eskiden /cities buraya yönleniyordu).
+     * Seçim yokken /cities'in açtığı şehir: rehberi olan en kalabalık şehir, yoksa en kalabalık şehir
+     * (Google seçimsiz gelir; seo:link-graph de bunu okur).
      */
     public static function defaultCity(): ?City
     {

@@ -6,7 +6,6 @@ use App\Http\Controllers\SitemapController;
 use App\Models\Attraction;
 use App\Models\City;
 use App\Models\PageBanner;
-use App\Support\CityDirectory;
 use App\Support\SeoTitle;
 use App\Support\SeoYear;
 use App\Support\SitemapFiles;
@@ -245,68 +244,15 @@ class CrawlFixTest extends TestCase
         DB::table('blog_city')->insert(['blog_id' => $b, 'city_id' => $this->id['rome']]);
     }
 
-    // --- 1. Şehirler sayfası ------------------------------------------------------------------------------------
+    // --- 1. Şehirler: /cities eskisi gibi bir şehre yönlenir (şehirler listesi sayfası sahibin isteğiyle geri alındı) --
 
-    public function test_cities_index_is_a_real_page_listing_every_city_with_content(): void
+    public function test_cities_index_redirects_to_a_city_and_is_not_a_listed_page(): void
     {
-        $response = $this->get('/en/cities');
-        $response->assertOk();
-        $html = $response->getContent();
-
-        foreach (['rome', 'milan', 'kyoto', 'bangkok'] as $slug) {
-            $this->assertStringContainsString('href="' . route('cities.show', ['slug' => $slug]) . '"', $html, $slug);
-        }
-        $this->assertStringNotContainsString('/cities/ghost', $html);   // ülkesi kapalı
-        $this->assertStringNotContainsString('/cities/empty', $html);   // içi boş şehir
-        // şehrin yapılacaklar ve yazı listesi: yalnızca varsa
-        $this->assertStringContainsString('href="' . route('activities.city', ['city' => 'rome']) . '"', $html);
-        $this->assertStringContainsString('href="' . route('blog.city', ['city' => 'rome']) . '"', $html);
-        $this->assertStringNotContainsString(route('activities.city', ['city' => 'kyoto']), $html);
-        $this->assertStringNotContainsString(route('blog.city', ['city' => 'milan']), $html);
-        // sayılar
-        $this->assertStringContainsString('2 places · 3 things to do · 1 guide', $html);
-        // kıta başlıkları (Tayland: Asya)
-        $this->assertMatchesRegularExpression('~<h2[^>]*>Europe</h2>~', $html);
-        $this->assertMatchesRegularExpression('~<h2[^>]*>Asia</h2>~', $html);
-        $this->assertSame(1, substr_count($html, '<h1'));
-        // başlık, açıklama, yapısal veri
-        preg_match('~<title>(.*?)</title>~', $html, $m);
-        $this->assertSame('City Travel Guides: All 4 Cities | TripSpoiler', html_entity_decode($m[1]));
-        $this->assertStringContainsString('"@type":"CollectionPage"', $html);
-        $this->assertStringContainsString('"@type":"ItemList","numberOfItems":4', $html);
-        $this->assertStringContainsString('"@type":"BreadcrumbList"', $html);
-        $this->assertStringContainsString('<meta name="robots" content="index, follow', $html);
-    }
-
-    public function test_cities_index_renders_in_every_tested_locale(): void
-    {
-        foreach (['tr', 'ar', 'ja', 'de'] as $locale) {
-            app()->setLocale($locale);
-            $html = view('cities.index', CityDirectory::build())->render();
-            $this->assertStringContainsString(__('cities-index.title'), $html, $locale);
-            $this->assertStringNotContainsString('cities-index.', $html, $locale); // çevirisi eksik anahtar yok
-            $this->assertStringContainsString('/cities/rome', $html, $locale);
-        }
-    }
-
-    public function test_cities_index_is_in_sitemap_page_cache_and_link_graph(): void
-    {
-        $this->assertStringContainsString('<loc>' . url('/en/cities') . '</loc>', $this->get('/sitemaps/en-pages.xml')->assertOk()->getContent());
+        $this->get('/en/cities')->assertRedirect();
+        $this->assertStringContainsString('/en/cities/', (string) $this->get('/en/cities')->headers->get('Location'));
+        $this->assertStringNotContainsString('<loc>' . url('/en/cities') . '</loc>', $this->get('/sitemaps/en-pages.xml')->assertOk()->getContent());
         $routes = (new \ReflectionClassConstant(\App\Http\Middleware\PageCache::class, 'ROUTES'))->getValue();
-        $this->assertContains('cities.index', $routes);
-
-        $this->assertSame(0, Artisan::call('seo:link-graph', ['--show' => 0, '--csv' => 'link-graph-crawlfix.csv']));
-        $file = storage_path('app/link-graph-crawlfix.csv');
-        $rows = array_map('str_getcsv', array_slice(file($file, FILE_IGNORE_NEW_LINES), 1));
-        @unlink($file);
-        $byPath = [];
-        foreach ($rows as [$type, $id, $url, $sitemap, $in, $depth]) {
-            $byPath[parse_url($url, PHP_URL_PATH)] = compact('sitemap', 'in', 'depth');
-        }
-        $this->assertSame('1', (string) $byPath['/en/cities']['depth']);
-        foreach (['/en/cities/rome', '/en/cities/milan', '/en/cities/kyoto', '/en/cities/bangkok'] as $path) {
-            $this->assertLessThanOrEqual(2, (int) $byPath[$path]['depth'], $path);
-        }
+        $this->assertNotContains('cities.index', $routes);
     }
 
     // --- 2. Başlıklar -------------------------------------------------------------------------------------------
@@ -369,7 +315,7 @@ class CrawlFixTest extends TestCase
             $p = ['from' => 'Funchal', 'to' => 'Rio de Janeiro'];
             $t = SeoTitle::pick(__('distance.meta_title', $p) . ' | TripSpoiler', __('distance.meta_title_short', $p) . ' | TripSpoiler', 'Funchal – Rio de Janeiro');
             $this->assertLessThanOrEqual(60, SeoTitle::length(SeoTitle::finalize($t)), "{$locale}: {$t}");
-            foreach (['distance.index_meta_title' => [], 'holidays.index_meta_title' => ['year' => 2026], 'cities-index.meta_title' => ['count' => 139]] as $key => $params) {
+            foreach (['distance.index_meta_title' => [], 'holidays.index_meta_title' => ['year' => 2026]] as $key => $params) {
                 $this->assertLessThanOrEqual(60, SeoTitle::length(SeoTitle::finalize(__($key, $params) . (str_contains(__($key, $params), 'TripSpoiler') ? '' : ' | TripSpoiler'))), "{$locale}: {$key}");
             }
         }
