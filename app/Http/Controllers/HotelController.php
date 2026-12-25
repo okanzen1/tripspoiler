@@ -51,11 +51,14 @@ class HotelController extends Controller
             request()->attributes->set('page_cache_session', ['selected_city_id' => $city->id]);
         }
 
-        // Şehrin "Nerede kalınır" rehber yazısı: şehir sayfasının kendi metni. Yazı varsa sayfa dizine girer ve yalnızca
-        // yazının tam çevrildiği dillerde gösterilir (App\Support\Translated); yoksa noindex
-        $staySection = $slug !== null ? self::staySections($city->id)->first() : null;
-        if ($staySection) {
+        // Şehrin "Nerede kalınır" rehber yazısı. Şehir sayfasında (/hotels/city/…) sayfanın kendi metnidir: varsa sayfa dizine
+        // girer ve yalnızca yazının tam çevrildiği dillerde gösterilir (App\Support\Translated); yoksa noindex.
+        // Genel sayfada (/hotels) seçili şehrinki görünür; yazı bu dile çevrilmemişse çıkmaz (sayfanın dizinini etkilemez)
+        $staySection = self::staySections($city->id)->first();
+        if ($staySection && $slug !== null) {
             Translated::forPage($staySection);
+        } elseif ($staySection && !in_array(app()->getLocale(), Translated::locales($staySection), true)) {
+            $staySection = null;
         }
 
         // Banner (panel: Sayfalar › Oteller › Banner resimleri); resim yüklenmemişse Aktiviteler'inki

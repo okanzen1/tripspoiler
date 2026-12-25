@@ -444,12 +444,17 @@ class TravelLinksTest extends TestCase
         $this->assertStringContainsString('"BreadcrumbList"', $html);
         $this->assertDoesNotMatchRegularExpression('/"@type":\s*"(Hotel|LodgingBusiness)"/', $html);
 
-        // /hotels: genel bölümler var, şehrin yazısı yalnızca kendi adresinde
+        // /hotels: genel bölümler ve seçili şehrin yazısı; yazının çevrilmediği dilde yazı çıkmaz, sayfa yine dizinde
         $index = $this->page('/en/hotels');
         $this->assertStringContainsString('Do you sell rooms?', $index);
         $this->assertStringContainsString('Colosseum Tour', $index);
-        $this->assertStringNotContainsString('Trastevere is lively', $index);
+        $this->assertStringContainsString('Trastevere is lively', $index);
         $this->assertSame('index, follow, max-image-preview:large, max-snippet:-1', preg_match('~<meta name="robots" content="([^"]+)"~', $index, $r) ? $r[1] : '');
+        foreach (['tr' => true, 'de' => false] as $locale => $shown) {
+            app()->setLocale($locale);
+            $this->assertSame($shown, app(\App\Http\Controllers\HotelController::class)->index()->getData()['staySection'] !== null, $locale);
+        }
+        app()->setLocale('en');
     }
 
     public function test_panel_settings_of_the_hotels_page_show_on_both_pages(): void
