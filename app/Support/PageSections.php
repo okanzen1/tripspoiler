@@ -17,7 +17,7 @@ class PageSections
     public const CONTENT = ['popular', 'blog', 'city_entry', 'faq', 'weather', 'time', 'reviews', 'social', 'steps', 'intro'];
 
     /** Sayfanın ana içeriği de sıralamaya girer (her zaman açık): sayfa => anahtar "main" */
-    public const MAIN = ['activities', 'activity', 'reviews', 'post', 'shop'];
+    public const MAIN = ['activities', 'hotels', 'activity', 'reviews', 'post', 'shop'];
 
     /** Yeri sabit, sadece aç/kapa */
     public const FIXED = ['announcements', 'partners'];
@@ -25,6 +25,8 @@ class PageSections
     /** Panelde ayar yapılmamışsa açık olan içerik bölümleri (sırasıyla) */
     public const DEFAULTS = [
         'activities' => ['weather', 'reviews', 'social'],
+        // Oteller: otel listesinin altında şehrin turları, yazıları, soruları ve yorumlar
+        'hotels' => ['popular', 'blog', 'faq', 'reviews'],
         // Aktivite detayı: bölümler o aktiviteye göre dolar (yorumları, soruları, aynı şehirdeki benzerleri)
         'activity' => ['weather', 'reviews', 'faq'],
         // Blog yazısı: bölümler o yazıya ve şehrine göre dolar (kendi soruları, şehrin popülerleri)
@@ -49,6 +51,8 @@ class PageSections
         'activities.index' => 'activities',
         'activities.city' => 'activities',
         'activities.show' => 'activity',
+        'hotels.index' => 'hotels',
+        'hotels.city' => 'hotels',
         'blog.index' => 'blog',
         'blog.show' => 'post',
         'cities.show' => 'cities',

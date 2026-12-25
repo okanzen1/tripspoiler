@@ -41,6 +41,8 @@
             'bg-white ring-slate-200/80 ' . \App\Support\NavColors::icon($match) => !$active && !$colored,
         ])];
     }
+    // Oteller (panelden açıksa): Aktiviteler'in hemen üstünde, sayfa yuvarlaklarıyla aynı
+    $hotelsActive = request()->routeIs('hotels.*');
     $activitiesActive = request()->routeIs('activities.*');
     // Bulunduğun sayfanın bağlantısına tıklanınca sayfa yenilenmez, yumuşakça en üste çıkar
     $toTop = "\$event.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' })";
@@ -51,7 +53,7 @@
     <div x-show="show" x-cloak x-data='{ items: {!! json_encode($items, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_APOS | JSON_HEX_AMP) !!} }'
         x-transition:enter="transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]" x-transition:enter-start="opacity-0 translate-x-8" x-transition:enter-end="opacity-100 translate-x-0"
         x-transition:leave="transition duration-300 ease-in" x-transition:leave-start="opacity-100 translate-x-0" x-transition:leave-end="opacity-0 translate-x-8"
-        class="pointer-events-auto relative flex flex-col items-center gap-4">
+        class="pointer-events-auto relative flex flex-col items-center gap-4 [@media(max-height:760px)]:gap-2">
 
         {{-- butonları birleştiren ince çizgi --}}
         <span aria-hidden="true" class="absolute bottom-8 left-1/2 top-4 -z-10 w-px -translate-x-1/2 bg-[#C62E2E]/35"></span>
@@ -113,6 +115,20 @@
                 </div>
             </div>
         </div>
+
+        {{-- Oteller: Aktiviteler'in hemen üstünde --}}
+        @if (\App\Support\TravelLinks::available('hotel'))
+            <a href="{{ route('hotels.index') }}" aria-label="{{ __('hotels.nav') }}" @if ($hotelsActive) aria-current="page" @click="{{ $toTop }}" @endif
+                @class(['group relative grid size-12 place-items-center rounded-full transition duration-300 hover:-translate-x-1 rtl:hover:translate-x-1',
+                    \App\Support\NavColors::active('hotels.*') . ' ring-2 ring-white' => $hotelsActive,
+                    'bg-white ring-1 ring-slate-200/80 shadow-[0_10px_26px_-12px_rgba(15,23,42,0.35)] ' . \App\Support\NavColors::icon('hotels.*') => !$hotelsActive])>
+                <svg class="size-[22px] transition-transform duration-300 group-hover:scale-110" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" x-html="tsNavIcons['dock:hotels.*']"></svg>
+                @if ($hotelsActive)
+                    <span class="absolute -right-3.5 top-1/2 size-2 -translate-y-1/2 rounded-full bg-[#C62E2E] rtl:-left-3.5 rtl:right-auto"></span>
+                @endif
+                <span class="pointer-events-none absolute right-full mr-3 translate-x-1 whitespace-nowrap rounded-lg bg-slate-900/90 px-2.5 py-1.5 text-xs font-semibold text-white opacity-0 shadow-lg transition duration-200 group-hover:translate-x-0 group-hover:opacity-100 rtl:left-full rtl:right-auto rtl:ml-3 rtl:mr-0">{{ __('hotels.nav') }}</span>
+            </a>
+        @endif
 
         {{-- Aktiviteler: büyük, kırmızı, en altta --}}
         <a href="{{ route('activities.index') }}" aria-label="{{ __('navbar.activities') }}" @if ($activitiesActive) aria-current="page" @click="{{ $toTop }}" @endif

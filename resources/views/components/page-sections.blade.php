@@ -62,6 +62,10 @@
                 {{-- aktivite detayı: aynı şehirdeki diğer aktiviteler --}}
                 <x-most-popular-activities source="similar" :source-id="$activity->id" :city-id="$activity->city_id" :exclude-id="$activity->id" :popular-only="false" limit="12" :color="$next()"
                     :heading="['eyebrow' => __('activity-show.similar_eyebrow'), 'title' => __('activity-show.similar_title'), 'highlight' => $activity->city?->name, 'desc' => __('activity-show.similar_desc')]" />
+            @elseif ($cityId && $page === 'hotels' && $city)
+                {{-- oteller: başlık "… yapılacak en iyi şeyler" (şehrin adıyla) --}}
+                <x-most-popular-activities source="city" :source-id="$cityId" :city-id="$cityId" limit="12" :color="$next()"
+                    :heading="['title' => __('activities-page.top_in_city', ['city' => $city->name]), 'highlight' => '']" />
             @elseif ($cityId)
                 <x-most-popular-activities source="city" :source-id="$cityId" :city-id="$cityId" limit="12" :color="$next()" />
             @endif
@@ -70,7 +74,7 @@
             @if ($activity)
                 <x-most-popular-blog :city-id="$activity->city_id" :activity-id="$activity->id" />
             @elseif ($cityId)
-                <x-most-popular-blog :city-id="$cityId" />
+                <x-most-popular-blog :city-id="$cityId" :stay-first="$page === 'hotels'" />
             @endif
             @break
         @case('city_entry')

@@ -42,3 +42,9 @@ Illuminate\Support\Facades\Schedule::command('embeds:aggregate')->cron('3-59/10 
 // günlük / saatlik toplamlara işler, Googlebot / Bingbot'u DNS'ten doğrular (panel › Analitik › Robotlar ve › Yapay zekâ).
 // Tablolar panelde; yoksa tampon saklanır. embeds:aggregate (3, 13…) ve page-cache:warm (5, 15…) ile çakışmasın diye 7, 17, 27…
 Illuminate\Support\Facades\Schedule::command('bots:aggregate')->cron('7-59/10 * * * *')->withoutOverlapping(10);
+
+
+// Site aramasının dizini (App\Support\SearchIndex): değişen diller sırayla hazırlanır, ziyaretçi beklemez. page-cache:warm (5, 35),
+// panelin site:cache-refresh'i (0, 30) ve sitemap:build (37) ile çakışmasın diye 12 ve 42
+Illuminate\Support\Facades\Schedule::command('search:index --max-time=60')->cron('12,42 * * * *')->withoutOverlapping(15)->runInBackground()
+    ->skip(fn () => App\Support\ServerLoad::busy('search:index'));

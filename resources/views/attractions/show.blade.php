@@ -148,6 +148,13 @@
                 @if ($tickets->contains(fn ($t) => filled($t->affiliate_url)))
                     <x-partner-note class="mt-4" />
                 @endif
+                {{-- biletlerin altında tek küçük bağlantı: şehrin otel sayfamız (kapalıysa yok) --}}
+                @if ($hotelsUrl = \App\Support\TravelLinks::page('hotel', $city))
+                    <a href="{{ $hotelsUrl }}" class="mt-6 inline-flex items-center gap-1.5 text-sm font-bold text-[#C62E2E] hover:underline">
+                        {{ __('hotels.title_city', ['city' => $city->name]) }}
+                        <svg class="size-4 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                    </a>
+                @endif
             </div>
         </section>
     @endif

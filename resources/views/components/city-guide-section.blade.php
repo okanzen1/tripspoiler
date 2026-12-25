@@ -22,7 +22,8 @@
                         </span>
                         <div class="min-w-0">
                             <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-[#C62E2E]">{{ $topic->name }}</p>
-                            <p class="text-xs font-semibold text-slate-400">{{ str_pad($number, 2, '0', STR_PAD_LEFT) }} / {{ str_pad($total, 2, '0', STR_PAD_LEFT) }}</p>
+                            {{-- tek bölüm gösteren sayfada (Oteller) sıra numarası yok: :total="0" --}}
+                            @if ($total) <p class="text-xs font-semibold text-slate-400">{{ str_pad($number, 2, '0', STR_PAD_LEFT) }} / {{ str_pad($total, 2, '0', STR_PAD_LEFT) }}</p> @endif
                         </div>
                     </div>
                     <h2 class="mt-5 text-[28px] font-extrabold leading-[1.15] tracking-[-0.025em] text-slate-900 sm:text-[34px]">{{ $section->title }}</h2>

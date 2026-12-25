@@ -60,7 +60,7 @@
         </table>
     </td></tr>
 
-    @if (collect($suggestions)->contains(fn ($s) => $s['activities']->isNotEmpty() || $s['places']->isNotEmpty() || $s['blogs']->isNotEmpty()))
+    @if (collect($suggestions)->contains(fn ($s) => $s['activities']->isNotEmpty() || $s['places']->isNotEmpty() || $s['blogs']->isNotEmpty() || $s['hotels']))
         <tr><td style="padding:24px 32px 0;">
             <p style="margin:0;font-size:18px;font-weight:800;color:#0F172A;">{{ $t('mail_while') }}</p>
         </td></tr>
@@ -87,8 +87,8 @@
                 </td></tr>
             @endif
 
-            {{-- yerler + rehberler --}}
-            @if ($s['places']->isNotEmpty() || $s['blogs']->isNotEmpty())
+            {{-- yerler + rehberler + kalacak yer istediyse şehrin otel sayfamız --}}
+            @if ($s['places']->isNotEmpty() || $s['blogs']->isNotEmpty() || $s['hotels'])
                 <tr><td style="padding:12px 32px 0;">
                     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F8FAFC;border-radius:16px;">
                         @if ($s['places']->isNotEmpty())
@@ -102,6 +102,9 @@
                             @foreach ($s['blogs'] as $blog)
                                 <tr><td style="padding:6px 18px;"><a href="{{ route('blog.show', $blog->localSlug()) }}" style="font-size:14px;font-weight:700;color:#0F172A;text-decoration:none;">&#9679;&nbsp; {{ $blog->title }}</a></td></tr>
                             @endforeach
+                        @endif
+                        @if ($s['hotels'])
+                            <tr><td style="padding:12px 18px 0;"><a href="{{ $s['hotels'] }}" style="font-size:14px;font-weight:700;color:{{ $red }};text-decoration:none;">{{ __('hotels.title_city', ['city' => $s['city']->name]) }} &rarr;</a></td></tr>
                         @endif
                         <tr><td style="padding:12px 18px 18px;"><a href="{{ route('cities.show', ['slug' => $s['city']->slug]) }}" style="font-size:14px;font-weight:700;color:{{ $red }};text-decoration:none;">{{ $t('mail_city_guide', ['city' => $s['city']->name]) }} &rarr;</a></td></tr>
                     </table>

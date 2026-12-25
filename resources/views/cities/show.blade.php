@@ -112,6 +112,7 @@
                         $heroButtons = array_values(array_filter([
                             $city->activities_count ? [route('activities.city', ['city' => $city->slug]), __('cities-page.see_activities', ['city' => $city->name]), 'right'] : null,
                             $guideNav->isNotEmpty() ? ['#' . $guideNav->first()->topic->key, __('cities-page.start_guide'), 'down'] : null,
+                            ($hotelsUrl = \App\Support\TravelLinks::page('hotel', $city)) ? [$hotelsUrl, __('hotels.title_city', ['city' => $city->name]), 'right'] : null,
                             $city->blogs_count ? [route('blog.city', ['city' => $city->slug]), __('cities-page.read_blog', ['city' => $city->name]), 'right'] : null,
                         ]));
                     @endphp
@@ -231,6 +232,8 @@
 
     {{-- Bölümler: Kısa bilgiler, Gezilecek yerler, rehber alanları + diğerleri, panelde verilen sırayla --}}
     <x-page-sections page="cities" :city-id="$city->id" :guide-sections="$guideSections" :city="$city" :guide="$guide" />
+
+    <x-hotel-box :city="$city" />
 
     {{-- KEŞFET: şehrin bütün aktiviteleri, en yeni yazıları ve (Gezilecek yerler bölümü kapalıysa) yerleri — kısa metin
          bağlantıları; her sayfa şehir sayfasından tek tıkla (App\Support\InternalLinks::cityExplore) --}}

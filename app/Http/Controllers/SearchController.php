@@ -3,25 +3,27 @@
 namespace App\Http\Controllers;
 
 use App\Support\SearchIndex;
+use App\Support\TravelSearch;
 use Illuminate\Http\Request;
 
 /**
  * Site araması (App\Support\SearchEngine + SearchIndex): puanlı, yazım hatasına dayanıklı; şehir, gezilecek yer,
- * aktivite ve yazılar birlikte aranır.
+ * aktivite ve yazılar birlikte aranır. Otel aramasında şehrin otel sayfası en başa eklenir (App\Support\TravelSearch).
  *  - search(): arama kutusu (JSON, türe göre ilk birkaç sonuç)
  *  - results(): tam sonuç sayfası (Enter / "Tüm sonuçlar"), türe göre sekmeler; Google'a kapalı (noindex, robots.txt)
  */
 class SearchController extends Controller
 {
     /** Arama kutusunda türe göre en fazla */
-    private const BOX_LIMITS = ['city' => 3, 'attraction' => 4, 'activity' => 6, 'blog' => 5];
+    private const BOX_LIMITS = ['hotel' => 3, 'city' => 3, 'attraction' => 4, 'activity' => 6, 'blog' => 5];
 
-    public const TYPES = ['activity', 'attraction', 'blog', 'city'];
+    /** Sonuç sayfasının sekmeleri (sonucu olmayan sekme görünmez) */
+    public const TYPES = ['hotel', 'activity', 'attraction', 'blog', 'city'];
 
     public function search(Request $request)
     {
-        $query = (string) $request->get('q', '');
-        $found = SearchIndex::engine()->search($query);
+        $query = self::query($request);
+        $found = self::find($query);
 
         $counts = array_count_values(array_column($found['results'], 'type'));
         $shown = [];
@@ -40,13 +42,13 @@ class SearchController extends Controller
             'corrected' => $found['corrected'],
             'partial' => $found['partial'],
             'all_url' => route('search.results', ['q' => trim($query)]),
-        ]);
+        ])->header('Cache-Control', 'public, max-age=300'); // herkese aynı cevap (oturumsuz): tarayıcı aynı aramayı yeniden sormasın
     }
 
     public function results(Request $request)
     {
-        $query = trim(mb_substr((string) $request->get('q', ''), 0, 120));
-        $found = $query === '' ? ['results' => [], 'corrected' => null, 'partial' => false] : SearchIndex::engine()->search($query, 400);
+        $query = trim(mb_substr(self::query($request), 0, 120));
+        $found = $query === '' ? ['results' => [], 'corrected' => null, 'partial' => false] : self::find($query, 400);
 
         $groups = collect($found['results'])->groupBy('type');
         $type = in_array($request->get('type'), self::TYPES, true) ? $request->get('type') : null;
@@ -62,6 +64,27 @@ class SearchController extends Controller
         ]);
     }
 
+    /** ?q[]=… gibi bozuk adresler boş arama sayılır */
+    private static function query(Request $request): string
+    {
+        $query = $request->query('q');
+
+        return is_string($query) ? $query : '';
+    }
+
+    /** Otel sonuçları önde, ardından her zamanki sonuçlar (sıraları değişmeden) */
+    private static function find(string $query, int $limit = 200): array
+    {
+        $found = SearchIndex::engine()->search($query, $limit);
+        $travel = TravelSearch::find($query);
+        if ($travel !== []) {
+            // aranan sayfa bulundu: "bütün kelimeleri içeren sonuç yok" ve yazım düzeltmesi notu yanıltır
+            $found = ['results' => [...$travel, ...$found['results']], 'corrected' => null, 'partial' => false];
+        }
+
+        return $found;
+    }
+
     private static function item(array $doc): array
     {
         return [
@@ -69,7 +92,7 @@ class SearchController extends Controller
             'name' => $doc['title'],
             'subtitle' => $doc['sub'],
             'image' => $doc['img'],
-            'url' => $doc['url'],
+            'url' => route($doc['url'][0], $doc['url'][1]),
         ];
     }
 }

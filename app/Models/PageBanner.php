@@ -33,7 +33,8 @@ class PageBanner extends Model
         return $first ? ActivityImage::mediaUrl($images[$first], $size) : null;
     }
 
-    public static function urls(string $page, ?int $cityId): array
+    /** @param  string|null  $fallback  bu sayfaya hiç resim yüklenmemişse resmi kullanılacak sayfa (Oteller → Aktiviteler) */
+    public static function urls(string $page, ?int $cityId, ?string $fallback = null): array
     {
         $banners = static::where('page_key', $page)
             ->where(fn ($q) => $q->whereNull('city_id')->when($cityId, fn ($q) => $q->orWhere('city_id', $cityId)))
@@ -45,6 +46,13 @@ class PageBanner extends Model
         // Telefon: şehrin telefon resmi; şehrin kendi masaüstü resmi varsa onu, yoksa genel telefon resmi
         $mobile = $own?->image_mobile ?: ($own?->image ? null : $general?->image_mobile);
 
+        $focus = $own?->focus !== null ? max(0, min(100, (int) $own->focus)) : null;
+        if (!$desktop && $fallback !== null) {
+            $other = static::urls($fallback, $cityId);
+
+            return ['desktop' => $other['desktop'], 'mobile' => $mobile ? ActivityImage::mediaUrl($mobile) : $other['mobile'], 'focus' => $focus ?? $other['focus']];
+        }
+
         $desktopUrl = $desktop
             ? ActivityImage::mediaUrl($desktop, 'md')
             : (($home = Setting::many(['hero_image'])['hero_image']) ? ActivityImage::mediaUrl($home, 'md') : asset('images/hero-banner.webp'));
@@ -52,7 +60,7 @@ class PageBanner extends Model
         return [
             'desktop' => $desktopUrl,
             'mobile' => $mobile ? ActivityImage::mediaUrl($mobile) : null,
-            'focus' => $own?->focus !== null ? max(0, min(100, (int) $own->focus)) : null,
+            'focus' => $focus,
         ];
     }
 }

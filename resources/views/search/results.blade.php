@@ -10,13 +10,14 @@
     Google'a kapalı: noindex + robots.txt (/*/search).
 --}}
 @php
-    $labels = [
+    $labels = \App\Support\TravelSearch::groups() + [
         'activity' => __('search-modal.group_activities'),
         'attraction' => __('search-modal.group_places'),
         'blog' => __('search-modal.group_guides'),
         'city' => __('search-modal.group_cities'),
     ];
     $icons = [
+        'hotel' => '<path d="M3 19V6M3 16h18v3M21 16v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="11.5" r="2"/>',
         'city' => '<path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 10h.01M15 10h.01M9 14h.01M15 14h.01"/>',
         'attraction' => '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
         'activity' => '<path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v1.5a2.5 2.5 0 0 0 0 5V16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1.5a2.5 2.5 0 0 0 0-5z"/>',
@@ -82,7 +83,7 @@
                     @foreach ($items as $item)
                         <li>
                             <a href="{{ $item['url'] }}" class="group flex h-full items-center gap-4 rounded-2xl bg-white p-3 ring-1 ring-slate-200/80 transition hover:shadow-lg hover:ring-slate-300">
-                                <span class="relative grid size-20 shrink-0 place-items-center overflow-hidden rounded-xl bg-[#C62E2E]/10 text-[#C62E2E]">
+                                <span class="relative grid size-20 shrink-0 place-items-center overflow-hidden rounded-xl bg-slate-100 text-slate-900">
                                     @if ($item['image'])
                                         <img src="{{ $item['image'] }}" alt="" loading="lazy" decoding="async" class="absolute inset-0 h-full w-full object-cover">
                                     @else

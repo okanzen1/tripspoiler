@@ -14,6 +14,7 @@
     $links = [
         ['route' => 'home', 'match' => 'home', 'label' => __('navbar.home')],
         ['route' => 'activities.index', 'match' => 'activities.*', 'label' => __('navbar.activities')],
+        ...(\App\Support\TravelLinks::available('hotel') ? [['route' => 'hotels.index', 'match' => 'hotels.*', 'label' => __('hotels.nav')]] : []),
         // Mağaza: yayında ürün yoksa görünmez (App\Support\Shop)
         ...(\App\Support\Shop::available() ? [['route' => 'shop.index', 'match' => 'shop.*', 'label' => __('navbar.shop')]] : []),
         ['route' => 'cities.index', 'match' => 'cities.*', 'label' => __('navbar.cities')],

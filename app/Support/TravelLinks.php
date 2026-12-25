@@ -1,0 +1,127 @@
+<?php
+
+namespace App\Support;
+
+use App\Models\Blog;
+use App\Models\City;
+use App\Models\Setting;
+
+/**
+ * Seyahat ortaklıkları (şimdilik otel; araba, eSIM, transfer aynı yapıya eklenir): şehir şehir bağlantı tutulmaz, her
+ * firmanın tek adres kalıbı vardır (panel: Yönetim › Otel firmaları), şehrin adı buraya yerleşir. Kapalıysa ya da açık
+ * firma yoksa sitede hiçbir yerde görünmez.
+ *
+ * Ayarlar: travel_{tür}_active (1/0), travel_{tür}_firms (JSON: code, name, url, key (şifreli), active; sıra panelle aynı).
+ */
+class TravelLinks
+{
+    public const HOTEL = 'hotel';
+
+    /** Araba kiralama: panelde açılana kadar hiçbir yerde görünmez */
+    public const CAR = 'car';
+
+    public const TYPES = [self::HOTEL, self::CAR];
+
+    /** Türün sitedeki şehir sayfası (route adı); sayfası olmayan tür burada yok */
+    private const PAGES = [self::HOTEL => 'hotels.city'];
+
+    public static function available(string $type): bool
+    {
+        return Setting::many(["travel_{$type}_active"])["travel_{$type}_active"] === '1' && self::firms($type) !== [];
+    }
+
+    /** @return list<array{code: string, name: string, url: string, key?: ?string}> açık firmalar */
+    public static function firms(string $type): array
+    {
+        $firms = json_decode((string) Setting::many(["travel_{$type}_firms"])["travel_{$type}_firms"], true);
+
+        return array_values(array_filter(is_array($firms) ? $firms : [], fn ($firm) => ($firm['active'] ?? false)
+            && preg_match('~^https://~i', (string) ($firm['url'] ?? '')) === 1));
+    }
+
+    /** Şehrin bizim sayfamız (/hotels/city/{şehir}); tür kapalıysa, sayfası yoksa ya da şehir gizliyse null (bağlantı yazılmaz) */
+    public static function page(string $type, ?City $city): ?string
+    {
+        if (!isset(self::PAGES[$type]) || !$city || !self::available($type)) {
+            return null;
+        }
+        $id = $city->id;
+
+        return once(fn () => City::visible()->whereKey($id)->exists()) ? route(self::PAGES[$type], ['city' => $city->slug]) : null;
+    }
+
+    /** Şehrin bağlantısı (firma verilmezse ilk firma): {city} {country} {campaign} {lang} kalıptaki yerine yazılır */
+    public static function url(string $type, City $city, ?array $firm = null): string
+    {
+        return strtr((string) ($firm ?? self::firms($type)[0] ?? ['url' => ''])['url'], array_map(fn ($value) => rawurlencode((string) $value), [
+            // firma şehri İngilizce adıyla arar: çevrilmiş ad değil, kayıttaki ad
+            '{city}' => $city->getRawOriginal('name'),
+            '{country}' => $city->country?->getRawOriginal('name'),
+            '{campaign}' => self::campaign($city, $type),
+            '{lang}' => app()->getLocale(),
+        ]));
+    }
+
+    /** Tıklamanın hangi şehir ve dilden geldiği; tire firmada etiketi böldüğü için alt çizgi (ör. la_spezia_tr). Otel dışındaki tür sona yazılır (la_spezia_tr_car) */
+    public static function campaign(City $city, string $type = self::HOTEL): string
+    {
+        return str_replace('-', '_', $city->slug) . '_' . app()->getLocale() . ($type === self::HOTEL ? '' : '_' . $type);
+    }
+
+    /**
+     * Tıklanan adres bir seyahat bağlantısı mı: ürün türü, firma kodu ve (bulunursa) şehir. Aynı adresi üreten şehir aranır;
+     * tek otelin bağlantısında (Stays) şehir etiketten (campaign=la_spezia_tr) bulunur. Aynı firma hem otel hem araba
+     * satıyorsa (aynı alan adı) türü adresin kendisi ya da etiketi belirler; ikisi de belirlemiyorsa tür boş kalır.
+     *
+     * @return array{type: ?string, partner: string, city_id: ?int}|null
+     */
+    public static function match(string $url, ?string $locale = null): ?array
+    {
+        $host = strtolower((string) parse_url($url, PHP_URL_HOST));
+        $candidates = [];
+        foreach ($host === '' ? [] : self::TYPES as $type) {
+            foreach (self::available($type) ? self::firms($type) : [] as $firm) {
+                if ($host === strtolower((string) parse_url($firm['url'], PHP_URL_HOST))) {
+                    $candidates[] = [$type, $firm];
+                }
+            }
+        }
+        if (!$candidates) {
+            return null;
+        }
+
+        parse_str((string) parse_url($url, PHP_URL_QUERY), $query);
+        $cities = City::visible()->with('country')->get();
+        $before = app()->getLocale();
+        $locale && app()->setLocale($locale);
+        try {
+            foreach ([
+                fn (City $city, string $type, array $firm) => self::url($type, $city, $firm) === $url,
+                fn (City $city, string $type) => self::campaign($city, $type) === ($query['campaign'] ?? null),
+            ] as $same) {
+                foreach ($candidates as [$type, $firm]) {
+                    if ($city = $cities->first(fn (City $city) => $same($city, $type, $firm))) {
+                        return ['type' => $type, 'partner' => $firm['code'], 'city_id' => $city->id];
+                    }
+                }
+            }
+        } finally {
+            app()->setLocale($before);
+        }
+        $types = array_unique(array_column($candidates, 0));
+
+        return ['type' => count($types) === 1 ? $types[0] : null, 'partner' => $candidates[0][1]['code'], 'city_id' => null];
+    }
+
+    /**
+     * Yazı "nerede kalınır" yazısı mı (İngilizce başlığa bakılır): otel kutusu yalnızca bunlarda çıkar. "How Long to Stay in
+     * Rome" (kaç gün) ya da "Airport to Hotel" (ulaşım) konaklama yazısı değildir.
+     */
+    public static function isStayPost(Blog $blog): bool
+    {
+        $title = (string) $blog->getTranslation('title', 'en', false);
+
+        return preg_match('~\b(where (to|should (you|i|we)) (stay|sleep)|(places|areas?|neighbou?rhoods?|districts?) to stay|hotels|hostels|accommodations?)\b~i', $title) === 1
+            || (preg_match('~\bstay(ing)? in\b~i', $title) === 1 && preg_match('~\b(how (long|many)|days?)\b~i', $title) !== 1);
+    }
+}

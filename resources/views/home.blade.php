@@ -23,6 +23,7 @@
             @case('features') @include('partials.home-features', ['features' => $features]) @break
             @case('steps') <x-steps-section /> @break
             @case('popular') <x-most-popular-activities source="home" :source-id="null" limit="12" /> @break
+            @case('hotels') <x-travel-cities /> @break
             @case('city_entry') <x-city-entry-section /> @break
             @case('blog') <x-most-popular-blog /> @break
             @case('intro') <x-tripspoiler-intro /> @break

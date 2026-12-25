@@ -402,6 +402,10 @@
                     @if ($activityCount) @include('blog._inline-pick', ['activities' => $blog->activities]) @endif
                 @endif
 
+                {{-- "nerede kalınır" yazılarında girişten (giriş yoksa ilk bölümden) sonra şehrin otelleri --}}
+                @php $hotelCity = \App\Support\TravelLinks::isStayPost($blog) ? $blog->city : null; @endphp
+                @if ($parts['intro'] !== '') <x-hotel-box :city="$hotelCity" /> @endif
+
                 @foreach ($parts['sections'] as $part)
                     @php $tone = $loop->odd ? 'bg-white' : 'bg-slate-50'; @endphp
                     <section id="{{ $part['id'] }}" data-post-section data-nav-section="post-{{ $loop->iteration }}" class="{{ $tone }} scroll-mt-36 py-12 md:py-16 lg:scroll-mt-24">
@@ -430,6 +434,7 @@
                             </div>
                         </div>
                     </section>
+                    @if ($loop->first && $parts['intro'] === '') <x-hotel-box :city="$hotelCity" /> @endif
                     @if ($activityCount && $loop->first && $parts['intro'] === '') @include('blog._inline-pick', ['activities' => $blog->activities]) @endif
                     {{-- uzun yazıda (4+ bölüm) ortada ikinci kutu: okurların çoğu yazının ortasında ayrılıyor. Üçüncü ürün varsa önce o gelir (tekrar olmasın) --}}
                     @if ($activityCount && $loop->count >= 4 && $loop->iteration === intdiv($loop->count, 2) + 1)

@@ -5,7 +5,10 @@ namespace App\Support;
 /**
  * Site araması: puanlı, yazım hatasına dayanıklı arama (dış servis yok; dizin PHP dizisi, App\Support\SearchIndex hazırlar).
  *
- * Belge: ['type', 'title', 'sub', 'img', 'url', 'rank' (0-1 popülerlik), 'f' => [alan => metin]]
+ * Belge: ['type', 'title', 'sub', 'img', 'url' => [route adı, değer], 'rank' (0-1 popülerlik), 'f' => [alan => metin]]
+ *
+ * Her aramada dosyadan yüklenir, o yüzden saklanan hali küçüktür: aranan metinler ('f') saklanmaz, kelime → belge listeleri
+ * ve kartlar sıkışık metin olarak durur, yalnızca aramada geçenler açılır.
  * Alanlar ve ağırlıkları WEIGHTS'te: başlıkta geçen kelime en değerli, sonra şehir, gezilecek yer adı, tür…
  *
  * Arama:
@@ -49,17 +52,32 @@ class SearchEngine
         ['kid', 'child', 'family', 'cocuk', 'aile'],
     ];
 
-    /** @var array<string, array<int, float>> kelime → [belge => en yüksek alan ağırlığı] */
+    /** Alan ağırlıkları (kelime listelerinde sıra numarasıyla) */
+    private const LEVELS = [10.0, 6.0, 4.0, 3.0, 1.0];
+
+    /** @var array<string, string> kelime → belgeler ve en yüksek alan ağırlığı: her biri 4 bayt (belge × 8 + LEVELS sırası) */
     private array $postings = [];
 
-    /** @var array<string, array<int, string>> ilk harf → kelimeler (yazım hatası araması için) */
+    /** @var array<string, string> ilk harf → kelimeler, satır satır (yazmaya devam ve yazım hatası araması için) */
     private array $byFirst = [];
 
     /** @var array<int, string> belge → sade başlık (tam ifade bonusu ve boşluksuz diller için) */
     private array $titles = [];
 
-    /** @var array<int, string> belge → sade şehir/yer metni (boşluksuz diller için) */
+    /** @var list<string> sade şehir/yer metinleri (boşluksuz diller için); aynı şehrin belgeleri aynı metni paylaşır */
     private array $places = [];
+
+    /** @var array<int, int> belge → $places sırası */
+    private array $placeOf = [];
+
+    /** @var array<int, string> belge → tür */
+    private array $types = [];
+
+    /** @var array<int, float> belge → popülerlik */
+    private array $ranks = [];
+
+    /** @var array<int, string> belge → kart (JSON) */
+    private array $cards = [];
 
     /** @var array<string, true> şehir adlarının kelimeleri (aramada şehir adı geçerse sonuç o şehirden olmalı) */
     private array $cityNames = [];
@@ -67,39 +85,60 @@ class SearchEngine
     private static ?array $synonymMap = null;
 
     /** @param list<array> $docs */
-    public function __construct(private array $docs)
+    public function __construct(array $docs)
     {
+        $postings = [];
+        $places = [];
+        $tokens = []; // aynı metin (şehir, ülke adları) binlerce belgede geçer: bir kez bölünür
         foreach ($docs as $i => $doc) {
             foreach ($doc['f'] as $field => $text) {
                 $weight = self::WEIGHTS[$field] ?? 1.0;
-                foreach (self::tokens((string) $text) as $token) {
-                    if (($this->postings[$token][$i] ?? 0) < $weight) {
-                        $this->postings[$token][$i] = $weight;
+                $words = $field === 'city' || $field === 'country' ? $tokens[$text] ??= self::tokens((string) $text) : self::tokens((string) $text);
+                foreach ($words as $token) {
+                    if (($postings[$token][$i] ?? 0) < $weight) {
+                        $postings[$token][$i] = $weight;
                     }
                 }
             }
             $this->titles[$i] = self::flat($doc['f']['title'] ?? '');
-            $this->places[$i] = self::flat(($doc['f']['city'] ?? '') . ' ' . ($doc['f']['place'] ?? ''));
-        }
-        foreach ($docs as $doc) {
+            $this->placeOf[$i] = $places[($doc['f']['city'] ?? '') . ' ' . ($doc['f']['place'] ?? '')] ??= count($places);
+            $this->types[$i] = $doc['type'];
+            $this->ranks[$i] = (float) ($doc['rank'] ?? 0);
             if ($doc['type'] === 'city') {
                 foreach (self::tokens((string) ($doc['f']['city'] ?? $doc['f']['title'] ?? '')) as $token) {
                     $this->cityNames[$token] = true;
                 }
             }
+            unset($doc['f']);
+            $this->cards[$i] = json_encode($doc, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
         }
-        foreach (array_keys($this->postings) as $token) {
-            $this->byFirst[mb_substr((string) $token, 0, 1)][] = (string) $token;
+        $this->places = array_map(fn ($text) => self::flat((string) $text), array_keys($places));
+        $byFirst = [];
+        foreach ($postings as $token => $found) {
+            $packed = '';
+            foreach ($found as $doc => $weight) {
+                $packed .= pack('V', $doc * 8 + array_search($weight, self::LEVELS, true));
+            }
+            $this->postings[$token] = $packed;
+            $byFirst[mb_substr((string) $token, 0, 1)][] = (string) $token;
         }
+        $this->byFirst = array_map(fn ($words) => implode("\n", $words), $byFirst);
     }
 
-    /** Belgeler (önbellekten geri yüklemek için) */
-    public function docs(): array
+    public function count(): int
     {
-        return $this->docs;
+        return count($this->types);
+    }
+
+    /** @return list<string> bu harfle başlayan kelimeler */
+    private function wordsBy(string $first): array
+    {
+        return isset($this->byFirst[$first]) ? explode("\n", $this->byFirst[$first]) : [];
     }
 
     /**
+     * Sonuçta 'full': aranan bütün kelimeler bu belgede geçiyor.
+     *
      * @return array{results: list<array>, corrected: ?string, partial: bool}
      */
     public function search(string $query, int $limit = 200): array
@@ -125,7 +164,7 @@ class SearchEngine
         $corrections = [];
         $cityWords = array_values(array_filter($strong, fn ($w) => isset($this->cityNames[$w])));
 
-        $total = max(1, count($this->docs));
+        $total = max(1, count($this->types));
         $matched = [];  // belge → eşleştiği kelimeler
         $rarest = null; // en az belgede geçen (en belirleyici) kelime
         $rarestCount = PHP_INT_MAX;
@@ -152,7 +191,7 @@ class SearchEngine
         // Boşluksuz yazılar (东京, 런던, 東京タワー): başlıkta / şehirde geçme
         foreach ($cjk as $run) {
             foreach ($this->titles as $doc => $title) {
-                $score = str_contains($title, $run) ? self::WEIGHTS['title'] : (str_contains($this->places[$doc], $run) ? self::WEIGHTS['city'] : 0);
+                $score = str_contains($title, $run) ? self::WEIGHTS['title'] : (str_contains($this->places[$this->placeOf[$doc]], $run) ? self::WEIGHTS['city'] : 0);
                 if ($score > 0) {
                     $scores[$doc] = ($scores[$doc] ?? 0) + $score;
                     $coverage[$doc] = ($coverage[$doc] ?? 0) + 1;
@@ -181,18 +220,17 @@ class SearchEngine
                 || (!$full && $anyFull && $rarest !== null && !isset($matched[$doc][$rarest]))) {
                 continue;
             }
-            $d = $this->docs[$doc];
-            $score = $scores[$doc] * ($cov / $need) ** 2 + ($full ? 6 : 0) + ($typeBonus[$d['type']] ?? 0) + 2 * (float) ($d['rank'] ?? 0);
+            $score = $scores[$doc] * ($cov / $need) ** 2 + ($full ? 6 : 0) + ($typeBonus[$this->types[$doc]] ?? 0) + 2 * $this->ranks[$doc];
             // aranan ifadenin tamamı başlıkta: güçlü bonus; başlık tam olarak aranan şey (şehir adı gibi): daha güçlü
             if ($flatQuery !== '' && str_contains($this->titles[$doc], $flatQuery)) {
                 $score += $this->titles[$doc] === $flatQuery ? 30 : 12;
             }
-            $ranked[] = [$score, $doc];
+            $ranked[] = [$score, $doc, $full];
         }
         $partial = $ranked !== [] && !$anyFull;
         usort($ranked, fn ($a, $b) => $b[0] <=> $a[0] ?: $a[1] <=> $b[1]);
 
-        $results = array_map(fn ($r) => $this->docs[$r[1]] + ['score' => round($r[0], 2)], array_slice($ranked, 0, $limit));
+        $results = array_map(fn ($r) => json_decode($this->cards[$r[1]], true) + ['score' => round($r[0], 2), 'full' => $r[2]], array_slice($ranked, 0, $limit));
 
         // Yazım hatası düzeltildiyse "şunu mu demek istediniz" için düzeltilmiş arama
         $corrected = null;
@@ -223,7 +261,7 @@ class SearchEngine
         // yazmaya devam ediyor (ista → istanbul): en fazla 40 kelime, kısa olanlar önce
         if (mb_strlen($word) >= 3) {
             $prefixed = [];
-            foreach ($this->byFirst[mb_substr($word, 0, 1)] ?? [] as $token) {
+            foreach ($this->wordsBy(mb_substr($word, 0, 1)) as $token) {
                 if ($token !== $word && str_starts_with($token, $word)) {
                     $prefixed[] = $token;
                 }
@@ -239,13 +277,14 @@ class SearchEngine
         if ($candidates === [] && mb_strlen($word) >= 4 && !preg_match('/\d/', $word)) {
             $max = mb_strlen($word) >= 7 ? 2 : 1;
             $best = [];
-            $pool = $this->byFirst[mb_substr($word, 0, 1)] ?? [];
+            $pool = $this->wordsBy(mb_substr($word, 0, 1));
             // ilk harf yanlış yazılmış olabilir (uzun kelimelerde): ikinci harfle başlayanlar da
             if (mb_strlen($word) >= 6) {
-                foreach ($this->byFirst as $first => $tokens) {
-                    if ($first !== mb_substr($word, 0, 1)) {
-                        foreach ($tokens as $token) {
-                            if (mb_substr($token, 1, 2) === mb_substr($word, 1, 2)) {
+                foreach (array_keys($this->byFirst) as $first) {
+                    if ((string) $first !== mb_substr($word, 0, 1)) {
+                        foreach ($this->wordsBy((string) $first) as $token) {
+                            // uzunluğu tutmayan kelime aşağıda zaten elenir; harflerine bakmaya gerek yok
+                            if (abs(strlen($token) - strlen($word)) <= $max && mb_substr($token, 1, 2) === mb_substr($word, 1, 2)) {
                                 $pool[] = $token;
                             }
                         }
@@ -271,13 +310,14 @@ class SearchEngine
                 }
                 // en çok belgede geçen düzeltme
                 $fix = array_reduce(array_keys(array_filter($best, fn ($d) => $d === $min)),
-                    fn ($carry, $t) => $carry === null || count($this->postings[$t]) > count($this->postings[$carry]) ? $t : $carry);
+                    fn ($carry, $t) => $carry === null || strlen($this->postings[$t]) > strlen($this->postings[$carry]) ? $t : $carry);
             }
         }
 
         $hits = []; // belge → [puan, alan ağırlığı]
         foreach ($candidates as $token => $factor) {
-            foreach ($this->postings[$token] as $doc => $weight) {
+            foreach (unpack('V*', $this->postings[$token]) as $entry) {
+                [$doc, $weight] = [$entry >> 3, self::LEVELS[$entry & 7]];
                 $score = $weight * $factor;
                 if ($score > ($hits[$doc][0] ?? 0)) {
                     $hits[$doc] = [$score, $weight];

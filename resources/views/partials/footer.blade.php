@@ -5,6 +5,7 @@
             [__('footer.home'), route('home'), 'home'],
             [__('footer.activities'), route('activities.index'), 'activities.*'],
             ...(\App\Support\Shop::available() ? [[__('navbar.shop'), route('shop.index'), 'shop.*']] : []),
+            ...(\App\Support\TravelLinks::available('hotel') ? [[__('hotels.nav'), route('hotels.index'), 'hotels.*']] : []),
             [__('footer.cities'), route('cities.index'), 'cities.*'],
             [__('footer.blog'), route('blog.index'), 'blog.*'],
             ...(\App\Support\PlanTrip::available() ? [[__('footer.plan'), route('plan'), 'plan']] : []),

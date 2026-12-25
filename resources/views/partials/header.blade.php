@@ -23,10 +23,14 @@
         {{-- NAV --}}
         <nav class="hidden xl:flex flex-1 items-center justify-center gap-8 text-[15px] font-semibold text-slate-700 group-data-[transparent=true]:text-white">
 
+            {{-- Oteller açıkken "Anasayfa" kalkar (logo zaten anasayfaya götürür): Aktiviteler başta, Oteller hemen yanında --}}
+            @php $hotelsOpen = \App\Support\TravelLinks::available('hotel'); @endphp
+            @unless ($hotelsOpen)
             <a href="{{ route('home') }}"
                 class="{{ request()->routeIs('home') ? 'text-[#C62E2E] group-data-[transparent=true]:text-[#FF6B6E]' : 'hover:text-[#C62E2E] group-data-[transparent=true]:hover:text-[#FF6B6E]' }}">
                 {{ __('navbar.home') }}
             </a>
+            @endunless
 
             {{-- Aktiviteler: boşken çerçeveli hap, üstüne gelince kırmızı çerçeve, seçiliyken kırmızı dolu --}}
             <a href="{{ route('activities.index') }}"
@@ -35,6 +39,16 @@
                     'ring-slate-200 hover:text-[#C62E2E] hover:ring-[#C62E2E]/50 group-data-[transparent=true]:ring-white/30 group-data-[transparent=true]:hover:bg-white/10 group-data-[transparent=true]:hover:text-white group-data-[transparent=true]:hover:ring-white/60' => !request()->routeIs('activities.*')])>
                 {{ __('navbar.activities') }}
             </a>
+
+            {{-- Oteller: Aktiviteler'le aynı hap --}}
+            @if ($hotelsOpen)
+                <a href="{{ route('hotels.index') }}"
+                    @class(['-mx-1 inline-flex h-10 items-center rounded-full px-4 ring-1 transition',
+                        'bg-[#C62E2E] text-white ring-[#C62E2E] shadow-[0_8px_20px_-10px_rgba(198,46,46,0.9)] hover:bg-[#A82424] group-data-[transparent=true]:text-white' => request()->routeIs('hotels.*'),
+                        'ring-slate-200 hover:text-[#C62E2E] hover:ring-[#C62E2E]/50 group-data-[transparent=true]:ring-white/30 group-data-[transparent=true]:hover:bg-white/10 group-data-[transparent=true]:hover:text-white group-data-[transparent=true]:hover:ring-white/60' => !request()->routeIs('hotels.*')])>
+                    {{ __('hotels.nav') }}
+                </a>
+            @endif
 
             {{-- Mağaza: yayında ürün yoksa hiç görünmez (App\Support\Shop) --}}
             @if (\App\Support\Shop::available())

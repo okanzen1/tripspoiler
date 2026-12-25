@@ -219,6 +219,15 @@ class SitemapController extends Controller
         if (\App\Support\PlanTrip::available()) {
             $add(route('plan', [], false), 0.6, Url::CHANGE_FREQUENCY_MONTHLY);
         }
+        if (\App\Support\TravelLinks::available('hotel')) {
+            $add(route('hotels.index', [], false), 0.6, Url::CHANGE_FREQUENCY_MONTHLY);
+            // şehirlerin otel sayfaları: yalnızca "Nerede kalınır" yazısı olanlar (diğerleri noindex), yazının tam çevrildiği dillerde
+            $stay = HotelController::staySections();
+            foreach (City::visible()->whereNotNull('slug')->whereIn('id', $stay->keys())->orderBy('id')->get(['id', 'slug']) as $city) {
+                $add(route('hotels.city', ['city' => $city->slug], false), 0.6, Url::CHANGE_FREQUENCY_MONTHLY, $stay[$city->id]->updated_at,
+                    complete: \App\Support\Translated::locales($stay[$city->id]));
+            }
+        }
         $add(route('privacy', [], false), 0.3, Url::CHANGE_FREQUENCY_YEARLY, complete: \App\Support\Translated::langFileLocales('privacy-page'));
         $add(route('rates', [], false), 0.4, Url::CHANGE_FREQUENCY_DAILY);
         $add(route('weather', [], false), 0.5, Url::CHANGE_FREQUENCY_DAILY);

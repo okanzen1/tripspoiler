@@ -169,7 +169,11 @@ Route::group(
 
         Route::get('/search', [SearchController::class, 'search'])
             ->name('search')
-            ->middleware('throttle:90,1');
+            ->middleware('throttle:90,1')
+            // yazarken sık gelir, herkese aynı cevap: oturum okunup yazılmaz, çerez verilmez
+            ->withoutMiddleware([\Illuminate\Cookie\Middleware\EncryptCookies::class, \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
+                \Illuminate\Session\Middleware\StartSession::class, \Illuminate\View\Middleware\ShareErrorsFromSession::class,
+                \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class, \App\Http\Middleware\PageCache::class]);
 
         // tam sonuç sayfası (Enter / "Tüm sonuçlar"); Google'a kapalı
         Route::get('/search/results', [SearchController::class, 'results'])
@@ -220,6 +224,14 @@ Route::group(
 
         // Ücretsiz araçlar sayfası: sitelerin gömebileceği kutular (tatil, saat, mesafe), önizleme + kopyalanacak kod
         Route::get('/widgets', [\App\Http\Controllers\EmbedController::class, 'widgets'])->name('widgets');
+
+        // Oteller: aktiviteler gibi şehir şehir (panelden kapalıysa 404; App\Support\TravelLinks). Kartlar sayfa açılınca
+        // …/list adresinden gelir (ortağın canlı listesi, kaydedilmez; App\Support\Stays)
+        Route::prefix('hotels')->name('hotels.')->group(function () {
+            Route::get('/', [\App\Http\Controllers\HotelController::class, 'index'])->name('index');
+            Route::get('city/{city}', [\App\Http\Controllers\HotelController::class, 'city'])->name('city')->where('city', '[a-z0-9-]+');
+            Route::get('city/{city}/list', [\App\Http\Controllers\HotelController::class, 'cards'])->name('list')->where('city', '[a-z0-9-]+')->middleware('throttle:30,1');
+        });
 
         Route::view('/about', 'other.about')->name('about');
 

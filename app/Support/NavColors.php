@@ -11,6 +11,7 @@ class NavColors
     private const COLORS = [
         'home' => ['text-[#C62E2E]', 'bg-[#C62E2E] text-white shadow-[0_10px_24px_-10px_rgba(198,46,46,0.9)]'],
         'cities.*' => ['text-indigo-600', 'bg-indigo-600 text-white shadow-[0_10px_24px_-10px_rgba(79,70,229,0.9)]'],
+        'hotels.*' => ['text-blue-800', 'bg-blue-800 text-white shadow-[0_10px_24px_-10px_rgba(30,64,175,0.9)]'],
         'blog.*' => ['text-violet-600', 'bg-violet-600 text-white shadow-[0_10px_24px_-10px_rgba(124,58,237,0.9)]'],
         'weather' => ['text-amber-500', 'bg-amber-500 text-white shadow-[0_10px_24px_-10px_rgba(245,158,11,0.9)]'],
         'time' => ['text-sky-600', 'bg-sky-600 text-white shadow-[0_10px_24px_-10px_rgba(2,132,199,0.9)]'],

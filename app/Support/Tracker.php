@@ -38,6 +38,15 @@ class Tracker
             fn () => \Illuminate\Support\Facades\Schema::hasColumn('visits', 'interacted') ? 1 : 0));
     }
 
+    /**
+     * affiliate_clicks.type sütunu var mı (panelde migrate yapılınca gelir). Yoksa tıklama türsüz yazılır.
+     */
+    public static function clickTypeReady(): bool
+    {
+        return once(fn () => (bool) \Illuminate\Support\Facades\Cache::remember('track:click-type-ready', 600,
+            fn () => \Illuminate\Support\Facades\Schema::hasColumn('affiliate_clicks', 'type') ? 1 : 0));
+    }
+
     public static function now(): string
     {
         return now(self::TIMEZONE)->format('Y-m-d H:i:s');
@@ -350,6 +359,7 @@ class Tracker
             '' => 'home',
             'cities' => 'city',
             'activities' => 'activity',
+            'hotels' => 'hotel',
             'blog' => 'blog',
             default => 'other',
         };
@@ -362,6 +372,7 @@ class Tracker
             $route === 'home' => 'home',
             str_starts_with((string) $route, 'cities.') => 'city',
             str_starts_with((string) $route, 'activities.') => 'activity',
+            str_starts_with((string) $route, 'hotels.') => 'hotel',
             str_starts_with((string) $route, 'blog.') => 'blog',
             default => 'other',
         };

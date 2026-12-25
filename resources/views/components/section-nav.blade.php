@@ -17,6 +17,7 @@
         [__('navbar.home'), route('home'), 'home', null],
         [__('navbar.cities'), route('cities.index'), 'cities.*', null],
         [__('navbar.blog'), route('blog.index'), 'blog.*', null],
+        \App\Support\TravelLinks::available('hotel') ? [__('hotels.nav'), route('hotels.index'), 'hotels.*', null] : null,
         [__('navbar.activities'), route('activities.index'), 'activities.*', 'main'],
     ]));
     // gezgin araçları (ikinci satır)
@@ -46,7 +47,9 @@
             $items[] = [$key, $guide->topic->name, \App\Support\FeatureIcons::svg($guide->topic->icon, 'size-[22px]')];
             continue;
         }
-        if (in_array($key, $iconKeys, true)) {
+        if ($key === 'hotels') { // ana sayfadaki "şehir şehir oteller"; yazısı lang/…/travel.php
+            $items[] = [$key, __('travel.hotel.section'), null];
+        } elseif (in_array($key, $iconKeys, true)) {
             $items[] = [$key, __('section-nav.' . $key), null];
         }
     }

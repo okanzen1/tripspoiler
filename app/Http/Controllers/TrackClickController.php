@@ -30,6 +30,9 @@ class TrackClickController extends Controller
             return response()->noContent();
         }
 
+        $path = '/' . ltrim((string) parse_url((string) ($data['path'] ?? '/'), PHP_URL_PATH), '/');
+        $locale = explode('/', trim($path, '/'))[0] ?? null;
+
         // 1) Aktivitenin kendi partner linki  2) Partnerin sitesi (alan adı eşleşmesi)
         $activity = Activity::query()->with('partner')->where('affiliate_url', $url)->first()
             // kampanya süresince link başka indirim koduyla gider (Activity::affiliateUrl): kodsuz kısmıyla eşleştir
@@ -37,21 +40,23 @@ class TrackClickController extends Controller
                 ->where('affiliate_url', 'like', str_replace(['%', '_'], ['\\%', '\\_'], strtok($url, '?')) . '?%discountCode=%')->first() : null);
         // "Aradığını bulamadın mı?" kartı (partner bağlantısı): partneri ve şehri bağlantıdan
         $link = $activity ? null : rescue(fn () => \App\Models\PartnerLink::query()->with('partner')->where('url', $url)->first(), null, false);
-        $partner = $activity?->partner?->slug ?? $link?->partner?->slug ?? \App\Support\PartnerHosts::partnerFor($host);
+        // Otel vb. seyahat ortaklığı (App\Support\TravelLinks): partneri ve şehri adresten
+        $travel = $activity || $link ? null : rescue(fn () => \App\Support\TravelLinks::match($url, array_key_exists((string) $locale, config('laravellocalization.supportedLocales', [])) ? $locale : null), null, false);
+        $partner = $activity?->partner?->slug ?? $link?->partner?->slug ?? $travel['partner'] ?? \App\Support\PartnerHosts::partnerFor($host);
         if (!$partner) {
             return response()->noContent();
         }
 
         [$visitor, $session] = Tracker::ids($request);
-        $path = '/' . ltrim((string) parse_url((string) ($data['path'] ?? '/'), PHP_URL_PATH), '/');
-        $locale = explode('/', trim($path, '/'))[0] ?? null;
 
         AffiliateClick::query()->insert([
             'visitor_id' => $visitor,
             'session_id' => $session,
             'partner' => Str::limit($partner, 50, ''),
             'activity_id' => $activity?->id,
-            'city_id' => $activity?->city_id ?? $link?->city_id,
+            // ürün türü: otel / araba (TravelLinks), diğer bütün partnerler aktivite satar
+            ...(Tracker::clickTypeReady() ? ['type' => $travel ? $travel['type'] : 'activity'] : []),
+            'city_id' => $activity?->city_id ?? $link?->city_id ?? $travel['city_id'] ?? null,
             'path' => Str::limit($path, 500, ''),
             'page_type' => Tracker::pageTypeFromPath($path),
             'target_url' => $url,

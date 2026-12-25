@@ -62,9 +62,10 @@ class PlanTrip
     }
 
     /**
-     * Misafirin seçimlerine göre öneriler (şehir başına): popüler aktiviteler, gezilecek yerler, ilgili yazılar.
+     * Misafirin seçimlerine göre öneriler (şehir başına): popüler aktiviteler, gezilecek yerler, ilgili yazılar,
+     * kalacak yer istediyse şehrin otel sayfası (oteller kapalıysa null).
      *
-     * @return list<array{city: City, activities: Collection, places: Collection, blogs: Collection}>
+     * @return list<array{city: City, activities: Collection, places: Collection, blogs: Collection, hotels: ?string}>
      */
     public static function suggestions(array $answers): array
     {
@@ -81,7 +82,9 @@ class PlanTrip
                 ->filter(fn ($b) => $words->contains(fn ($w) => str_contains(mb_strtolower((string) $b->getTranslation('title', 'en', false)), $w)))
                 ->take(3)->values();
 
-            $out[] = compact('city', 'activities', 'places', 'blogs');
+            $hotels = in_array('stay', $needs, true) ? TravelLinks::page(TravelLinks::HOTEL, $city) : null;
+
+            $out[] = compact('city', 'activities', 'places', 'blogs', 'hotels');
         }
 
         return $out;

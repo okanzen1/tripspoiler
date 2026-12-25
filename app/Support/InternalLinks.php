@@ -89,8 +89,8 @@ class InternalLinks
     }
 
     /**
-     * Şehrin üç ana sayfası (yazı ve yer sayfalarında kısa bağlantılar): şehir rehberi, yapılacaklar (görünür
-     * aktivitesi varsa), şehrin yazı listesi (dizindeyse).
+     * Şehrin ana sayfaları (yazı ve yer sayfalarında kısa bağlantılar): şehir rehberi, yapılacaklar (görünür
+     * aktivitesi varsa), oteller (panelden açıksa), şehrin yazı listesi (dizindeyse).
      *
      * @return list<array{0: string, 1: string}>  [adres, metin]
      */
@@ -104,6 +104,7 @@ class InternalLinks
         return array_values(array_filter([
             [route('cities.show', ['slug' => $city->slug]), __('links.hub', ['city' => $city->name])],
             Activity::visible()->where('city_id', $city->id)->exists() ? [self::activitiesUrl($city), __('links.city_things', ['city' => $city->name])] : null,
+            ($hotels = TravelLinks::page(TravelLinks::HOTEL, $city)) ? [$hotels, __('hotels.title_city', ['city' => $city->name])] : null,
             self::hasBlogList($city) ? [route('blog.city', ['city' => $city->slug]), __('links.all_guides', ['city' => $city->name])] : null,
         ]));
     }

@@ -23,11 +23,15 @@ class PageHero
 
     /**
      * @param  int|null  $cityFocus  şehrin kendi kadrajı (PageBanner::urls()['focus']); varsa sayfa kadrajının yerine geçer
+     * @param  string|null  $fallback  bu sayfada ayar hiç kaydedilmemişse ayarı alınacak sayfa (Oteller → Aktiviteler)
      * @return array{focus: int, overlay: string}
      */
-    public static function visual(string $page, ?int $cityFocus = null): array
+    public static function visual(string $page, ?int $cityFocus = null, ?string $fallback = null): array
     {
         $settings = Setting::many(["banner_{$page}_focus", "banner_{$page}_overlay"]);
+        if ($fallback !== null && array_filter($settings, fn ($value) => $value !== null) === []) {
+            return self::visual($fallback, $cityFocus);
+        }
         $overlay = $settings["banner_{$page}_overlay"];
 
         return [

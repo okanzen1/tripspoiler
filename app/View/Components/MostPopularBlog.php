@@ -14,7 +14,7 @@ use Illuminate\View\Component;
  */
 class MostPopularBlog extends Component
 {
-    public function __construct(public $cityId = null, public ?int $activityId = null) {}
+    public function __construct(public $cityId = null, public ?int $activityId = null, public bool $stayFirst = false) {}
 
     /**
      * Bölümde gösterilen 3 yazı (seo:link-graph de bunu okur).
@@ -31,6 +31,11 @@ class MostPopularBlog extends Component
             if ($blogs->isEmpty() && $this->cityId) {
                 $blogs = (clone $query)->forCity((int) $this->cityId)->latest('published_at')->limit(3)->get();
             }
+        } elseif ($this->cityId && $this->stayFirst) {
+            // Oteller sayfası: "nerede kalınır" yazıları başta, sonra en yeniler (önce yalnızca başlıklara bakılır)
+            $ids = (clone $query)->setEagerLoads([])->forCity((int) $this->cityId)->latest('published_at')->get(['id', 'title'])
+                ->sortByDesc(fn ($blog) => \App\Support\TravelLinks::isStayPost($blog))->take(3)->pluck('id')->all();
+            $blogs = (clone $query)->whereIn('id', $ids)->get()->sortBy(fn ($blog) => array_search($blog->id, $ids))->values();
         } elseif ($this->cityId) {
             $blogs = (clone $query)->forCity((int) $this->cityId)->latest('published_at')->limit(3)->get();
         } else {

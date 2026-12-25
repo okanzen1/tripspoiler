@@ -8,7 +8,7 @@
     // 139 şehirde aynı "https://…/en/cities/" ~6 KB tutuyordu
     $cityBase = \Illuminate\Support\Str::before(route('cities.show', '__SLUG__'), '__SLUG__');
     $searchConfig = [
-        'labels' => ['city' => __('search-modal.group_cities'), 'attraction' => __('search-modal.group_places'), 'activity' => __('search-modal.group_activities'), 'blog' => __('search-modal.group_guides')],
+        'labels' => \App\Support\TravelSearch::groups() + ['city' => __('search-modal.group_cities'), 'attraction' => __('search-modal.group_places'), 'activity' => __('search-modal.group_activities'), 'blog' => __('search-modal.group_guides')],
         'search' => route('search'),
         'results' => route('search.results'),
         't' => [
@@ -51,7 +51,7 @@
     {{-- SEARCH BAR --}}
     <div @click="openModal()"
         class="mt-10 relative
-        bg-white border border-[#F3D6D1]
+        bg-white border border-slate-200
         px-6 py-4 rounded-full shadow-sm hover:shadow-md
         cursor-pointer transition
         {{ $full ? 'w-full' : 'mx-auto max-w-xl flex items-center gap-3' }}">

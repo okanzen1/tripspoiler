@@ -5,7 +5,7 @@
  */
 window.tsSearchModal = `
 <div class="absolute inset-0 bg-slate-950/60 backdrop-blur-md" @click="close()"></div>
-<div aria-hidden="true" class="pointer-events-none hidden shrink-0 transition-[flex-grow] md:block duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+<div aria-hidden="true" class="pointer-events-none hidden shrink-0 transition-[flex-grow] md:block duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
     :style="{ flexGrow: expanded() ? 0 : 1 }"></div>
 <div x-show="open"
     x-transition:enter="transition duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
@@ -15,12 +15,12 @@ window.tsSearchModal = `
         <svg class="h-5 w-5 shrink-0 text-[#C62E2E]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
             <circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path>
         </svg>
-        <input x-ref="searchInput" x-model="query" @input.debounce.250ms="search" type="search" autocomplete="off" spellcheck="false"
+        <input x-ref="searchInput" x-model="query" @input="typed()" type="search" autocomplete="off" spellcheck="false"
             @keydown.arrow-down.prevent="move(1)" @keydown.arrow-up.prevent="move(-1)" @keydown.enter.prevent="go()"
             :placeholder="t.input" inputmode="search"
             enterkeyhint="search"
             class="h-14 md:h-16 w-full min-w-0 bg-transparent text-base md:text-lg font-medium text-slate-900 outline-none placeholder:font-normal placeholder:text-slate-400 [&::-webkit-search-cancel-button]:hidden">
-        <button type="button" x-show="query.length" @click="query = ''; results = []; $refs.searchInput.focus()"
+        <button type="button" x-show="query.length" @click="query = ''; typed(); $refs.searchInput.focus()"
             class="shrink-0 rounded-full p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700" :aria-label="t.clear">
             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
@@ -42,8 +42,8 @@ window.tsSearchModal = `
             </div>
         </template>
         <template x-if="results.length">
-            <div class="space-y-3" x-transition:enter="transition duration-500 ease-out delay-100"
-                x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" x-show="true">
+            <div class="space-y-3" x-transition:enter="transition duration-150 ease-out"
+                x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-show="true">
                 <template x-if="correctedNote()">
                     <p class="px-3 pt-1 text-[13px] text-slate-500"><span x-text="t.showingFor[0]"></span><strong class="text-slate-900" x-text="correctedNote()"></strong><span x-text="t.showingFor[1]"></span></p>
                 </template>
@@ -54,7 +54,7 @@ window.tsSearchModal = `
                             <a :href="item.url" @mouseenter="active = item.index" :data-index="item.index"
                                 :class="active === item.index ? 'bg-slate-50 ring-1 ring-slate-200' : ''"
                                 class="group flex items-center gap-3.5 rounded-2xl p-2.5 transition">
-                                <div class="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-[#C62E2E]/10 text-[#C62E2E]">
+                                <div class="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-slate-100 text-slate-900">
                                     <template x-if="item.image">
                                         <img :src="item.image" alt="" loading="lazy" class="h-full w-full object-cover">
                                     </template>

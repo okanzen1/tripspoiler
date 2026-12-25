@@ -1,5 +1,5 @@
 // WebMCP: yapay zekâ tarayıcı asistanlarına (destekleyen tarayıcılarda) sitede arama aracı tanıtır.
-// Tarayıcı desteklemiyorsa hiçbir şey yapmaz. Araç sadece herkese açık arama sonucunu (şehir, yer, aktivite, yazı) döndürür.
+// Tarayıcı desteklemiyorsa hiçbir şey yapmaz. Araç sadece herkese açık arama sonucunu (şehir, şehrin otel sayfası, yer, aktivite, yazı) döndürür.
 const context = navigator.modelContext;
 
 if (context && typeof context.registerTool === 'function') {
@@ -8,11 +8,11 @@ if (context && typeof context.registerTool === 'function') {
     try {
         context.registerTool({
             name: 'search_tripspoiler',
-            description: 'Search TripSpoiler for cities, attractions, tours, tickets and travel guides. Returns names and page links.',
+            description: 'Search TripSpoiler for cities, hotel pages by city, attractions, tours, tickets and travel guides. Returns names and page links.',
             inputSchema: {
                 type: 'object',
                 properties: {
-                    query: { type: 'string', description: 'What to look for, e.g. "Colosseum tickets" or "Istanbul"' },
+                    query: { type: 'string', description: 'What to look for, e.g. "Colosseum tickets", "Istanbul" or "hotels in Rome"' },
                 },
                 required: ['query'],
             },

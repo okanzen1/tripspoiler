@@ -121,6 +121,8 @@ window.globalSearch = (config) => {
         results: [],
         loading: false,
         ticket: 0,
+        timer: null,
+        request: null,
         active: 0,
         // tam sonuç sayfası için (Enter, "Tüm sonuçlar"); yazım düzeltmesi notu
         total: 0,
@@ -135,6 +137,7 @@ window.globalSearch = (config) => {
         sug: config.sug,
 
         icons: {
+            hotel: '<svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19V6M3 16h18v3M21 16v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="11.5" r="2"/></svg>',
             city: '<svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 10h.01M15 10h.01M9 14h.01M15 14h.01"/></svg>',
             attraction: '<svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
             activity: '<svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v1.5a2.5 2.5 0 0 0 0 5V16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1.5a2.5 2.5 0 0 0 0-5z"/></svg>',
@@ -177,6 +180,7 @@ window.globalSearch = (config) => {
         close() {
             if (!this.open) return
             this.open = false
+            this.stop()
             this.query = ''
             this.results = []
             this.loading = false
@@ -188,7 +192,7 @@ window.globalSearch = (config) => {
         // Sonuçlar tür sırasına göre gruplanır; klavye için her satıra sıra numarası verilir
         groups() {
             let index = 0
-            return ['city', 'attraction', 'activity', 'blog']
+            return ['hotel', 'city', 'attraction', 'activity', 'blog']
                 .map(type => ({ type, items: this.results.filter(r => r.type === type) }))
                 .filter(group => group.items.length)
                 .map(group => ({ ...group, items: group.items.map(item => ({ ...item, index: index++ })) }))
@@ -246,6 +250,46 @@ window.globalSearch = (config) => {
             return words.length ? safe.replace(new RegExp(`(${words.join('|')})`, 'giu'), '<mark>$1</mark>') : safe
         },
 
+        // Her tuşta: aynı arama daha önce yapıldıysa hemen, yoksa kısa bir bekleyişten sonra sorulur. Beklerken yazılanla başlayan
+        // şehirler sayfadaki listeden (sug) hemen görünür.
+        typed() {
+            this.stop()
+            const saved = this.ready() && this.saved(this.query.trim())
+            if (saved || !this.ready()) return this.search()
+            this.loading = true
+            if (!this.results.length) [this.results, this.total, this.corrected] = [this.cityMatches(), 0, null]
+            this.timer = setTimeout(() => this.search(), 120)
+        },
+
+        // bekleyen ve yoldaki aramayı bırakır (sunucu da boşuna cevap hazırlamasın)
+        stop() {
+            clearTimeout(this.timer)
+            this.request?.abort()
+            this.request = null
+            this.ticket++
+        },
+
+        cityMatches() {
+            const flat = (t) => String(t).toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i')
+            const start = flat(this.query.trim())
+            return config.sug.cities.filter(([name]) => flat(name).startsWith(start)).slice(0, 3)
+                .map(([name, url]) => ({ type: 'city', name, subtitle: '', image: null, url: /^https?:/.test(url) ? url : config.sug.cityBase + url }))
+        },
+
+        // bu sekmede yapılan aramalar (en çok 40, 10 dakika)
+        saved(query) {
+            try {
+                const hit = JSON.parse(sessionStorage.getItem('ts-search') || '{}')[config.search + '|' + query.toLocaleLowerCase()]
+                return hit && Date.now() - hit.at < 600000 ? hit.data : null
+            } catch (e) { return null }
+        },
+        save(query, data) {
+            try {
+                const all = Object.entries(JSON.parse(sessionStorage.getItem('ts-search') || '{}')).slice(-39)
+                sessionStorage.setItem('ts-search', JSON.stringify({ ...Object.fromEntries(all), [config.search + '|' + query.toLocaleLowerCase()]: { at: Date.now(), data } }))
+            } catch (e) { /* depolama kapalı ya da dolu: her seferinde sorulur */ }
+        },
+
         async search() {
 
             const query = this.query.trim()
@@ -261,10 +305,15 @@ window.globalSearch = (config) => {
             this.loading = true
 
             try {
-                const res = await fetch(`${config.search}?q=${encodeURIComponent(query)}`, {
-                    headers: { 'Accept': 'application/json' }
-                })
-                const data = res.ok ? await res.json() : { search: [] }
+                let data = this.saved(query)
+                if (!data) {
+                    this.request = new AbortController()
+                    const res = await fetch(`${config.search}?q=${encodeURIComponent(query)}`, {
+                        headers: { 'Accept': 'application/json' }, signal: this.request.signal,
+                    })
+                    data = res.ok ? await res.json() : { search: [] }
+                    if (res.ok) this.save(query, data)
+                }
 
                 if (ticket === this.ticket) {
                     this.results = data.search ?? []

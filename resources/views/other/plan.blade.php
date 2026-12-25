@@ -312,7 +312,7 @@
                                     </div>
                                 </div>
                             @endforeach
-                            <p class="text-xs text-slate-500">{{ $t('stay_note') }}</p>
+                            <p class="text-xs text-slate-500">{{ \App\Support\TravelLinks::available('hotel') ? __('hotels.plan_note') : $t('stay_note') }}</p>
                         </div>
                         <div x-show="has('needs', 'food')" class="rounded-3xl bg-slate-50 p-5 ring-1 ring-slate-200 sm:p-6">
                             <p class="flex items-center gap-2 text-base font-extrabold text-slate-900"><svg class="size-5 text-[#C62E2E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $icons['food'] !!}</svg>{{ $t('q_food') }}</p>
