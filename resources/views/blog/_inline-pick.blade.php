@@ -35,6 +35,9 @@
                         <x-deal-note :activity="$activity" class="-mt-1 ps-1" />
                     @endforeach
                 </div>
+                @if ($picks->contains(fn ($a) => filled($a->affiliate_url)))
+                    <x-partner-note class="mt-2.5 ps-1" />
+                @endif
                 @if ($activities->count() > 2)
                     <a href="#activitiesSection" class="mt-3 inline-flex items-center gap-1.5 text-sm font-bold text-[#C62E2E] hover:underline">
                         {{ __('blog.see_experiences') }} ({{ $activities->count() }}) {!! $arrowIcon !!}

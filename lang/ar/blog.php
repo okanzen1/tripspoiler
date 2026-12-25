@@ -34,4 +34,5 @@ return array (
   'byline' => 'بقلم :team',
   'updated' => 'حُدّث في :date',
   'in_short' => 'باختصار',
+  'facts_checked' => 'المعلومات مُراجَعة من المصادر الرسمية',
 );

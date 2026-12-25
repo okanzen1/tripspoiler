@@ -47,4 +47,9 @@ return [
     'editorial_3_d' => 'We review our guides regularly and show the date of the last real update at the top of each article.',
     'editorial_4_t' => 'Corrections',
     'editorial_4_d' => 'Spotted a mistake or something that has changed? Write to info@tripspoiler.com and we will check and correct it.',
+    'process_title' => 'How we research and update',
+    'process_1' => 'We start with the official website of each attraction and the local tourism office. Where a place has an official website, we link it on its page so you can check it yourself.',
+    'process_2' => 'We don’t sell tickets or tours ourselves. You book and pay on our partner’s website, which always shows the final price and conditions.',
+    'process_3' => 'Links to booking partners are marked as sponsored and labelled next to the booking buttons. We may earn a commission; the price stays the same for you.',
+    'process_4' => 'When official information changes (opening hours, entry rules, closures), we update the page and show the new date at the top.',
 ];

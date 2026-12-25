@@ -223,6 +223,11 @@ Route::group(
 
         Route::view('/about', 'other.about')->name('about');
 
+        // Yazar adresi tahmin edenler (/authors, /author, /author/ad): ayrı yazar sayfası yok, yazar Editör Ekibi;
+        // 404 yerine Hakkımızda › Editör ekibi bölümüne kalıcı yönlenir (BlogPosting.author.url ile aynı yer)
+        Route::get('/{authors}', fn () => redirect()->to(route('about') . '#editorial-team', 301))
+            ->where('authors', 'authors?(/[a-z0-9-]+)?')->name('authors.redirect');
+
         // İş birliği: tur/ürün listelemek, misafir yazı yazmak isteyenleri iletişim formuna yönlendirir (para yok)
         Route::view('/collaborate', 'other.collaborate')->name('collaborate');
 

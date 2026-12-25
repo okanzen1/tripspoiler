@@ -34,4 +34,5 @@ return array (
   'byline' => 'Автор: :team',
   'updated' => 'Обновлено :date',
   'in_short' => 'Коротко',
+  'facts_checked' => 'Факты сверены с официальными источниками',
 );

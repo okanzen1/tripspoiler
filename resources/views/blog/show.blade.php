@@ -210,6 +210,9 @@
                                 <span aria-hidden="true">·</span>
                                 <time datetime="{{ $modifiedAt->toIso8601String() }}">{{ __('blog.updated', ['date' => $modifiedAt->locale($locale)->isoFormat('LL')]) }}</time>
                             @endif
+                            {{-- nasıl kontrol ettiğimiz: Hakkımızda › Editör ekibi › "Nasıl araştırıp güncelliyoruz" --}}
+                            <span aria-hidden="true">·</span>
+                            <span data-facts-checked>{{ __('blog.facts_checked') }}</span>
                         </p>
                         {{-- KISACA: özet, başlığın hemen altında kısa cevap kutusu. Okur (ve yapay zekâ asistanları) cevabı ilk bakışta bulur;
                              id'si BlogPosting'de "abstract" olarak da verilir --}}
@@ -279,6 +282,9 @@
                                         @endif
                                     </div>
                                     <x-deal-note :activity="$singleActivity" class="mt-2.5 justify-center" />
+                                    @if ($singleActivity->affiliate_url)
+                                        <x-partner-note class="mt-2.5 text-center" />
+                                    @endif
                                 @else
                                     {{-- birden fazla ürün: geniş resimli kartlar (ilk 2), her biri kendi sayfasına; altta tümü --}}
                                     <div class="mt-3 grid gap-4 md:grid-cols-2">
@@ -512,6 +518,9 @@
                                         </a>
                                     @endif
                                 </div>
+                                @if ($singleActivity->affiliate_url)
+                                    <x-partner-note dark class="mt-3" />
+                                @endif
                             </div>
                         </div>
                     </div>
@@ -578,6 +587,9 @@
                                     </div>
                                 @endforeach
                             </div>
+                            @if ($blog->activities->contains(fn ($a) => filled($a->affiliate_url)))
+                                <x-partner-note dark class="mt-5" />
+                            @endif
                         </div>
                     </div>
                 </section>

@@ -34,4 +34,5 @@ return array (
   'byline' => '작성: :team',
   'updated' => '업데이트: :date',
   'in_short' => '핵심 요약',
+  'facts_checked' => '공식 출처를 기준으로 확인한 정보',
 );

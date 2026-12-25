@@ -47,4 +47,9 @@ return [
     'editorial_3_d' => 'Rehberlerimizi düzenli olarak gözden geçirir, son gerçek güncellemenin tarihini her yazının başında gösteririz.',
     'editorial_4_t' => 'Düzeltmeler',
     'editorial_4_d' => 'Bir hata ya da değişen bir bilgi mi gördünüz? info@tripspoiler.com adresine yazın, kontrol edip düzeltelim.',
+    'process_title' => 'Nasıl araştırıp güncelliyoruz',
+    'process_1' => 'İşe her yerin resmî web sitesinden ve yerel turizm ofisinden başlarız. Bir yerin resmî sitesi varsa sayfasında bağlantısını veririz, siz de kendiniz kontrol edebilirsiniz.',
+    'process_2' => 'Bilet ya da tur satmayız. Rezervasyonu ve ödemeyi iş ortağımızın sitesinde yaparsınız; son fiyat ve koşullar her zaman orada görünür.',
+    'process_3' => 'Rezervasyon ortaklarına giden bağlantılar sponsorlu olarak işaretlenir ve rezervasyon düğmelerinin yanında belirtilir. Komisyon alabiliriz; sizin için fiyat değişmez.',
+    'process_4' => 'Resmî bilgi değiştiğinde (açılış saatleri, giriş kuralları, kapanışlar) sayfayı güncelleriz ve yeni tarihi en üstte gösteririz.',
 ];

@@ -47,4 +47,9 @@ return [
     'editorial_3_d' => 'Revisamos nossos guias regularmente e mostramos a data da última atualização real no topo de cada artigo.',
     'editorial_4_t' => 'Correções',
     'editorial_4_d' => 'Encontrou um erro ou algo que mudou? Escreva para info@tripspoiler.com e vamos verificar e corrigir.',
+    'process_title' => 'Como pesquisamos e atualizamos',
+    'process_1' => 'Começamos pelo site oficial de cada atração e pelo posto de turismo local. Quando um lugar tem site oficial, colocamos o link na sua página para que possa confirmar por si.',
+    'process_2' => 'Não vendemos bilhetes nem tours. Reserva e paga no site do nosso parceiro, que mostra sempre o preço final e as condições.',
+    'process_3' => 'Os links para parceiros de reserva estão marcados como patrocinados e indicados junto aos botões de reserva. Podemos receber uma comissão; o preço não muda para si.',
+    'process_4' => 'Quando a informação oficial muda (horários, regras de entrada, encerramentos), atualizamos a página e mostramos a nova data no topo.',
 ];

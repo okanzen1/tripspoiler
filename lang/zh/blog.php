@@ -34,4 +34,5 @@ return array (
   'byline' => '作者：:team',
   'updated' => '更新于 :date',
   'in_short' => '简而言之',
+  'facts_checked' => '信息已对照官方来源核实',
 );

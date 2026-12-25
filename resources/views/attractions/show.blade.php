@@ -25,6 +25,12 @@
     $top = $tickets->first(fn ($t) => filled($t->affiliate_url));
     $ext = \App\Support\Icon::svg('ext', 'size-3.5 shrink-0', 'stroke-width="2.2"');
     $buy = fn ($t) => $t->campaign() ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-[#C62E2E] hover:bg-[#A82424]';
+    // Künye satırı (blog yazar satırıyla aynı kural): Editör Ekibi + "Güncellendi" tarihi yalnızca sayfa eklendikten en az 3 gün
+    // sonra değiştiyse; tarih TouristAttraction › subjectOf.dateModified ile aynı (updated_at)
+    $updatedAt = $attraction->updated_at;
+    $showUpdated = $updatedAt && $attraction->created_at
+        && $updatedAt->gte($attraction->created_at->copy()->addDays(3)) && $updatedAt->lte(now());
+    $editorialLink = '<a href="' . e(route('about') . '#editorial-team') . '" class="font-semibold text-white underline decoration-white/40 underline-offset-4 transition hover:decoration-white">' . e(__('blog.editorial_team')) . '</a>';
 @endphp
 
 @section('content')
@@ -49,6 +55,16 @@
                 @if ($attraction->summary)
                     <p class="mt-4 max-w-2xl text-base leading-relaxed text-white/80 md:text-lg">{{ $attraction->summary }}</p>
                 @endif
+                {{-- KÜNYE: editör ekibi (Hakkımızda › Editör ekibi) + anlamlı güncelleme tarihi + resmî kaynak notu --}}
+                <p class="mt-3 text-sm text-white/70" data-trust-line>
+                    {!! __('blog.byline', ['team' => $editorialLink]) !!}
+                    @if ($showUpdated)
+                        <span aria-hidden="true">·</span>
+                        <time datetime="{{ $updatedAt->toIso8601String() }}">{{ __('blog.updated', ['date' => $updatedAt->locale(app()->getLocale())->isoFormat('LL')]) }}</time>
+                    @endif
+                    <span aria-hidden="true">·</span>
+                    <span>{{ __('blog.facts_checked') }}</span>
+                </p>
                 {{-- Biletler kutusu (ilk ekranda): öne çıkan bilet doğrudan partnere + bütün seçenekler; altında ziyaret bilgisi ve "Takip et" --}}
                 <div class="mt-7 grid w-full gap-3 sm:w-max sm:min-w-[26rem] sm:max-w-md">
                     @if ($top)
@@ -74,6 +90,7 @@
                                     </a>
                                 @endif
                             </div>
+                            <x-partner-note class="mt-2.5" />
                         </div>
                     @elseif ($tickets->isNotEmpty())
                         <a href="#tickets" class="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#C62E2E] px-5 py-3.5 text-sm font-bold text-white transition hover:bg-[#A82424]">{{ __('attraction-page.tickets_cta', ['name' => $attraction->name]) }}</a>
@@ -128,6 +145,9 @@
                         </li>
                     @endforeach
                 </ul>
+                @if ($tickets->contains(fn ($t) => filled($t->affiliate_url)))
+                    <x-partner-note class="mt-4" />
+                @endif
             </div>
         </section>
     @endif

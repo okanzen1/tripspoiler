@@ -34,4 +34,5 @@ return array (
   'byline' => 'Yazan: :team',
   'updated' => 'Güncellendi: :date',
   'in_short' => 'Kısaca',
+  'facts_checked' => 'Bilgiler resmî kaynaklardan kontrol edildi',
 );

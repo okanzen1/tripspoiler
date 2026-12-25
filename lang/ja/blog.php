@@ -34,4 +34,5 @@ return array (
   'byline' => '執筆：:team',
   'updated' => '更新日：:date',
   'in_short' => '要点',
+  'facts_checked' => '公式情報をもとに確認済み',
 );

@@ -43,4 +43,5 @@ return [
     'byline' => 'By :team',
     'updated' => 'Updated :date',
     'in_short' => 'In short',
+    'facts_checked' => 'Facts checked against official sources',
 ];
