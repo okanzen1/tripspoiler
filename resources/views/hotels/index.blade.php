@@ -245,7 +245,11 @@
 
                                     <span class="flex items-start justify-between gap-2">
                                         <span class="inline-flex h-9 max-w-[75%] items-center rounded-xl bg-white px-2.5 shadow sm:h-11 sm:px-3">
-                                            <span class="truncate text-xs font-extrabold text-slate-900 sm:text-sm">{{ $card['name'] }}</span>
+                                            @if ($card['logo'])
+                                                <img src="{{ $card['logo'] }}" alt="{{ $card['name'] }}" class="h-3.5 w-auto max-w-full object-contain sm:h-5">
+                                            @else
+                                                <span class="truncate text-xs font-extrabold text-slate-900 sm:text-sm">{{ $card['name'] }}</span>
+                                            @endif
                                         </span>
                                         <span class="grid size-8 shrink-0 place-items-center rounded-full bg-white/15 transition group-hover:bg-white group-hover:text-slate-900 sm:size-9">
                                             <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>

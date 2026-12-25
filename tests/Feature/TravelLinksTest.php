@@ -252,7 +252,7 @@ class TravelLinksTest extends TestCase
         $this->assertSame([null], array_unique(array_column($cards, 'image'))); // tablo yok: resimsiz kart, hata yok
         Schema::create('hotel_choices', function (Blueprint $t) {
             $t->id();
-            $t->integer('city_id');
+            $t->integer('city_id')->nullable();
             $t->string('hotel_id');
             $t->string('image')->nullable();
         });
@@ -260,6 +260,15 @@ class TravelLinksTest extends TestCase
         $images = array_column(TravelLinks::hotelCards(City::find(6)), 'image');
         $this->assertStringEndsWith('hotels/x-sm.webp', $images[1]);
         $this->assertNull($images[0]);
+        // genel resim yalnızca kendi resmi olmayan kartta
+        DB::table('hotel_choices')->insert([['city_id' => null, 'hotel_id' => 'kart-expedia', 'image' => 'hotels/genel.webp'], ['city_id' => null, 'hotel_id' => 'kart-agoda', 'image' => 'hotels/genel.webp']]);
+        $images = array_column(TravelLinks::hotelCards(City::find(6)), 'image');
+        $this->assertStringEndsWith('hotels/x-sm.webp', $images[1]);
+        $this->assertStringEndsWith('hotels/genel-sm.webp', $images[3]);
+        foreach (['booking', 'expedia', 'hotelscom', 'agoda'] as $i => $code) {
+            $this->assertStringEndsWith("images/partners/$code.svg", $cards[$i]['logo']);
+            $this->assertFileExists(public_path("images/partners/$code.svg"));
+        }
         $this->assertSame('https://www.stay22.com/allez/booking?aid=x&address=La%20Spezia,%20Italy&campaign=la_spezia_en', $cards[0]['url']);
         foreach ($cards as $card) {
             $this->assertSame(['type' => 'hotel', 'partner' => 'stay22', 'city_id' => 6], TravelLinks::match($card['url'], 'en'));
@@ -270,7 +279,7 @@ class TravelLinksTest extends TestCase
     {
         $this->open(url: 'https://firma.test/{city}');
 
-        $this->assertSame([['name' => 'Stay22', 'url' => 'https://firma.test/Rome', 'image' => null]], TravelLinks::hotelCards(City::find(5)));
+        $this->assertSame([['name' => 'Stay22', 'url' => 'https://firma.test/Rome', 'image' => null, 'logo' => null]], TravelLinks::hotelCards(City::find(5)));
     }
 
     public function test_only_stay_posts_get_the_box(): void
