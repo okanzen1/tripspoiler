@@ -25,8 +25,8 @@ class PageSections
     /** Panelde ayar yapılmamışsa açık olan içerik bölümleri (sırasıyla) */
     public const DEFAULTS = [
         'activities' => ['weather', 'reviews', 'social'],
-        // Oteller: otel listesinin altında şehrin turları, yazıları, soruları ve yorumlar
-        'hotels' => ['popular', 'blog', 'faq', 'reviews'],
+        // Oteller: otel listesinin altında şehrin turları, yazıları, soruları, yorumlar ve sosyal medya
+        'hotels' => ['popular', 'blog', 'faq', 'reviews', 'social'],
         // Aktivite detayı: bölümler o aktiviteye göre dolar (yorumları, soruları, aynı şehirdeki benzerleri)
         'activity' => ['weather', 'reviews', 'faq'],
         // Blog yazısı: bölümler o yazıya ve şehrine göre dolar (kendi soruları, şehrin popülerleri)
