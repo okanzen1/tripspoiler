@@ -257,13 +257,11 @@ class TravelLinksTest extends TestCase
             $t->string('image')->nullable();
         });
         DB::table('hotel_choices')->insert([['city_id' => 6, 'hotel_id' => 'kart-expedia', 'image' => 'hotels/x.webp'], ['city_id' => 5, 'hotel_id' => 'kart-booking', 'image' => 'hotels/roma.webp']]);
-        $images = array_column(TravelLinks::hotelCards(City::find(6)), 'image');
-        $this->assertStringEndsWith('hotels/x-sm.webp', $images[1]);
-        $this->assertNull($images[0]);
-        // genel resim yalnızca kendi resmi olmayan kartta
+        // yalnızca genel resim (şehri boş satır) görünür, şehrin eski satırı değil
+        $this->assertSame([null], array_unique(array_column(TravelLinks::hotelCards(City::find(6)), 'image')));
         DB::table('hotel_choices')->insert([['city_id' => null, 'hotel_id' => 'kart-expedia', 'image' => 'hotels/genel.webp'], ['city_id' => null, 'hotel_id' => 'kart-agoda', 'image' => 'hotels/genel.webp']]);
         $images = array_column(TravelLinks::hotelCards(City::find(6)), 'image');
-        $this->assertStringEndsWith('hotels/x-sm.webp', $images[1]);
+        $this->assertStringEndsWith('hotels/genel-sm.webp', $images[1]);
         $this->assertStringEndsWith('hotels/genel-sm.webp', $images[3]);
         foreach (['booking', 'expedia', 'hotelscom', 'agoda', 'airbnb', 'vrbo'] as $i => $code) {
             $this->assertStringEndsWith("images/partners/$code-light.svg", $cards[$i]['logo']);
