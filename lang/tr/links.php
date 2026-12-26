@@ -13,9 +13,9 @@ return [
     'more_guides' => 'Diğer yazılar',
     'see_all' => 'Tümünü gör (:count)',
     'city_explore' => 'Keşfet: :city',
-    'city_things' => ':city\'da yapılacaklar',
+    'city_things' => ':city: yapılacaklar',
     'city_posts' => 'En yeni :city yazıları',
-    'city_places' => ':city\'da gezilecek yerler',
+    'city_places' => ':city: gezilecek yerler',
     'directory' => 'Şehirlere göre rehberler',
     'show_all_cities' => 'Tüm şehirleri göster',
 ];
