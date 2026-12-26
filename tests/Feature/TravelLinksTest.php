@@ -264,8 +264,9 @@ class TravelLinksTest extends TestCase
         $this->assertStringEndsWith('hotels/genel-sm.webp', $images[1]);
         $this->assertStringEndsWith('hotels/genel-sm.webp', $images[3]);
         foreach (['booking', 'expedia', 'hotelscom', 'agoda', 'airbnb', 'vrbo'] as $i => $code) {
-            $this->assertStringEndsWith("images/partners/$code-light.svg", $cards[$i]['logo']);
-            $this->assertFileExists(public_path("images/partners/$code-light.svg"));
+            $logo = $code === 'vrbo' ? 'vrbo-white' : "$code-light"; // Vrbo: çizgisiz, düz beyaz (küçük boyda okunur)
+            $this->assertStringEndsWith("images/partners/$logo.svg", $cards[$i]['logo']);
+            $this->assertFileExists(public_path("images/partners/$logo.svg"));
         }
         $this->assertSame('https://www.stay22.com/allez/booking?aid=x&address=La%20Spezia,%20Italy&campaign=la_spezia_en', $cards[0]['url']);
         foreach ($cards as $card) {

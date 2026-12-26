@@ -107,7 +107,7 @@ class TravelLinks
                 continue;
             }
             foreach (self::SITES as $code => $name) {
-                $cards[] = ['name' => $name, 'url' => $parts[1] . $code . $parts[2], 'image' => ActivityImage::mediaUrl($images["kart-$code"] ?? null, 'sm'), 'logo' => asset("images/partners/$code-light.svg")];
+                $cards[] = ['name' => $name, 'url' => $parts[1] . $code . $parts[2], 'image' => ActivityImage::mediaUrl($images["kart-$code"] ?? null, 'sm'), 'logo' => asset('images/partners/' . ($code === 'vrbo' ? 'vrbo-white' : "$code-light") . '.svg')];
             }
         }
 
