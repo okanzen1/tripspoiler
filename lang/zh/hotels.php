@@ -26,4 +26,5 @@ return [
     'guide_title' => '继续规划:city之行？',
     'guide_text' => '看什么、怎么出行、去哪里吃，都在我们的:city完整指南里。',
     'guide_button' => '打开城市指南',
+    'firms_lead' => '市中心的雅致客房，或安静街巷里的温馨公寓。选好日期，找到最适合您:city之旅的住处。',
 ];

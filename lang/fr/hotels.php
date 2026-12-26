@@ -26,4 +26,5 @@ return [
     'guide_title' => 'Et pour la suite de votre voyage à :city ?',
     'guide_text' => 'Que visiter, comment se déplacer et où manger : tout est dans notre guide complet de la ville.',
     'guide_button' => 'Ouvrir le guide de la ville',
+    'firms_lead' => 'Une chambre élégante au cœur de la ville ou un appartement chaleureux dans une rue calme. Choisissez vos dates et trouvez l’adresse idéale pour votre séjour à :city.',
 ];

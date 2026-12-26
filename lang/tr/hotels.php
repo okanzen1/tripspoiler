@@ -26,4 +26,5 @@ return [
     'guide_title' => ':city gezisinin gerisini de planlayalım mı?',
     'guide_text' => 'Gezilecek yerler, şehir içi ulaşım ve yemek önerileri :city rehberimizde.',
     'guide_button' => 'Şehir rehberini aç',
+    'firms_lead' => 'Şehrin kalbinde şık bir oda ya da sakin bir sokakta sıcak bir daire. Tarihlerini seç, :city gezine en çok yakışan yeri bul.',
 ];

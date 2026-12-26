@@ -26,4 +26,5 @@ return [
     'guide_title' => 'Wie geht Ihre Reise nach :city weiter?',
     'guide_text' => 'Sehenswürdigkeiten, Nahverkehr und Restauranttipps finden Sie in unserem Reiseführer für :city.',
     'guide_button' => 'Zum Reiseführer',
+    'firms_lead' => 'Ein stilvolles Zimmer mitten in der Stadt oder ein gemütliches Apartment in einer ruhigen Straße. Wähle deine Reisedaten und finde die Unterkunft, die am besten zu deiner Reise nach :city passt.',
 ];

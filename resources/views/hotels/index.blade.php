@@ -241,8 +241,10 @@
                     {{-- FİRMALAR: şehrin bütün otelleri, site site kart; bilgisayarda 4, telefonda 2 yan yana, kalanı alt sıraya (hep kalır, otel listesi gelse de gelmese de) --}}
                     @if ($firmCards = \App\Support\TravelLinks::hotelCards($city))
                         <div x-show="!loading" class="mt-4">
-                            <h2 class="text-2xl font-extrabold leading-[1.08] tracking-[-0.025em] text-slate-900 sm:text-4xl">{{ __('hotels.title_city', ['city' => $city->name]) }}</h2>
-                            <x-hotel-firms :cards="$firmCards" :city="$city" class="mt-6 pb-8" />
+                            <p class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-[#C62E2E]"><span class="h-px w-6 bg-[#C62E2E]"></span>{{ __('travel.hotel.eyebrow') }}</p>
+                            <h2 class="mt-3 text-2xl font-extrabold leading-[1.08] tracking-[-0.025em] text-slate-900 sm:text-4xl">{{ __('hotels.title_city', ['city' => $city->name]) }}</h2>
+                            <p class="mt-3 max-w-2xl text-base text-slate-600 md:text-lg">{{ __('hotels.firms_lead', ['city' => $city->name]) }}</p>
+                            <x-hotel-firms :cards="$firmCards" :city="$city" class="mt-8 pb-8" />
                         </div>
                     @endif
 

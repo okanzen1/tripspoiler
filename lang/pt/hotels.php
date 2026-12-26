@@ -26,4 +26,5 @@ return [
     'guide_title' => 'Vamos planear o resto da viagem a :city?',
     'guide_text' => 'O que visitar, como se deslocar e onde comer: está tudo no nosso guia completo de :city.',
     'guide_button' => 'Abrir o guia da cidade',
+    'firms_lead' => 'Um quarto elegante no coração da cidade ou um apartamento acolhedor numa rua tranquila. Escolha as datas e encontre o lugar ideal para a sua viagem a :city.',
 ];

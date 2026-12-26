@@ -26,4 +26,5 @@ return [
     'guide_title' => 'Planning the rest of your :city trip?',
     'guide_text' => 'See what to visit, how to get around and where to eat in our full :city guide.',
     'guide_button' => 'Open the city guide',
+    'firms_lead' => 'A stylish room in the heart of the city or a cosy apartment on a quiet street. Pick your dates and find the place that suits your :city trip best.',
 ];

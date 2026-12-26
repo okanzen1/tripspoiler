@@ -751,6 +751,7 @@ class TravelLinksTest extends TestCase
             $html = $section($fresh($path));
             $this->assertStringContainsString('Hotels in Rome', (string) $html, $path);
             $this->assertStringContainsString('stay22.com', $html, $path);
+            $this->assertStringContainsString(__('hotels.firms_lead', ['city' => 'Rome']), $html, $path);
             $this->assertStringContainsString('href="' . route('hotels.city', ['city' => 'rome']) . '"', $html, $path);
         }
         // rehberde "Nerede kalınır"ın hemen altında; eski kayıtlı sırada da
@@ -759,7 +760,8 @@ class TravelLinksTest extends TestCase
             preg_match_all('~<div data-nav-section="([^"]+)"~', $fresh('/en/cities/rome'), $m);
             $this->assertSame('hotels', $m[1][array_search('guide:3', $m[1], true) + 1]);
         }
-        // oteller sayfasının kendisinde yok
+        // oteller sayfasının kendisinde alan yok, kartların üstünde aynı yazı var
+        $this->assertStringContainsString(__('hotels.firms_lead', ['city' => 'Rome']), $fresh('/en/hotels/city/rome'));
         $this->assertNull($section($fresh('/en/hotels/city/rome')));
 
         // panelde bu sayfada kapatılınca
