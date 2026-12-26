@@ -17,7 +17,7 @@ return [
     'topic_booking' => 'Buchung / Ticket',
     'topic_partner' => 'Kooperation',
     'topic_bug' => 'Problem melden',
-    'booking_note' => 'Wir verkaufen selbst keine Tickets: Buchung und Zahlung laufen über unseren Partner. Bei Änderungen, Erstattungen oder fehlendem Ticket hilft der Support des Partners am schnellsten (der Link steht in deiner Bestätigungs-E-Mail).',
+    'booking_note' => 'Wir verkaufen selbst keine Tickets, Touren oder Hotelaufenthalte: Buchung und Zahlung laufen über unseren Partner. Bei Änderungen, Erstattungen oder fehlendem Ticket hilft der Support des Partners am schnellsten (der Link steht in deiner Bestätigungs-E-Mail).',
     'name' => 'Dein Name',
     'email' => 'Deine E-Mail',
     'message' => 'Nachricht',

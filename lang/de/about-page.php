@@ -49,7 +49,7 @@ return [
     'editorial_4_d' => 'Einen Fehler oder eine Änderung entdeckt? Schreiben Sie an info@tripspoiler.com, wir prüfen und korrigieren es.',
     'process_title' => 'So recherchieren und aktualisieren wir',
     'process_1' => 'Wir beginnen mit der offiziellen Website jeder Sehenswürdigkeit und dem örtlichen Tourismusbüro. Hat ein Ort eine offizielle Website, verlinken wir sie auf seiner Seite, damit Sie selbst nachsehen können.',
-    'process_2' => 'Wir verkaufen selbst keine Tickets oder Touren. Sie buchen und bezahlen auf der Website unseres Partners, die immer den endgültigen Preis und die Bedingungen zeigt.',
+    'process_2' => 'Wir verkaufen selbst keine Tickets, Touren oder Hotelaufenthalte. Sie buchen und bezahlen auf der Website unseres Partners, die immer den endgültigen Preis und die Bedingungen zeigt.',
     'process_3' => 'Links zu Buchungspartnern sind als gesponsert gekennzeichnet und neben den Buchungsbuttons vermerkt. Wir erhalten möglicherweise eine Provision; der Preis bleibt für Sie gleich.',
     'process_4' => 'Wenn sich offizielle Informationen ändern (Öffnungszeiten, Einlassregeln, Schließungen), aktualisieren wir die Seite und zeigen das neue Datum oben an.',
 ];

@@ -49,7 +49,7 @@ return [
     'editorial_4_d' => 'Hai notato un errore o qualcosa che è cambiato? Scrivi a info@tripspoiler.com: verificheremo e correggeremo.',
     'process_title' => 'Come facciamo ricerca e aggiorniamo',
     'process_1' => 'Partiamo dal sito ufficiale di ogni attrazione e dall’ufficio turistico locale. Se un luogo ha un sito ufficiale, lo colleghiamo nella sua pagina così puoi verificarlo da te.',
-    'process_2' => 'Non vendiamo biglietti né tour. Prenoti e paghi sul sito del nostro partner, che mostra sempre il prezzo finale e le condizioni.',
+    'process_2' => 'Non vendiamo biglietti, tour né soggiorni in hotel. Prenoti e paghi sul sito del nostro partner, che mostra sempre il prezzo finale e le condizioni.',
     'process_3' => 'I link ai partner di prenotazione sono contrassegnati come sponsorizzati e segnalati accanto ai pulsanti di prenotazione. Potremmo ricevere una commissione; il prezzo per te non cambia.',
     'process_4' => 'Quando le informazioni ufficiali cambiano (orari, regole d’ingresso, chiusure), aggiorniamo la pagina e mostriamo la nuova data in alto.',
 ];

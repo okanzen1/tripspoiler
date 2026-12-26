@@ -17,7 +17,7 @@ return [
     'topic_booking' => 'Rezervasyon / bilet',
     'topic_partner' => 'İş birliği',
     'topic_bug' => 'Sorun bildir',
-    'booking_note' => 'Bilet satışını biz yapmıyoruz; rezervasyonun ve ödemen partnerimiz üzerinden gerçekleşiyor. Sipariş değişikliği, iade ya da ulaşmayan bilet için en hızlı yardımı partnerin destek ekibinden alabilirsin (bağlantısı onay e-postanda yer alıyor).',
+    'booking_note' => 'Bilet, tur ya da otel konaklaması satışını biz yapmıyoruz; rezervasyonun ve ödemen partnerimiz üzerinden gerçekleşiyor. Sipariş değişikliği, iade ya da ulaşmayan bilet için en hızlı yardımı partnerin destek ekibinden alabilirsin (bağlantısı onay e-postanda yer alıyor).',
     'name' => 'Adın',
     'email' => 'E-postan',
     'message' => 'Mesaj',

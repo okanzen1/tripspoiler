@@ -17,7 +17,7 @@ return [
     'topic_booking' => 'Reserva / ingresso',
     'topic_partner' => 'Parceria',
     'topic_bug' => 'Relatar um problema',
-    'booking_note' => 'Não vendemos ingressos: a reserva e o pagamento são com nosso parceiro. Para alterações, reembolsos ou ingresso que não chegou, a ajuda mais rápida é o suporte do parceiro (o link está no e-mail de confirmação).',
+    'booking_note' => 'Não vendemos ingressos, passeios nem estadias em hotéis: a reserva e o pagamento são com nosso parceiro. Para alterações, reembolsos ou ingresso que não chegou, a ajuda mais rápida é o suporte do parceiro (o link está no e-mail de confirmação).',
     'name' => 'Seu nome',
     'email' => 'Seu e-mail',
     'message' => 'Mensagem',

@@ -94,7 +94,7 @@ class Schema
                 'caption' => 'TripSpoiler',
             ],
             'image' => ['@id' => self::home() . '#logo'],
-            'description' => 'TripSpoiler is an independent travel guide website with city guides, attraction guides and honest comparisons of tours, tickets and city passes from trusted booking partners, published in ' . count($languages) . ' languages.',
+            'description' => 'TripSpoiler is an independent travel guide website with city guides, attraction guides, hotel pages by city with advice on where to stay, and honest comparisons of tours, tickets and city passes from trusted booking partners, published in ' . count($languages) . ' languages.',
             'email' => self::EMAIL,
             'contactPoint' => [
                 '@type' => 'ContactPoint',
@@ -111,6 +111,7 @@ class Schema
             'knowsAbout' => [
                 'Travel', 'City travel guides', 'Tourist attractions', 'Museums', 'Sightseeing tours',
                 'Attraction tickets', 'City passes', 'Day trips', 'Travel planning', 'Public holidays',
+                'Hotels by city', 'Where to stay',
             ],
         ];
     }

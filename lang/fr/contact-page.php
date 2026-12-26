@@ -17,7 +17,7 @@ return [
     'topic_booking' => 'Réservation / billet',
     'topic_partner' => 'Partenariat',
     'topic_bug' => 'Signaler un problème',
-    'booking_note' => 'Nous ne vendons pas de billets : votre réservation et votre paiement se font chez notre partenaire. Pour une modification, un remboursement ou un billet manquant, le support du partenaire est le plus rapide (le lien est dans votre e-mail de confirmation).',
+    'booking_note' => 'Nous ne vendons ni billets, ni visites, ni séjours à l’hôtel : votre réservation et votre paiement se font chez notre partenaire. Pour une modification, un remboursement ou un billet manquant, le support du partenaire est le plus rapide (le lien est dans votre e-mail de confirmation).',
     'name' => 'Votre nom',
     'email' => 'Votre e-mail',
     'message' => 'Message',

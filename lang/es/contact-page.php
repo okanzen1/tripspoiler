@@ -17,7 +17,7 @@ return [
     'topic_booking' => 'Reserva / entrada',
     'topic_partner' => 'Colaboración',
     'topic_bug' => 'Informar de un problema',
-    'booking_note' => 'No vendemos entradas: tu reserva y el pago son con nuestro socio. Para cambios, reembolsos o una entrada que no llegó, la ayuda más rápida es el soporte del socio (el enlace está en tu correo de confirmación).',
+    'booking_note' => 'No vendemos entradas, tours ni estancias de hotel: tu reserva y el pago son con nuestro socio. Para cambios, reembolsos o una entrada que no llegó, la ayuda más rápida es el soporte del socio (el enlace está en tu correo de confirmación).',
     'name' => 'Tu nombre',
     'email' => 'Tu correo',
     'message' => 'Mensaje',

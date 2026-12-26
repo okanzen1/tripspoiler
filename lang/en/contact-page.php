@@ -17,7 +17,7 @@ return [
     'topic_booking' => 'Booking / ticket',
     'topic_partner' => 'Partnership',
     'topic_bug' => 'Report a problem',
-    'booking_note' => 'We don’t sell tickets ourselves: your booking and payment are with our partner. For order changes, refunds or a missing ticket, the fastest help is the partner’s support (the link is in your confirmation email).',
+    'booking_note' => 'We don’t sell tickets, tours or hotel stays ourselves: your booking and payment are with our partner. For order changes, refunds or a missing ticket, the fastest help is the partner’s support (the link is in your confirmation email).',
     'name' => 'Your name',
     'email' => 'Your email',
     'message' => 'Message',

@@ -49,7 +49,7 @@ return [
     'editorial_4_d' => 'Vous avez repéré une erreur ou un changement ? Écrivez à info@tripspoiler.com, nous vérifierons et corrigerons.',
     'process_title' => 'Comment nous vérifions et mettons à jour',
     'process_1' => 'Nous partons du site officiel de chaque lieu et de l’office de tourisme local. Quand un lieu a un site officiel, nous le mettons en lien sur sa page pour que vous puissiez vérifier vous-même.',
-    'process_2' => 'Nous ne vendons ni billets ni visites. Vous réservez et payez sur le site de notre partenaire, qui affiche toujours le prix final et les conditions.',
+    'process_2' => 'Nous ne vendons ni billets, ni visites, ni séjours à l’hôtel. Vous réservez et payez sur le site de notre partenaire, qui affiche toujours le prix final et les conditions.',
     'process_3' => 'Les liens vers nos partenaires de réservation sont marqués comme sponsorisés et signalés à côté des boutons de réservation. Nous pouvons percevoir une commission ; le prix reste le même pour vous.',
     'process_4' => 'Quand les informations officielles changent (horaires, règles d’entrée, fermetures), nous mettons la page à jour et affichons la nouvelle date en haut.',
 ];

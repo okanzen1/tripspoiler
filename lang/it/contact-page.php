@@ -17,7 +17,7 @@ return [
     'topic_booking' => 'Prenotazione / biglietto',
     'topic_partner' => 'Collaborazione',
     'topic_bug' => 'Segnala un problema',
-    'booking_note' => 'Non vendiamo biglietti: prenotazione e pagamento sono con il nostro partner. Per modifiche, rimborsi o un biglietto non arrivato, l’aiuto più rapido è il supporto del partner (il link è nell’email di conferma).',
+    'booking_note' => 'Non vendiamo biglietti, tour né soggiorni in hotel: prenotazione e pagamento sono con il nostro partner. Per modifiche, rimborsi o un biglietto non arrivato, l’aiuto più rapido è il supporto del partner (il link è nell’email di conferma).',
     'name' => 'Il tuo nome',
     'email' => 'La tua email',
     'message' => 'Messaggio',
