@@ -124,4 +124,32 @@ class SideDockTest extends TestCase
         $this->assertContains('Çocuklar', $labels);
         $this->assertContains('Partner', $labels); // çevirisi yok: İngilizcesi
     }
+
+    /** Telefondaki "Bölümler" düğmesi (components/section-nav) aynı ayara uyar */
+    public function test_phone_button_follows_the_same_setting(): void
+    {
+        $phone = function (mixed $config = null): string {
+            $this->dock($config);
+
+            return trim(\Illuminate\Support\Facades\Blade::render('<x-section-nav page="home" :keys="[]" />'));
+        };
+        $default = $phone();
+        foreach (['data-section-nav-root', '/en/weather"', '/en/blog"', '/en/contact"'] as $part) {
+            $this->assertStringContainsString($part, $default);
+        }
+        $this->assertSame($default, $phone('{broken'));
+        $this->assertSame('', $phone(['active' => false]));
+        $this->assertSame('', $phone(['off' => SideDock::BUILT_IN]));
+
+        $html = $phone(['off' => ['weather', 'blog', 'contact']]);
+        foreach (['/en/weather"', '/en/blog"', '/en/contact"'] as $part) {
+            $this->assertStringNotContainsString($part, $html);
+        }
+        $this->assertStringContainsString('/en/time"', $html);
+
+        DB::table('section_texts')->insert(['key' => 'dock_c-aaaa1111', 'title' => json_encode(['en' => 'Holidays'])]);
+        $html = $phone(['custom' => ['c-aaaa1111' => ['link' => '/holidays', 'icon' => 'heart', 'color' => 'pink']]]);
+        $this->assertStringContainsString('"l":"Holidays"', $html);
+        $this->assertStringContainsString('/en/holidays"', $html);
+    }
 }
