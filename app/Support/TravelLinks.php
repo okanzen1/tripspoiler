@@ -166,7 +166,8 @@ class TravelLinks
         }
         $types = array_unique(array_column($candidates, 0));
 
-        return ['type' => count($types) === 1 ? $types[0] : null, 'partner' => $candidates[0][1]['code'], 'city_id' => null];
+        // firmanın kendi ana sayfası (partner logosu) otel tıklaması değildir: tür boş
+        return ['type' => count($types) === 1 && trim((string) parse_url($url, PHP_URL_PATH), '/') !== '' ? $types[0] : null, 'partner' => $candidates[0][1]['code'], 'city_id' => null];
     }
 
     /**
