@@ -20,8 +20,6 @@ return [
     'search' => 'Rechercher un hôtel…',
     'reviews' => ':count avis',
     'more_text' => 'Tous les hôtels et appartements : :city',
-    'firms_title' => 'Où souhaitez-vous réserver votre hôtel ?',
-    'firms_text' => 'Choisissez un site de réservation et voyez tous ses hôtels et appartements : :city.',
     'how_1' => 'Choisissez un hôtel et regardez sa note',
     'how_2' => 'Cliquez pour aller chez notre partenaire de réservation',
     'how_3' => 'Choisissez vos dates, réservez et payez sur son site',

@@ -20,8 +20,6 @@ return [
     'search' => 'Buscar hoteles…',
     'reviews' => ':count opiniones',
     'more_text' => 'Todos los hoteles y apartamentos en :city',
-    'firms_title' => '¿Dónde quieres reservar tu hotel?',
-    'firms_text' => 'Elige una web de reservas y mira todos sus hoteles y apartamentos en :city.',
     'how_1' => 'Elige un hotel y mira su puntuación',
     'how_2' => 'Haz clic para ir a nuestro socio de reservas',
     'how_3' => 'Elige tus fechas, reserva y paga allí',
