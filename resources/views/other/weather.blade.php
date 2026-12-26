@@ -695,5 +695,5 @@
         ]))
     @endif
 
-    <x-page-sections page="weather" />
+    <x-page-sections page="weather" :city="$city" />
 @endsection

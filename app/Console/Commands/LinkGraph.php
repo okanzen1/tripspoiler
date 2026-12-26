@@ -343,8 +343,9 @@ class LinkGraph extends Command
             }
         }
         $this->links($from, self::postKeys(Blog::published()->forCity($city?->id)->get(['blogs.id'])));
-        if ($index) {
-            $this->links($from, InternalLinks::blogCities()->map(fn ($c) => "bloglist:{$c->id}"));
+        if ($index || $city) {
+            // şehirlere göre rehberler (şehir sayfasında kendisi yok)
+            $this->links($from, InternalLinks::blogCities()->reject(fn ($c) => !$index && $c->id === $city->id)->map(fn ($c) => "bloglist:{$c->id}"));
         }
         $this->sections($from, 'blog', $city?->id);
     }

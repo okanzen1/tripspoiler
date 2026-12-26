@@ -17,4 +17,5 @@ return [
     'city_posts' => 'En yeni :city yazıları',
     'city_places' => ':city\'da gezilecek yerler',
     'directory' => 'Şehirlere göre rehberler',
+    'show_all_cities' => 'Tüm şehirleri göster',
 ];

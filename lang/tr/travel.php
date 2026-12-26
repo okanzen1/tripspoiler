@@ -6,7 +6,7 @@ return [
         'eyebrow' => 'Nerede kalınır',
         'title' => 'Şehrini seç,',
         'title_highlight' => 'otellerini gör.',
-        'text' => 'Şehir şehir oteller ve daireler, misafir puanlarıyla. Beğendiğin olunca seni rezervasyon ortağımıza götürürüz.',
+        'text' => 'Şehir şehir oteller ve daireler. Şehrini seç, uygun semti bul, istediğin sitede yer ayırt.',
         'see_all' => 'Hepsini gör',
         'cta' => 'Otelleri gör',
         'section' => 'Şehir şehir oteller',

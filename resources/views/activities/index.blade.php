@@ -133,7 +133,7 @@
     ]))
 
     {{-- Bölümler (panelde Sayfalar › Aktiviteler › Bölümler): aktivite listesi de sıralamada; diğerleri üstüne/altına konabilir --}}
-    <x-page-sections page="activities" :city-id="$city?->id" review-source="activity">
+    <x-page-sections page="activities" :city="$city" :city-id="$city?->id" review-source="activity">
         <x-slot:main>
         {{-- LİSTE --}}
         <section id="activities-list" class="bg-slate-50 py-10 md:py-14"

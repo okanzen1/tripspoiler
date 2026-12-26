@@ -6,7 +6,7 @@ return [
         'eyebrow' => 'Dove dormire',
         'title' => 'Scegli una città,',
         'title_highlight' => 'scopri i suoi hotel.',
-        'text' => 'Hotel e appartamenti con i punteggi degli ospiti, città per città. Quando ne trovi uno che ti piace, ti portiamo dal nostro partner di prenotazione.',
+        'text' => 'Hotel e appartamenti, città per città. Scegli una città, trova la zona giusta e prenota sul sito che preferisci.',
         'see_all' => 'Vedi tutto',
         'cta' => 'Vedi gli hotel',
         'section' => 'Hotel per città',

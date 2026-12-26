@@ -17,4 +17,5 @@ return [
     'city_posts' => 'Ultime guide su :city',
     'city_places' => 'Luoghi da visitare a :city',
     'directory' => 'Guide per destinazione',
+    'show_all_cities' => 'Mostra tutte le città',
 ];

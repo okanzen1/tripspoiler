@@ -233,8 +233,6 @@
     {{-- Bölümler: Kısa bilgiler, Gezilecek yerler, rehber alanları + diğerleri, panelde verilen sırayla --}}
     <x-page-sections page="cities" :city-id="$city->id" :guide-sections="$guideSections" :city="$city" :guide="$guide" />
 
-    <x-hotel-box :city="$city" />
-
     {{-- KEŞFET: şehrin bütün aktiviteleri, en yeni yazıları ve (Gezilecek yerler bölümü kapalıysa) yerleri — kısa metin
          bağlantıları; her sayfa şehir sayfasından tek tıkla (App\Support\InternalLinks::cityExplore) --}}
     @php

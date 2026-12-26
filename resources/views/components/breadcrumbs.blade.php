@@ -1,6 +1,7 @@
 {{--
     Sayfa yolu (breadcrumb): görünen bağlantılar + Google için BreadcrumbList yapısal verisi.
     items: [['label' => 'Aktiviteler', 'url' => '…'], …]; sonuncusu bu sayfa (bağlantısız görünür, veride adresi var).
+    'schema' => false: yalnızca görünür, yapısal veriye yazılmaz.
 --}}
 @props(['items' => [], 'dark' => false])
 
@@ -9,7 +10,7 @@
     $schema = [
         '@context' => 'https://schema.org',
         '@type' => 'BreadcrumbList',
-        'itemListElement' => collect($items)->map(fn ($item, $i) => [
+        'itemListElement' => collect($items)->filter(fn ($item) => $item['schema'] ?? true)->values()->map(fn ($item, $i) => [
             '@type' => 'ListItem',
             'position' => $i + 1,
             'name' => strip_tags($item['label']),

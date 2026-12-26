@@ -6,7 +6,7 @@ return [
         'eyebrow' => 'Onde ficar',
         'title' => 'Escolha uma cidade,',
         'title_highlight' => 'veja os seus hotéis.',
-        'text' => 'Hotéis e apartamentos com as notas dos hóspedes, cidade a cidade. Quando gostar de um, levamos até ao nosso parceiro de reservas.',
+        'text' => 'Hotéis e apartamentos, cidade a cidade. Escolha uma cidade, encontre a zona certa e reserve no site que preferir.',
         'see_all' => 'Ver tudo',
         'cta' => 'Ver hotéis',
         'section' => 'Hotéis por cidade',

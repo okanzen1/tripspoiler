@@ -417,6 +417,9 @@
                     <div class="mt-10 flex flex-wrap justify-center gap-3">
                         <a href="{{ route('activities.index') }}" class="inline-flex items-center gap-2 rounded-full bg-slate-900 px-6 py-3.5 text-sm font-bold text-white transition hover:bg-[#C62E2E]">{{ $t('done_cta') }} <span aria-hidden="true" class="rtl:rotate-180">→</span></a>
                         <a href="{{ route('blog.index') }}" class="inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-sm font-bold text-slate-700 ring-1 ring-slate-200 transition hover:bg-slate-50">{{ $t('done_cta_blog') }}</a>
+                        @if (\App\Support\TravelLinks::available('hotel'))
+                            <a href="{{ route('hotels.index') }}" class="inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-sm font-bold text-slate-700 ring-1 ring-slate-200 transition hover:bg-slate-50">{{ __('hotels.see') }}</a>
+                        @endif
                     </div>
                 </div>
                 </div>

@@ -284,21 +284,21 @@
         'mainEntity' => collect($blogs)->isNotEmpty() ? \App\Support\Schema::itemList(collect($blogs instanceof \Illuminate\Contracts\Pagination\Paginator ? $blogs->items() : $blogs)->take(50)->map(fn ($b) => [$b->title, route('blog.show', $b->localSlug())])) : null,
     ]))
 
-    {{-- ŞEHİRLERE GÖRE REHBERLER (/blog): her şehrin yazı listesine kısa bağlantı. Şehir seçici tarayıcıda açılır,
+    {{-- ŞEHİRLERE GÖRE REHBERLER (/blog ve şehir sayfaları; ilk 12 şehir, kalanı düğmeyle): her şehrin yazı listesine kısa bağlantı. Şehir seçici tarayıcıda açılır,
          Google göremez; bu liste her şehrin yazılarını ana sayfadan en fazla üç tıkla ulaşılır kılar --}}
     @if (($directory ?? collect())->isNotEmpty())
         <section class="bg-white py-12 md:py-16">
             <div class="mx-auto max-w-7xl px-4">
                 @include('partials.link-groups', [
                     'title' => __('links.directory'),
-                    'groups' => [['links' => $directory->map(fn ($c) => [route('blog.city', ['city' => $c->slug]), $c->name . ' · ' . $c->blogs_count])->all()]],
+                    'groups' => [['links' => $directory->map(fn ($c) => [route('blog.city', ['city' => $c->slug]), $c->name . ' · ' . $c->blogs_count])->all(), 'compact' => __('links.show_all_cities')]],
                 ])
             </div>
         </section>
     @endif
 
     {{-- Alt bölümler: panelde Sayfalar › Blog › Bölümler --}}
-    <x-page-sections page="blog" :city-id="$cityId" />
+    <x-page-sections page="blog" :city-id="$cityId" :city="$city ?? null" />
     </div>
     @if ($embedCity)
         @include('embed.box', ['type' => 'city-guides', 'values' => ['city' => [$city->slug, $city->name]], 'modal' => true])

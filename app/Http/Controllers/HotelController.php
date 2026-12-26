@@ -64,8 +64,15 @@ class HotelController extends Controller
         // Banner (panel: Sayfalar › Oteller › Banner resimleri); resim yüklenmemişse Aktiviteler'inki
         $banner = PageBanner::urls('hotels', $city->id, 'activities');
 
+        // /hotels yapısal verisindeki şehir listesi: "Nerede kalınır" bölümü açık (sayfası dizinde) en büyük şehirler.
+        // Yalnızca numaralar okunur, yazıların kendisi değil (sayfa önbellekte değil)
+        $listed = $slug === null
+            ? CityGuideSection::where('active', true)->whereNotNull('content')->whereHas('topic', fn ($q) => $q->where('key', 'stay'))->pluck('city_id')
+            : collect();
+
         return view('hotels.index', [
             'cities' => $cities,
+            'listedCities' => $cities->whereIn('id', $listed)->take(50)->values(),
             'city' => $city,
             'isCityPage' => $slug !== null,
             'staySection' => $staySection,

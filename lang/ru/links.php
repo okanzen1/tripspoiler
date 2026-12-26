@@ -17,4 +17,5 @@ return [
     'city_posts' => 'Новые статьи о :city',
     'city_places' => 'Что посмотреть в :city',
     'directory' => 'Путеводители по городам',
+    'show_all_cities' => 'Показать все города',
 ];

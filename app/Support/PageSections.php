@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Route;
 class PageSections
 {
     /** Sırası değiştirilebilen içerik bölümleri */
-    public const CONTENT = ['popular', 'blog', 'city_entry', 'faq', 'weather', 'time', 'reviews', 'social', 'steps', 'intro'];
+    public const CONTENT = ['popular', 'blog', 'city_entry', 'faq', 'weather', 'time', 'hotels', 'reviews', 'social', 'steps', 'intro'];
 
     /** Sayfanın ana içeriği de sıralamaya girer (her zaman açık): sayfa => anahtar "main" */
     public const MAIN = ['activities', 'hotels', 'activity', 'reviews', 'post', 'shop'];
@@ -24,24 +24,24 @@ class PageSections
 
     /** Panelde ayar yapılmamışsa açık olan içerik bölümleri (sırasıyla) */
     public const DEFAULTS = [
-        'activities' => ['weather', 'reviews', 'social'],
+        'activities' => ['weather', 'hotels', 'reviews', 'social'],
         // Oteller: otel listesinin altında şehrin turları, yazıları, soruları, yorumlar ve sosyal medya
         'hotels' => ['popular', 'blog', 'faq', 'reviews', 'social'],
         // Aktivite detayı: bölümler o aktiviteye göre dolar (yorumları, soruları, aynı şehirdeki benzerleri)
-        'activity' => ['weather', 'reviews', 'faq'],
+        'activity' => ['weather', 'hotels', 'reviews', 'faq'],
         // Blog yazısı: bölümler o yazıya ve şehrine göre dolar (kendi soruları, şehrin popülerleri)
-        'post' => ['weather', 'reviews', 'faq'],
-        'blog' => ['popular', 'weather', 'reviews', 'social'],
-        'cities' => ['popular', 'weather', 'time', 'blog', 'reviews'],
+        'post' => ['weather', 'hotels', 'reviews', 'faq'],
+        'blog' => ['popular', 'weather', 'hotels', 'reviews', 'social'],
+        'cities' => ['popular', 'hotels', 'weather', 'time', 'blog', 'reviews'],
         'reviews' => ['social'],
         'about' => [],
         'contact' => [],
         'privacy' => [],
         'rates' => ['faq'],
         'campaigns' => ['faq', 'reviews'],
-        'weather' => ['faq'],
-        'time' => ['faq'],
-        'plan' => ['faq', 'reviews'],
+        'weather' => ['hotels', 'faq'],
+        'time' => ['hotels', 'faq'],
+        'plan' => ['hotels', 'faq', 'reviews'],
         // Mağaza: ürün listesi + sayfanın SSS'i ve yorumlar
         'shop' => ['faq', 'reviews'],
     ];
@@ -89,6 +89,7 @@ class PageSections
         if ($page === 'cities') {
             $order = array_values(array_unique([...array_diff(self::CITY_BLOCKS, $saved['order'] ?? []), ...$order]));
         }
+        $order = self::placeHotels($page, $order, $saved['order'] ?? []);
         $on = is_array($saved['on'] ?? null) ? $saved['on'] : [...$defaults, ...self::FIXED];
         // Kayıtlı sırada hiç olmayan rehber alanı yenidir: açık başlar (panelle aynı kural)
         $on = array_values(array_unique([...$on, ...array_diff($guide, $saved['order'] ?? [])]));
@@ -127,6 +128,30 @@ class PageSections
     }
 
     /**
+     * Oteller alanı kayıtlı sırada yoksa (yeni bölüm): şehir rehberinde "Nerede kalınır"ın hemen altında, diğer
+     * sayfalarda yorumların üstünde (ama ana içeriğin üstüne çıkmaz) başlar; diğer bölümlerin sırası değişmez. Hiç kayıt
+     * yoksa varsayılan sıra geçerli. Panel ve site aynı kuralı kullanır.
+     *
+     * @param  list<string>  $order
+     * @param  list<string>  $saved
+     * @return list<string>
+     */
+    private static function placeHotels(string $page, array $order, array $saved): array
+    {
+        if (in_array('hotels', $saved, true) || !in_array('hotels', $order, true) || ($saved === [] && $page !== 'cities')) {
+            return $order;
+        }
+        $order = array_values(array_diff($order, ['hotels']));
+        $stay = $page === 'cities' ? array_search('guide:' . \App\Models\CityGuideTopic::where('key', 'stay')->value('id'), $order, true) : false;
+        $reviews = array_search('reviews', $order, true);
+        $main = array_search('main', $order, true);
+        $at = max($reviews !== false ? $reviews : count($order), $main !== false ? $main + 1 : 0);
+        array_splice($order, $stay !== false ? $stay + 1 : $at, 0, ['hotels']);
+
+        return $order;
+    }
+
+    /**
      * Sayfada sırasıyla gösterilecek içerik bölümleri.
      *
      * @return list<string>
@@ -139,6 +164,9 @@ class PageSections
         $skip = in_array($page, ['contact', 'about', 'privacy', 'reviews', 'rates', 'campaigns', 'weather', 'time', 'plan'], true) ? ['popular', 'blog', 'city_entry', 'weather', 'time'] : [];
         if ($page === 'reviews') {
             $skip[] = 'reviews'; // sayfanın kendisi yorum listesi
+        }
+        if ($page === 'hotels') {
+            $skip[] = 'hotels'; // sayfanın kendisi oteller
         }
         if ($page === 'post') {
             $skip[] = 'blog'; // yazının altında zaten "Diğer rehberler" var

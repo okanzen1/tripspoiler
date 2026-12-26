@@ -17,4 +17,5 @@ return [
     'city_posts' => 'أحدث أدلة :city',
     'city_places' => 'أماكن تستحق الزيارة في :city',
     'directory' => 'الأدلة حسب الوجهة',
+    'show_all_cities' => 'عرض جميع المدن',
 ];

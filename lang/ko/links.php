@@ -17,4 +17,5 @@ return [
     'city_posts' => ':city 최신 가이드',
     'city_places' => ':city 가볼 만한 곳',
     'directory' => '여행지별 가이드',
+    'show_all_cities' => '모든 도시 보기',
 ];

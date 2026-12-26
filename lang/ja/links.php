@@ -17,4 +17,5 @@ return [
     'city_posts' => ':city の最新記事',
     'city_places' => ':city の観光スポット',
     'directory' => '旅行先別ガイド',
+    'show_all_cities' => 'すべての都市を表示',
 ];

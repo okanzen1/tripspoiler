@@ -531,6 +531,83 @@ class TravelLinksTest extends TestCase
         $this->assertSame([], $urls('en'));
     }
 
+    /** Sayfadaki yapısal veriler, türüne göre */
+    private function jsonLd(string $html): array
+    {
+        preg_match_all('~<script type="application/ld\+json"[^>]*>(.*?)</script>~s', $html, $m);
+
+        return collect($m[1])->map(fn ($json) => json_decode($json, true, flags: JSON_THROW_ON_ERROR))->filter(fn ($node) => isset($node['@type']))->keyBy('@type')->all();
+    }
+
+    public function test_structured_data_describes_the_page_itself(): void
+    {
+        $this->preparePage();
+        $this->staySection();
+
+        // /hotels: tek şehrin sayfası değil; yol "Oteller"de biter, liste yalnızca yazısı olan (dizindeki) şehirler
+        $data = $this->jsonLd($this->page('/en/hotels'));
+        $this->assertArrayNotHasKey('about', $data['CollectionPage']);
+        $items = $data['CollectionPage']['mainEntity']['itemListElement'];
+        $this->assertSame(['Hotels in Rome'], array_column($items, 'name'));
+        $this->assertStringEndsWith('/en/hotels/city/rome', $items[0]['url']);
+        $this->assertSame(['Home', 'Hotels'], array_map('html_entity_decode', array_column($data['BreadcrumbList']['itemListElement'], 'name')));
+
+        $data = $this->jsonLd($this->page('/en/hotels/city/rome'));
+        $this->assertSame('Rome', $data['CollectionPage']['about']['name']);
+        $this->assertArrayNotHasKey('mainEntity', $data['CollectionPage']);
+        $this->assertSame(['Home', 'Hotels', 'Rome'], array_column($data['BreadcrumbList']['itemListElement'], 'name'));
+    }
+
+    public function test_search_descriptions_fit_and_do_not_promise_guest_scores(): void
+    {
+        foreach (self::LOCALES as $locale) {
+            $city = __('hotels.city_meta_description', ['city' => 'Washington, D.C.'], $locale);
+            $this->assertStringContainsString('Washington, D.C.', $city, $locale);
+            foreach ([__('hotels.meta_description', [], $locale), $city] as $text) {
+                $this->assertLessThanOrEqual(160, mb_strlen($text), "$locale: $text");
+            }
+        }
+        // firma kartlarında misafir puanı yok: arama sonucunda söz verilmez
+        $this->assertStringNotContainsString('guest score', __('hotels.meta_description') . __('hotels.city_meta_description'));
+    }
+
+    public function test_sitemap_images_are_the_ones_on_the_page(): void
+    {
+        $this->preparePage();
+        $this->staySection();
+        DB::table('city_guide_sections')->update(['image_path' => 'sections/rome.webp']);
+        DB::table('page_banners')->insert([['page_key' => 'activities', 'city_id' => 5, 'image' => 'hero/act-rome.webp'], ['page_key' => 'activities', 'city_id' => 6, 'image' => 'hero/act-spezia.webp']]);
+        $xml = fn () => app(\App\Http\Controllers\SitemapController::class)->render('en', 'pages');
+        $this->assertStringContainsString('hero/act-rome-md.webp', $xml());
+        $this->assertStringContainsString('sections/rome.webp', $xml());
+        $this->assertStringNotContainsString('act-spezia', $xml());
+
+        // Oteller'in genel resmi yüklenince sayfada o görünür: Aktiviteler'in şehir resmi haritadan çıkar
+        DB::table('page_banners')->insert(['page_key' => 'hotels', 'city_id' => null, 'image' => 'hero/hot.webp']);
+        $this->assertStringNotContainsString('hero/', $xml());
+        DB::table('page_banners')->insert(['page_key' => 'hotels', 'city_id' => 5, 'image' => 'hero/hot-rome.webp']);
+        $this->assertStringContainsString('hero/hot-rome-md.webp', $xml());
+    }
+
+    public function test_llms_txt_lists_hotel_pages_only_when_open(): void
+    {
+        $this->preparePage();
+        $this->contentTables();
+        $this->staySection();
+        Schema::table('activities', function (Blueprint $t) {
+            $t->text('meta_description')->nullable();
+            $t->text('description')->nullable();
+            $t->integer('wiki_views')->default(0);
+        });
+        $text = $this->page('/llms.txt');
+        $this->assertStringContainsString('[Hotels by city](', $text);
+        $this->assertStringContainsString('/en/hotels/city/rome)', $text);
+        $this->assertStringNotContainsString('/hotels/city/la-spezia', $text);
+
+        DB::table('settings')->where('key', 'travel_hotel_active')->update(['value' => '0']);
+        $this->assertStringNotContainsString('/hotels', $this->page('/llms.txt'));
+    }
+
     public function test_list_is_not_indexed_or_stored(): void
     {
         $this->open();
@@ -634,18 +711,18 @@ class TravelLinksTest extends TestCase
         $this->preparePage();
         $this->contentTables();
         $link = 'href="' . route('hotels.city', ['city' => 'rome']) . '"';
-        $box = e(__('hotels.box_text'));
+        $box = e(__('hotels.box_title', ['city' => 'Rome']));
         $expected = [ // [bağlantı sayısı, kutu var mı]
-            '/en/cities/rome' => [2, true],                    // hero düğmesi + kutu
-            '/en/blog/where-to-stay-in-rome' => [2, true],     // kutu + "Keşfetmeye devam"
-            '/en/blog/rome-food-guide' => [1, false],          // yalnızca "Keşfetmeye devam"
+            '/en/cities/rome' => [2, false],                   // hero düğmesi + Oteller alanı
+            '/en/blog/where-to-stay-in-rome' => [3, true],     // kutu + Oteller alanı + "Keşfetmeye devam"
+            '/en/blog/rome-food-guide' => [2, false],          // Oteller alanı + "Keşfetmeye devam"
             '/en/attractions/colosseum' => [2, false],         // biletlerin altı + şehrin sayfaları
         ];
         foreach ($expected as $path => [$count, $hasBox]) {
             $html = $this->page($path);
             $this->assertSame($count, substr_count($html, $link), $path);
             $this->assertSame($hasBox, str_contains($html, $box), $path);
-            $this->assertStringNotContainsString('stay22.com', $html, $path);
+            $this->assertSame($path !== '/en/attractions/colosseum', str_contains($html, 'stay22.com'), $path); // firma kartları yalnızca Oteller alanında
         }
         $html = $this->page('/en/attractions/colosseum');
         $this->assertGreaterThan(strpos($html, 'id="tickets"'), strpos($html, $link), 'biletlerin altında');
@@ -655,6 +732,82 @@ class TravelLinksTest extends TestCase
             Cache::store('file')->flush();
             $this->assertStringNotContainsString('/hotels', $this->page($path), $path);
         }
+    }
+
+    /** Oteller alanı (panel: Sayfalar › sayfa › Bölümler) */
+    public function test_hotels_section_shows_on_pages_and_follows_the_panel(): void
+    {
+        $this->preparePage();
+        $this->contentTables();
+        $this->staySection();
+        $fresh = function (string $path) {
+            (new \ReflectionProperty(\App\Support\PageSections::class, 'cache'))->setValue(null, []);
+            Cache::store('file')->flush();
+
+            return $this->page($path);
+        };
+        // bölümün kendi parçası (sonraki bölüme kadar)
+        $section = fn (string $html) => preg_match('~<div data-nav-section="hotels".*?(?=<div data-nav-section=|data-section-nav-root)~s', $html, $m) ? $m[0] : null;
+        $paths = ['/en/activities/colosseum-tour', '/en/blog/rome-food-guide', '/en/cities/rome'];
+        foreach ($paths as $path) {
+            $html = $section($fresh($path));
+            $this->assertStringContainsString('Hotels in Rome', (string) $html, $path);
+            $this->assertStringContainsString('stay22.com', $html, $path);
+            $this->assertStringContainsString('href="' . route('hotels.city', ['city' => 'rome']) . '"', $html, $path);
+        }
+        // rehberde "Nerede kalınır"ın hemen altında; eski kayıtlı sırada da
+        foreach ([null, ['order' => ['guide:3', 'weather', 'reviews'], 'on' => ['guide:3', 'reviews']]] as $saved) {
+            $saved && DB::table('settings')->insert(['key' => 'page_sections_cities', 'value' => json_encode($saved)]);
+            preg_match_all('~<div data-nav-section="([^"]+)"~', $fresh('/en/cities/rome'), $m);
+            $this->assertSame('hotels', $m[1][array_search('guide:3', $m[1], true) + 1]);
+        }
+        // oteller sayfasının kendisinde yok
+        $this->assertNull($section($fresh('/en/hotels/city/rome')));
+
+        // panelde bu sayfada kapatılınca
+        DB::table('settings')->insert(['key' => 'page_sections_activity', 'value' => json_encode(['order' => ['main', 'hotels', 'reviews'], 'on' => ['reviews']])]);
+        $this->assertNull($section($fresh($paths[0])));
+        DB::table('settings')->where('key', 'page_sections_activity')->delete();
+
+        // oteller tümden kapalıyken hiçbir sayfada
+        DB::table('settings')->where('key', 'travel_hotel_active')->update(['value' => '0']);
+        foreach ($paths as $path) {
+            $html = $fresh($path);
+            $this->assertStringNotContainsString('Hotels in Rome', $html, $path);
+            $this->assertStringNotContainsString('stay22.com', $html, $path);
+        }
+    }
+
+    public function test_hotels_section_prints_nothing_for_a_hidden_city(): void
+    {
+        $this->open();
+        DB::table('cities')->where('id', 6)->update(['active' => false]);
+        $this->assertSame('', trim(Blade::render('<x-hotels-section :city="$city" />', ['city' => City::find(6)])));
+    }
+
+    /** Şehirlere göre rehberler: /blog'da ve her şehrin yazı listesinde; hepsi HTML'de, 12'den fazlası düğmeyle açılır */
+    public function test_blog_pages_list_the_guides_of_every_city(): void
+    {
+        $this->preparePage();
+        $this->contentTables();
+        foreach (range(10, 22) as $id) {
+            DB::table('cities')->insert(['id' => $id, 'country_id' => 1, 'name' => "City {$id}", 'slug' => "city-{$id}"]);
+            DB::table('blogs')->insert(['id' => $id, 'city_id' => $id, 'slug' => "guide-{$id}", 'title' => json_encode(['en' => "Guide {$id}"]), 'excerpt' => json_encode(['en' => 'x']),
+                'content' => json_encode(['en' => '<p>x</p>']), 'cover_path' => 'c.webp', 'kind' => 'guide', 'published_at' => now()->subDays($id)]);
+            DB::table('blog_city')->insert(['blog_id' => $id, 'city_id' => $id]);
+        }
+        $chip = fn (string $slug) => '<a href="' . route('blog.city', ['city' => $slug]) . '" class="lg-chip">';
+        foreach (['/en/blog' => 14, '/en/blog/city/rome' => 13] as $path => $count) {
+            $html = $this->page($path);
+            $this->assertStringContainsString(__('links.directory'), $html, $path);
+            $this->assertSame($count, substr_count($html, 'class="lg-chip"'), $path);
+            $this->assertStringContainsString($chip('city-22'), $html, $path);
+            $this->assertStringContainsString(__('links.show_all_cities'), $html, $path);
+            $this->assertStringContainsString('data-nav-section="hotels"', $html, $path);
+            $this->assertStringContainsString('Hotels in Rome', $html, $path);
+        }
+        $this->assertStringNotContainsString($chip('rome'), $html); // kendi sayfasında kendisi yok
+        $this->assertStringNotContainsString(__('links.directory'), $this->page('/en/blog/travel-news'));
     }
 
     private function contentTables(): void

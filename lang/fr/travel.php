@@ -6,7 +6,7 @@ return [
         'eyebrow' => 'Où dormir',
         'title' => 'Choisissez une ville,',
         'title_highlight' => 'découvrez ses hôtels.',
-        'text' => 'Hôtels et appartements avec les notes des voyageurs, ville par ville. Quand l’un d’eux vous plaît, nous vous dirigeons vers notre partenaire de réservation.',
+        'text' => 'Hôtels et appartements, ville par ville. Choisissez une ville, trouvez le bon quartier et réservez sur le site de votre choix.',
         'see_all' => 'Tout voir',
         'cta' => 'Voir les hôtels',
         'section' => 'Hôtels par ville',

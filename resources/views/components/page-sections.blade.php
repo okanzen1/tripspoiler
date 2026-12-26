@@ -106,6 +106,12 @@
                 <x-time-section :city-id="$cityId" :color="$next()" />
             @endif
             @break
+        @case('hotels')
+            {{-- şehri olan sayfada o şehrin otel siteleri; olmayanda şehir şehir oteller --}}
+            @if (\App\Support\TravelLinks::available('hotel'))
+                <x-hotels-section :city="$city ?? $activity?->city ?? $post?->city" :color="$next()" />
+            @endif
+            @break
         @case('social')
             <x-social-presence-section :color="$next()" />
             @break

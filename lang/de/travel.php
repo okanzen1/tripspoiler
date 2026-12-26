@@ -6,7 +6,7 @@ return [
         'eyebrow' => 'Übernachten',
         'title' => 'Stadt wählen,',
         'title_highlight' => 'Hotels entdecken.',
-        'text' => 'Hotels und Apartments mit Gästebewertungen, Stadt für Stadt. Gefällt Ihnen eines, geht es weiter zu unserem Buchungspartner.',
+        'text' => 'Hotels und Apartments, Stadt für Stadt. Stadt wählen, passendes Viertel finden und auf der gewünschten Seite buchen.',
         'see_all' => 'Alle ansehen',
         'cta' => 'Hotels ansehen',
         'section' => 'Hotels nach Stadt',

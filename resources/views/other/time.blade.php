@@ -379,5 +379,5 @@
     ]))
     @endif
 
-    <x-page-sections page="time" />
+    <x-page-sections page="time" :city="$city" />
 @endsection

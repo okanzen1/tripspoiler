@@ -74,8 +74,9 @@ class BlogController extends Controller
             'tags' => $tags,
             'cityId' => $city?->id,
             'news' => false,
-            // /blog: altta bütün şehirlerin yazı listelerine kısa bağlantılar (şehir seçici tarayıcıda çalışır, Google göremez)
-            'directory' => $slug === null ? \App\Support\InternalLinks::blogCities() : collect(),
+            // altta bütün şehirlerin yazı listelerine kısa bağlantılar (şehir seçici tarayıcıda çalışır, Google göremez);
+            // şehir sayfasında o şehrin kendisi yok
+            'directory' => \App\Support\InternalLinks::blogCities()->when($slug !== null, fn ($list) => $list->where('id', '!=', $city->id)->values()),
             'newsCount' => Blog::published()->news()->count(),
             'cityPage' => $slug !== null,
             // şehrin kendi yazısı yoksa sayfa yalnızca genel yazıları gösterir: Google'a kapalı (kopya şehir sayfaları olmasın)

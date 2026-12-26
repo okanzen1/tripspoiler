@@ -52,6 +52,10 @@ class LlmsController extends Controller
         $out[] = '## Main pages';
         $out[] = '';
         $out[] = '- [Things to do](' . $this->url(route('activities.index', [], false)) . '): tours, tickets and experiences by city';
+        $hotelsOpen = \App\Support\TravelLinks::available('hotel');
+        if ($hotelsOpen) {
+            $out[] = '- [Hotels by city](' . $this->url(route('hotels.index', [], false)) . '): which area to stay in, and links to hotels and apartments on booking sites (we do not sell rooms)';
+        }
         $out[] = '- [Travel blog](' . $this->url(route('blog.index', [], false)) . '): itineraries, tips and practical guides';
         $out[] = '- [Weather](' . $this->url(route('weather', [], false)) . ') and [local time](' . $this->url(route('time', [], false)) . ') for our cities';
         $out[] = '- [Exchange rates](' . $this->url(route('rates', [], false)) . ')';
@@ -109,6 +113,17 @@ class LlmsController extends Controller
                         ?: self::line((string) $descriptions->get($activity->id)?->getTranslation('description', 'en', false));
                     $out[] = '- [' . $name . '](' . $this->url(route('activities.show', ['slug' => $activity->localSlug('en')], false)) . ')' . ($about !== '' ? ': ' . Str::limit($about, 160) : '');
                 }
+            }
+        }
+
+        // Oteller: yalnızca kendi "Nerede kalınır" yazısı olan şehirler (site haritasıyla aynı liste; diğerleri noindex)
+        $stayCities = $hotelsOpen ? City::visible()->whereNotNull('slug')->whereIn('id', HotelController::staySections()->keys())->with('country')->orderBy('name')->get() : collect();
+        if ($stayCities->isNotEmpty()) {
+            $out[] = '';
+            $out[] = '## Where to stay by city (areas and hotels)';
+            $out[] = '';
+            foreach ($stayCities as $city) {
+                $out[] = '- [Where to stay in ' . $city->name . ($city->country ? ', ' . $city->country->name : '') . '](' . $this->url(route('hotels.city', ['city' => $city->slug], false)) . ')';
             }
         }
 

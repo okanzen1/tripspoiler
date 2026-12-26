@@ -17,4 +17,5 @@ return [
     'city_posts' => ':city最新攻略',
     'city_places' => ':city值得一去的地方',
     'directory' => '按目的地浏览攻略',
+    'show_all_cities' => '显示全部城市',
 ];

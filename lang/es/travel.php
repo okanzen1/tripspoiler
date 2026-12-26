@@ -6,7 +6,7 @@ return [
         'eyebrow' => 'Dónde alojarse',
         'title' => 'Elige una ciudad,',
         'title_highlight' => 'descubre sus hoteles.',
-        'text' => 'Hoteles y apartamentos con la puntuación de los huéspedes, ciudad por ciudad. Cuando uno te guste, te llevamos a nuestro socio de reservas.',
+        'text' => 'Hoteles y apartamentos, ciudad por ciudad. Elige una ciudad, encuentra la zona ideal y reserva en la web que prefieras.',
         'see_all' => 'Ver todo',
         'cta' => 'Ver hoteles',
         'section' => 'Hoteles por ciudad',

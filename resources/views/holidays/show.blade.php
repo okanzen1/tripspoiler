@@ -161,6 +161,16 @@
                             <li><a href="{{ route('cities.show', $c->slug) }}" class="inline-flex rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-800 transition hover:bg-[#C62E2E] hover:text-white">{{ $c->name }}</a></li>
                         @endforeach
                     </ul>
+                    {{-- aynı şehirlerin otel sayfaları --}}
+                    @php $stays = $cities->mapWithKeys(fn ($c) => [$c->name => \App\Support\TravelLinks::page('hotel', $c)])->filter(); @endphp
+                    @if ($stays->isNotEmpty())
+                        <h2 class="mt-8 text-xl font-extrabold tracking-[-0.02em] text-slate-900">{{ __('hotels.nav') }}</h2>
+                        <ul class="mt-4 flex flex-wrap gap-2">
+                            @foreach ($stays as $cityName => $url)
+                                <li><a href="{{ $url }}" class="inline-flex rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-800 transition hover:bg-[#C62E2E] hover:text-white">{{ __('hotels.title_city', ['city' => $cityName]) }}</a></li>
+                            @endforeach
+                        </ul>
+                    @endif
                 </div>
             @endif
             @if ($others->isNotEmpty())

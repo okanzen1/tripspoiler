@@ -223,9 +223,16 @@ class SitemapController extends Controller
             $add(route('hotels.index', [], false), 0.6, Url::CHANGE_FREQUENCY_MONTHLY);
             // şehirlerin otel sayfaları: yalnızca "Nerede kalınır" yazısı olanlar (diğerleri noindex), yazının tam çevrildiği dillerde
             $stay = HotelController::staySections();
+            // Google Görseller: sayfada görünen, şehrin kendi banner'ı (genel resim değil) + yazının resmi. Aktiviteler'in şehir
+            // banner'ı yalnızca Oteller'e hiç genel resim yüklenmemişse görünür (PageBanner::urls)
+            $banners = \App\Models\PageBanner::whereIn('page_key', ['hotels', 'activities'])->whereNotNull('image')->get(['page_key', 'city_id', 'image']);
+            $general = $banners->contains(fn ($row) => $row->page_key === 'hotels' && $row->city_id === null);
+            $banners = $banners->whereNotNull('city_id')->when($general, fn ($rows) => $rows->where('page_key', 'hotels'))
+                ->sortBy(fn ($row) => $row->page_key === 'hotels')->pluck('image', 'city_id');
             foreach (City::visible()->whereNotNull('slug')->whereIn('id', $stay->keys())->orderBy('id')->get(['id', 'slug']) as $city) {
                 $add(route('hotels.city', ['city' => $city->slug], false), 0.6, Url::CHANGE_FREQUENCY_MONTHLY, $stay[$city->id]->updated_at,
-                    complete: \App\Support\Translated::locales($stay[$city->id]));
+                    [$banners->has($city->id) ? \App\Models\ActivityImage::mediaUrl($banners[$city->id], 'md') : null, $stay[$city->id]->imageUrl()],
+                    \App\Support\Translated::locales($stay[$city->id]));
             }
         }
         $add(route('privacy', [], false), 0.3, Url::CHANGE_FREQUENCY_YEARLY, complete: \App\Support\Translated::langFileLocales('privacy-page'));

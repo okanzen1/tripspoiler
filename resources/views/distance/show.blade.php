@@ -145,6 +145,11 @@
                             : '—'],
                         ['row_site', fn ($c, $i) => '<a href="' . e(route('cities.show', $c->slug)) . '" class="font-semibold text-[#C62E2E] hover:underline">' . e(__('distance.open_city')) . ' →</a><span class="block text-xs text-slate-500">' . e(__('distance.tours_count', ['count' => $i['tours']])) . ' · ' . e(__('distance.guides_count', ['count' => $i['guides']])) . '</span>'],
                     ];
+                    // Oteller satırı: iki şehrin otel sayfası (panelden kapalıysa satır yok)
+                    $stays = [$a->id => \App\Support\TravelLinks::page('hotel', $a), $b->id => \App\Support\TravelLinks::page('hotel', $b)];
+                    if (array_filter($stays)) {
+                        $rows[] = ['hotels', fn ($c, $i) => $stays[$c->id] ? '<a href="' . e($stays[$c->id]) . '" class="font-semibold text-[#C62E2E] hover:underline">' . e(__('hotels.see')) . ' →</a>' : '—'];
+                    }
                 @endphp
                 <div class="mt-7 overflow-hidden rounded-3xl ring-1 ring-slate-200">
                     <table class="w-full table-fixed text-left text-[15px]">
@@ -159,7 +164,7 @@
                         <tbody class="divide-y divide-slate-100">
                             @foreach ($rows as [$key, $cell])
                                 <tr class="align-top odd:bg-white even:bg-slate-50/70">
-                                    <th class="px-4 py-3.5 text-xs font-bold uppercase tracking-[0.12em] text-slate-500 sm:px-6">{{ __('distance.' . $key) }}</th>
+                                    <th class="px-4 py-3.5 text-xs font-bold uppercase tracking-[0.12em] text-slate-500 sm:px-6">{{ $key === 'hotels' ? __('hotels.nav') : __('distance.' . $key) }}</th>
                                     <td class="px-4 py-3.5 text-slate-700 sm:px-6">{!! $cell($a, $infoA) !!}</td>
                                     <td class="px-4 py-3.5 text-slate-700 sm:px-6">{!! $cell($b, $infoB) !!}</td>
                                 </tr>
