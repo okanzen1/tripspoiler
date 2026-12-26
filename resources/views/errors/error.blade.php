@@ -17,11 +17,13 @@
     // 404 için uzun açıklama; diğer durumlarda başlık zaten mesajın kendisi
     $description = $status === 404 ? __('error.desc') : null;
 
-    // Hızlı çıkışlar: yalnızca route() — sayfa 500 sırasında da güvenle çizilebilsin.
+    // Hızlı çıkışlar: yalnızca route() — sayfa 500 sırasında da güvenle çizilebilsin (oteller sorgusu hata verirse bağlantı çıkmaz).
+    $hotelsOpen = rescue(fn () => \App\Support\TravelLinks::available('hotel'), false, false);
     $links = [
         ['icon' => 'compass', 'label' => __('error.home'), 'url' => route('home')],
         ['icon' => 'map-pin', 'label' => __('error.cities'), 'url' => route('cities.index')],
         ['icon' => 'ticket', 'label' => __('error.activities'), 'url' => route('activities.index')],
+        ...($hotelsOpen ? [['icon' => 'bed', 'label' => __('hotels.see'), 'url' => route('hotels.index')]] : []),
         ['icon' => 'book', 'label' => __('error.blog'), 'url' => route('blog.index')],
     ];
 @endphp

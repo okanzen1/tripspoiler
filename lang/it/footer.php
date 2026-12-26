@@ -2,7 +2,7 @@
 
 return [
 
-    'tagline' => 'Guide di viaggio indipendenti, confronti onesti e biglietti per i luoghi che contano.',
+    'tagline' => 'Guide di viaggio indipendenti, confronti onesti, biglietti per i luoghi che contano e hotel città per città.',
     'explore' => 'Esplora',
     'company' => 'TripSpoiler',
     'home' => 'Home',

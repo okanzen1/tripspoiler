@@ -2,7 +2,7 @@
 
 return [
 
-    'tagline' => 'Independent travel guides, honest comparisons and tickets for the sights that matter.',
+    'tagline' => 'Independent travel guides, honest comparisons, tickets for the sights that matter and hotels for every city.',
     'explore' => 'Explore',
     'company' => 'TripSpoiler',
     'home' => 'Home',

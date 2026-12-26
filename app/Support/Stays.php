@@ -24,6 +24,12 @@ class Stays
 
     private const SUPPLIERS = ['booking' => 'Booking.com', 'expedia' => 'Expedia', 'hotelscom' => 'Hotels.com', 'vrbo' => 'Vrbo', 'agoda' => 'Agoda', 'kayak' => 'KAYAK'];
 
+    /** Canlı liste istenebilir mi (panelde Stay22 anahtarı var); yoksa sayfa listeyi hiç sormaz */
+    public static function configured(): bool
+    {
+        return self::key() !== null;
+    }
+
     /** @return list<array{id: string, type: string, name: string, url: string, image: string, supplier: string, rating: ?float, reviews: ?int}> */
     public static function forCity(City $city): array
     {

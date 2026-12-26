@@ -2,7 +2,7 @@
 
 return [
 
-    'tagline' => 'Bağımsız seyahat rehberleri, dürüst karşılaştırmalar ve önemli yerler için biletler.',
+    'tagline' => 'Bağımsız seyahat rehberleri, dürüst karşılaştırmalar, önemli yerler için biletler ve şehir şehir oteller.',
     'explore' => 'Keşfet',
     'company' => 'Kurumsal',
     'home' => 'Anasayfa',

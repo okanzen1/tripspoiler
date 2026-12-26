@@ -2,7 +2,7 @@
 
 return [
 
-    'tagline' => '独立旅行指南、真诚的比较，以及重要景点的门票。',
+    'tagline' => '独立旅行指南、真诚的比较、重要景点的门票，以及各城市的酒店。',
     'explore' => '探索',
     'company' => 'TripSpoiler',
     'home' => '首页',

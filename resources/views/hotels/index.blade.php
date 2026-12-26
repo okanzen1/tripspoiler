@@ -3,17 +3,18 @@
 {{-- Oteller: Aktiviteler sayfasının aynısı (activities/index), kartlar ortağın canlı otel listesinden gelir. Fiyat yazılmaz. --}}
 @php
     // SEO: panel (Sayfalar › Oteller); ":city" şehrin adı olur. Şehir sayfasında ":city"siz panel metni kullanılmaz
-    // (bütün şehirler aynı başlığı taşırdı): şehirli hazır metin. Aktiviteler'le aynı kural.
+    // (bütün şehirler aynı başlığı taşırdı): şehirli hazır metin. /hotels ise genel sayfadır: ":city"li panel metni yalnızca
+    // şehir sayfalarındadır, burada genel hazır metin (yoksa varsayılan şehrin sayfasıyla aynı başlığı taşırdı).
     $brand = \App\Support\SeoTitle::SUFFIX;
     $seoTitle = \App\Support\PageSeo::title('hotels', __('hotels.meta_title') . $brand);
     $seoDescription = \App\Support\PageSeo::description('hotels', __('hotels.meta_description'));
     if (str_contains($seoTitle, ':city')) {
-        $seoTitle = str_replace(':city', $city->name, $seoTitle);
+        $seoTitle = $isCityPage ? str_replace(':city', $city->name, $seoTitle) : __('hotels.meta_title') . $brand;
     } elseif ($isCityPage) {
         $seoTitle = \App\Support\SeoTitle::pick(__('hotels.city_meta_title', ['city' => $city->name]) . $brand, __('hotels.title_city', ['city' => $city->name]) . $brand);
     }
     if (str_contains($seoDescription, ':city')) {
-        $seoDescription = str_replace(':city', $city->name, $seoDescription);
+        $seoDescription = $isCityPage ? str_replace(':city', $city->name, $seoDescription) : __('hotels.meta_description');
     } elseif ($isCityPage) {
         $seoDescription = __('hotels.city_meta_description', ['city' => $city->name]);
     }
@@ -132,9 +133,9 @@
         <x-slot:main>
         {{-- LİSTE --}}
         <section id="hotels-list" data-nav-section="hotels-list" class="bg-slate-50 py-10 md:py-14"
-            x-init="load()" @acts-loading.window="loading = true"
+            @if ($hasList) x-init="load()" @endif @acts-loading.window="loading = true"
             x-data="{
-                tab: 'all', type: 'all', query: '', q: '', loading: true, failed: false, timer: null, queue: [],
+                tab: 'all', type: 'all', query: '', q: '', loading: false, failed: true, timer: null, queue: [],
                 // Filtre değişince kısa bir yükleniyor (iskelet kartlar), sonra kartlar sırayla belirir
                 apply(fn, ms = 420) {
                     // Arka arkaya gelen değişiklikler birikir, hiçbiri kaybolmaz
@@ -152,7 +153,7 @@
                     });
                 },
                 norm(t) { return String(t).toLocaleLowerCase('tr').replace(/ı/g, 'i').normalize('NFD').replace(/[̀-ͯ]/g, '') },
-                // Kartlar ortağın canlı listesinden (kaydedilmez); gelmezse yalnızca alttaki firma kaydırıcısı kalır
+                // Kartlar ortağın canlı listesinden (kaydedilmez). Liste gelene kadar (gelmezse hep) yalnızca firma kartları görünür
                 async load() {
                     try {
                         const r = await fetch(@js($city ? route('hotels.list', ['city' => $city->slug]) : ''), { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
@@ -170,6 +171,8 @@
             }">
             <div class="mx-auto max-w-7xl px-4">
 
+                    {{-- Canlı otel listesi (Stay22 anahtarı varsa): arama, süzgeç ve otel kartları; liste gelince görünür --}}
+                    @if ($hasList)
                     {{-- ARAÇ ÇUBUĞU: ikonlu filtre sekmeleri + uzun arama --}}
                     @php
                         $tabIcons = [
@@ -179,7 +182,7 @@
                         ];
                         $tabs = ['all' => __('activities-page.all'), 'hotel' => __('hotels.type_hotel'), 'home' => __('hotels.type_home')];
                     @endphp
-                    <div x-show="!failed" class="relative flex flex-col gap-2 overflow-hidden rounded-[22px] bg-white p-2 shadow-[0_18px_44px_-28px_rgba(15,23,42,0.35)] ring-1 ring-slate-200/80 lg:flex-row lg:items-center">
+                    <div x-show="!failed" x-cloak class="relative flex flex-col gap-2 overflow-hidden rounded-[22px] bg-white p-2 shadow-[0_18px_44px_-28px_rgba(15,23,42,0.35)] ring-1 ring-slate-200/80 lg:flex-row lg:items-center">
                         {{-- sekmeler: telefonda eşit genişlikte bölmeli kutu (ikon üstte, yazı altta; taşmaz), büyük ekranda yan yana hap --}}
                         <div class="grid shrink-0 grid-cols-3 gap-1 rounded-2xl bg-slate-100/80 p-1 lg:flex lg:bg-transparent lg:p-0">
                             @foreach ($tabs as $t => $n)
@@ -208,14 +211,14 @@
                         <span x-show="loading" x-cloak class="acts-progress pointer-events-none absolute inset-x-0 bottom-0 h-[3px]"></span>
                     </div>
                     {{-- sonuç sayısı gösterilmiyor (kullanıcı isteği: "22 aktivite" gibi sayılar yok); sadece yükleniyor noktaları --}}
-                    <p x-show="!failed" class="mt-5 flex h-5 items-center text-sm text-slate-500">
+                    <p x-show="!failed" x-cloak class="mt-5 flex h-5 items-center text-sm text-slate-500">
                         <span x-show="loading" x-cloak class="inline-flex gap-1" aria-hidden="true">
                             <span class="acts-dot size-1.5 rounded-full bg-[#C62E2E]"></span><span class="acts-dot size-1.5 rounded-full bg-[#C62E2E] [animation-delay:.15s]"></span><span class="acts-dot size-1.5 rounded-full bg-[#C62E2E] [animation-delay:.3s]"></span>
                         </span>
                     </p>
 
                     {{-- İSKELET KARTLAR (filtre değişirken) --}}
-                    <ul x-show="loading" x-cloak aria-hidden="true" class="mt-4 grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
+                    <ul x-show="loading && !failed" x-cloak aria-hidden="true" class="mt-4 grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
                         @for ($i = 0; $i < 8; $i++)
                             <li class="overflow-hidden rounded-2xl sm:rounded-3xl sm:bg-white sm:ring-1 sm:ring-slate-200/80">
                                 <div class="acts-skeleton aspect-[4/3] rounded-2xl sm:rounded-none"></div>
@@ -230,7 +233,7 @@
                     </ul>
 
                     {{-- KARTLAR: telefonda blog listesi gibi iki sütun (resim + başlık), tablet ve üstünde beyaz kart --}}
-                    <ul x-ref="grid" x-show="!loading && !failed" class="mt-4 grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
+                    <ul x-ref="grid" x-show="!loading && !failed" x-cloak class="mt-4 grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
                         {{-- otel kartları buraya gelir (hotels/cards) --}}
                     </ul>
 
@@ -238,9 +241,11 @@
                         <p class="font-bold text-slate-900">{{ __('activities-page.no_results_hint') }}</p>
                     </div>
 
+                    @endif
+
                     {{-- FİRMALAR: şehrin bütün otelleri, site site kart; bilgisayarda 4, telefonda 2 yan yana, kalanı alt sıraya (hep kalır, otel listesi gelse de gelmese de) --}}
                     @if ($firmCards = \App\Support\TravelLinks::hotelCards($city))
-                        <div x-show="!loading" class="mt-4">
+                        <div @class(['mt-4' => $hasList])>
                             <p class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-[#C62E2E]"><span class="h-px w-6 bg-[#C62E2E]"></span>{{ __('travel.hotel.eyebrow') }}</p>
                             <h2 class="mt-3 text-2xl font-extrabold leading-[1.08] tracking-[-0.025em] text-slate-900 sm:text-4xl">{{ __('hotels.title_city', ['city' => $city->name]) }}</h2>
                             <p class="mt-3 max-w-2xl text-base text-slate-600 md:text-lg">{{ __('hotels.firms_lead', ['city' => $city->name]) }}</p>
@@ -248,8 +253,8 @@
                         </div>
                     @endif
 
-                    {{-- NASIL ÇALIŞIR: satış değil, partnere yönlendirme --}}
-                    <div x-show="!failed" class="mt-12 grid gap-4 rounded-3xl bg-white p-6 ring-1 ring-slate-200/80 sm:grid-cols-3 sm:p-8">
+                    {{-- NASIL ÇALIŞIR: satış değil, partnere yönlendirme (canlı otel listesi gelmese de görünür) --}}
+                    <div class="mt-12 grid gap-4 rounded-3xl bg-white p-6 ring-1 ring-slate-200/80 sm:grid-cols-3 sm:p-8">
                         <p class="text-lg font-extrabold text-slate-900 sm:col-span-3">{{ __('activities-page.how_title') }}</p>
                         @foreach (['how_1', 'how_2', 'how_3'] as $step)
                             <div class="flex items-start gap-3">
@@ -291,6 +296,19 @@
                 </div>
             </section>
         @endif
+
+        {{-- ŞEHİRLERE GÖRE OTELLER (yalnızca /hotels; ilk 12 şehir, kalanı düğmeyle): şehir seçici tarayıcıda açılır, Google
+             göremez; blogdaki "Şehirlere göre rehberler" ile aynı kutu --}}
+        @unless ($isCityPage)
+            <section class="bg-white py-8 md:py-10">
+                <div class="mx-auto max-w-7xl px-4">
+                    @include('partials.link-groups', [
+                        'title' => __('travel.hotel.section'),
+                        'groups' => [['links' => $cities->map(fn ($c) => [route('hotels.city', ['city' => $c->slug]), $c->name])->all(), 'compact' => __('links.show_all_cities')]],
+                    ])
+                </div>
+            </section>
+        @endunless
         </x-slot:main>
     </x-page-sections>
 

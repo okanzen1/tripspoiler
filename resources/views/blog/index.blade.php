@@ -97,28 +97,33 @@
                     </h1>
                     <p class="mt-8 max-w-md border-l border-[#FF6B6E]/60 pl-5 text-[15px] leading-relaxed text-white/65 rtl:border-l-0 rtl:border-r rtl:pl-0 rtl:pr-5">{{ $hero['description'] }}</p>
 
-                    @if ($city && ($cities->count() > 1 || $hasActivities || $hasGuide))
+                    @php $hotelsUrl = $city ? \App\Support\TravelLinks::page('hotel', $city) : null; @endphp
+                    @if ($city && ($cities->count() > 1 || $hasActivities || $hasGuide || $hotelsUrl))
                         {{-- şehir sayfasıyla aynı blok: seçici tam genişlik, altında eşit iki düğme --}}
                         <div class="mt-10 w-full max-w-lg space-y-3">
                             @if ($cities->count() > 1)
                                 <x-city-select :cities="$cities" :current="$city" :url="fn ($c) => route('blog.city', ['city' => $c->slug])" />
                             @endif
-                            @if ($hasActivities || $hasGuide)
+                            @if ($hasActivities || $hasGuide || $hotelsUrl)
+                                @php
+                                    // ilki kırmızı, diğerleri çerçeveli; tek kalan satırı doldurur (şehir sayfasındaki gibi)
+                                    $heroButtons = array_values(array_filter([
+                                        $hasActivities ? [route('activities.city', ['city' => $city->slug]), __('blog-page.city_activities', ['city' => $city->name])] : null,
+                                        $hotelsUrl ? [$hotelsUrl, __('hotels.title_city', ['city' => $city->name])] : null,
+                                        $hasGuide ? [route('cities.show', $city->slug), __('blog-page.city_guide')] : null,
+                                    ]));
+                                @endphp
                                 <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-                                    @if ($hasActivities)
-                                        <a href="{{ route('activities.city', ['city' => $city->slug]) }}"
-                                            @class(['group inline-flex min-h-[52px] items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#C62E2E] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#A82424]', 'sm:col-span-2 lg:col-span-1 xl:col-span-2' => !$hasGuide])>
-                                            {{ __('blog-page.city_activities', ['city' => $city->name]) }}
+                                    @foreach ($heroButtons as [$href, $label])
+                                        <a href="{{ $href }}"
+                                            @class(['group inline-flex min-h-[52px] items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 py-3 text-sm font-bold text-white transition',
+                                                'bg-[#C62E2E] hover:bg-[#A82424]' => $loop->first,
+                                                'bg-white/10 ring-1 ring-white/20 backdrop-blur-md hover:bg-white hover:text-slate-900' => !$loop->first,
+                                                'sm:col-span-2 lg:col-span-1 xl:col-span-2' => $loop->last && $loop->count % 2 === 1])>
+                                            {{ $label }}
                                             <svg class="size-4 transition group-hover:translate-x-0.5 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                                         </a>
-                                    @endif
-                                    @if ($hasGuide)
-                                        <a href="{{ route('cities.show', $city->slug) }}"
-                                            @class(['group inline-flex min-h-[52px] items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 py-3 text-sm font-bold text-white transition', 'bg-white/10 ring-1 ring-white/20 backdrop-blur-md hover:bg-white hover:text-slate-900' => $hasActivities, 'bg-[#C62E2E] hover:bg-[#A82424] sm:col-span-2 lg:col-span-1 xl:col-span-2' => !$hasActivities])>
-                                            {{ __('blog-page.city_guide') }}
-                                            <svg class="size-4 transition group-hover:translate-x-0.5 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-                                        </a>
-                                    @endif
+                                    @endforeach
                                 </div>
                             @endif
                             <x-social-follow full />

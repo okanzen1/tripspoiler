@@ -225,6 +225,11 @@
                             {{ __('cities-page.see_activities', ['city' => $city->name]) }} →
                         </a>
                     @endif
+                    @if ($hotelsUrl)
+                        <a href="{{ $hotelsUrl }}" class="mt-6 inline-flex items-center gap-2 rounded-2xl px-5 py-3 text-sm font-bold text-slate-700 ring-1 ring-slate-200 transition hover:bg-slate-50">
+                            {{ __('hotels.title_city', ['city' => $city->name]) }} →
+                        </a>
+                    @endif
                 </div>
             </div>
         </section>

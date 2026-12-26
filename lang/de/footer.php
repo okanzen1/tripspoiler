@@ -2,7 +2,7 @@
 
 return [
 
-    'tagline' => 'Unabhängige Reiseführer, ehrliche Vergleiche und Tickets für die wichtigsten Sehenswürdigkeiten.',
+    'tagline' => 'Unabhängige Reiseführer, ehrliche Vergleiche, Tickets für die wichtigsten Sehenswürdigkeiten und Hotels für jede Stadt.',
     'explore' => 'Entdecken',
     'company' => 'TripSpoiler',
     'home' => 'Startseite',

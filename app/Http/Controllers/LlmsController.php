@@ -45,7 +45,7 @@ class LlmsController extends Controller
         $out = [];
         $out[] = '# TripSpoiler';
         $out[] = '';
-        $out[] = '> TripSpoiler is a free travel guide and activity finder. We write city guides and travel articles, and list tours, tickets and experiences that are booked on the official partner\'s website. When a visitor books through our links we may earn a commission; the price stays the same.';
+        $out[] = '> TripSpoiler is a free travel guide and activity finder. We write city guides and travel articles, list tours, tickets and experiences that are booked on the official partner\'s website, and help visitors find an area to stay and hotels on well-known booking sites. When a visitor books through our links we may earn a commission; the price stays the same.';
         $out[] = '';
         $out[] = 'The site is available in ' . count(LaravelLocalization::getSupportedLocales()) . ' languages (' . implode(', ', array_keys(LaravelLocalization::getSupportedLocales())) . '); every page has hreflang alternates. Prices, opening hours and transport details are approximate; always check the partner or official source before travelling.';
         $out[] = '';

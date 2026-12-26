@@ -2,7 +2,7 @@
 
 return [
 
-    'tagline' => 'Guias de viagem independentes, comparações honestas e ingressos para os lugares que importam.',
+    'tagline' => 'Guias de viagem independentes, comparações honestas, ingressos para os lugares que importam e hotéis em cada cidade.',
     'explore' => 'Explorar',
     'company' => 'TripSpoiler',
     'home' => 'Início',

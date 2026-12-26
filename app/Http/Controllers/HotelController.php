@@ -11,7 +11,7 @@ use App\Support\TravelLinks;
 use Illuminate\Support\Collection;
 
 /**
- * Oteller: Aktiviteler gibi şehir şehir (/hotels son seçilen şehir, /hotels/city/{şehir} kalıcı adres). Kartlar sayfa
+ * Oteller: Aktiviteler gibi şehir şehir (/hotels son seçilen şehir, ilk kez gelende defaultCity, /hotels/city/{şehir} kalıcı adres). Kartlar sayfa
  * açıldıktan sonra …/list'ten gelir (Stays). Fiyat yazılmaz, satış yapılmaz. Panelden kapalıysa 404 (App\Support\TravelLinks).
  */
 class HotelController extends Controller
@@ -43,11 +43,12 @@ class HotelController extends Controller
         $cities = City::visible()->with('country')->orderByDesc('population')->get();
         $city = $slug !== null
             ? $cities->firstWhere('slug', $slug)
-            : ($cities->firstWhere('id', (int) session('selected_city_id')) ?? $cities->first());
+            : ($cities->firstWhere('id', (int) session('selected_city_id')) ?? self::defaultCity($cities));
         abort_unless($city, 404);
 
-        session(['selected_city_id' => $city->id]);
+        // Ziyaretçi şehir seçmediyse varsayılan şehir hatırlanmaz: Aktiviteler vb. kendi varsayılanıyla açılmaya devam eder
         if ($slug !== null) {
+            session(['selected_city_id' => $city->id]);
             request()->attributes->set('page_cache_session', ['selected_city_id' => $city->id]);
         }
 
@@ -76,12 +77,28 @@ class HotelController extends Controller
             'city' => $city,
             'isCityPage' => $slug !== null,
             'staySection' => $staySection,
+            'hasList' => Stays::configured(),
             'banner' => $banner['desktop'],
             'bannerMobile' => $banner['mobile'],
             'bannerFocus' => $banner['focus'],
             'hasGuide' => in_array($city->id, CityController::guideCityIds(), true),
             'hasBlog' => \App\Models\Blog::published()->where('city_id', $city->id)->exists(),
         ]);
+    }
+
+    /**
+     * Şehir seçmemiş ziyaretçinin otel şehri: Türkçede İstanbul, diğer dillerde Paris; görünür değilse en kalabalık şehir.
+     * Yalnızca dile bakar (oturuma değil): ana sayfanın Oteller alanı da bunu kullanır ve o sayfa önbellektedir.
+     *
+     * @param  Collection<int, City>|null  $cities  hazır görünür şehirler (kalabalıktan aza)
+     */
+    public static function defaultCity(?Collection $cities = null): ?City
+    {
+        $slug = app()->getLocale() === 'tr' ? 'istanbul' : 'paris';
+
+        return $cities
+            ? ($cities->firstWhere('slug', $slug) ?? $cities->first())
+            : (City::visible()->with('country')->where('slug', $slug)->first() ?? City::visible()->with('country')->orderByDesc('population')->first());
     }
 
     /**

@@ -1,4 +1,4 @@
-{{-- "TripSpoiler nedir": solda tanıtım ve butonlar, sağda sitedeki sayılarla dört kısayol kartı --}}
+{{-- "TripSpoiler nedir": solda tanıtım ve butonlar, sağda sitedeki sayılarla kısayol kartları --}}
 @php
     // Başlık yazıları panelden (Site ayarları > Bölüm yazıları); yoksa dil dosyası
     $texts = \App\Models\SectionText::texts('intro', app()->getLocale(), [
@@ -27,6 +27,13 @@
         ['key' => 'stories', 'url' => route('blog.index'), 'img' => null,
          'icon' => '<path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h6M8 11h4"/>'],
     ];
+    // Oteller: en üstte iki sütun boyunca geniş kart (beş kart boşluk bırakmasın); resim Oteller sayfasının kapak resmi
+    if (\App\Support\TravelLinks::available('hotel')) {
+        array_unshift($cards, ['key' => 'hotels', 'wide' => true, 'url' => route('hotels.index'),
+            'img' => \App\Models\PageBanner::urls('hotels', null, 'activities')['desktop'],
+            'icon' => '<path d="M3 19V6M3 16h18v3M21 16v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="11.5" r="1.8"/>']);
+    }
+    $shifted = ['experiences', 'stories']; // sağ sütun bilgisayarda biraz aşağıda durur
 @endphp
 
 <section class="relative overflow-hidden bg-slate-50 py-16 md:py-24">
@@ -49,6 +56,11 @@
                 <a href="{{ \App\Support\PageSections::activitiesLink() }}" class="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-slate-900 ring-1 ring-slate-200 transition hover:ring-slate-400 active:scale-[0.98]">
                     {{ __('tripspoiler-intro.discover_activities') }}
                 </a>
+                @if (\App\Support\TravelLinks::available('hotel'))
+                    <a href="{{ route('hotels.index') }}" class="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-slate-900 ring-1 ring-slate-200 transition hover:ring-slate-400 active:scale-[0.98]">
+                        {{ __('tripspoiler-intro.discover_hotels') }}
+                    </a>
+                @endif
             </div>
         </div>
 
@@ -60,7 +72,8 @@
                     'group relative isolate flex min-h-[11rem] flex-col overflow-hidden rounded-3xl p-5 transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 sm:min-h-[13rem] sm:p-6',
                     'bg-slate-900 text-white shadow-[0_24px_50px_-28px_rgba(2,6,23,0.6)]' => $dark,
                     'bg-white text-slate-900 ring-1 ring-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_14px_36px_-24px_rgba(15,23,42,0.3)] hover:ring-[#C62E2E]/30' => !$dark,
-                    'lg:translate-y-6 lg:hover:translate-y-4' => $loop->odd === false,
+                    'lg:translate-y-6 lg:hover:translate-y-4' => in_array($card['key'], $shifted, true),
+                    'col-span-2' => $card['wide'] ?? false,
                 ])>
                     @if ($dark)
                         <img src="{{ $card['img'] }}" alt="" loading="lazy" decoding="async" class="absolute inset-0 -z-10 h-full w-full object-cover {{ $imgOpacity }} transition duration-700 group-hover:scale-105">
@@ -73,7 +86,7 @@
                     </span>
                     <span class="mt-auto pt-6">
                         <span @class(['block text-xs font-bold uppercase tracking-[0.14em]', 'text-white/70' => $dark, 'text-[#C62E2E]' => !$dark])>
-                            {{ __('tripspoiler-intro.count_' . $card['key'], ['count' => $counts[$card['key']]]) }}
+                            {{ __('tripspoiler-intro.count_' . ($card['key'] === 'hotels' ? 'cities' : $card['key']), ['count' => $counts[$card['key'] === 'hotels' ? 'cities' : $card['key']]]) }}
                         </span>
                         <span class="mt-1 flex items-center justify-between gap-2 text-lg font-extrabold tracking-tight sm:text-xl">
                             {{ __('tripspoiler-intro.' . $card['key']) }}

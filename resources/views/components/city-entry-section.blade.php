@@ -61,6 +61,11 @@
                             <a href="{{ \App\Support\PageSections::activitiesLink($focusCity) }}" class="inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-white ring-1 ring-white/40 transition hover:bg-white/10">
                                 {{ __('city-entry-section.secondary') }}
                             </a>
+                            @if (\App\Support\TravelLinks::available('hotel') && !request()->routeIs('hotels.*'))
+                                <a href="{{ \App\Support\TravelLinks::page('hotel', $focusCity) ?? route('hotels.index') }}" class="inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-white ring-1 ring-white/40 transition hover:bg-white/10">
+                                    {{ __('hotels.see') }}
+                                </a>
+                            @endif
                         </div>
                     </div>
 

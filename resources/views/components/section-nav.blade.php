@@ -50,8 +50,8 @@
             $items[] = [$key, $guide->topic->name, \App\Support\FeatureIcons::svg($guide->topic->icon, 'size-[22px]')];
             continue;
         }
-        if ($key === 'hotels') { // ana sayfadaki "şehir şehir oteller"; yazısı lang/…/travel.php
-            $items[] = [$key, __('travel.hotel.section'), null];
+        if ($key === 'hotels') {
+            $items[] = [$key, __('hotels.nav'), null];
         } elseif (in_array($key, $iconKeys, true)) {
             $items[] = [$key, __('section-nav.' . $key), null];
         }

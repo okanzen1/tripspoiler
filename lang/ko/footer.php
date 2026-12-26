@@ -2,7 +2,7 @@
 
 return [
 
-    'tagline' => '독립 여행 가이드, 솔직한 비교, 꼭 가볼 곳의 티켓.',
+    'tagline' => '독립 여행 가이드, 솔직한 비교, 꼭 가볼 곳의 티켓, 도시별 호텔.',
     'explore' => '둘러보기',
     'company' => 'TripSpoiler',
     'home' => '홈',

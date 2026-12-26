@@ -498,7 +498,9 @@ class TravelLinksTest extends TestCase
         foreach (['/en/hotels', '/en/hotels/city/rome'] as $path) {
             Cache::store('file')->flush();
             $html = $this->page($path);
-            foreach (['<title>Sleep well in Rome</title>', 'content="Panel text about Rome."', 'Panel eyebrow', 'Rest in <span class="text-[#FF6B6E]">Rome</span>', 'Panel hero for Rome',
+            // ":city"li panel başlığı şehir sayfalarınındır; /hotels genel başlığını taşır
+            $seo = $path === '/en/hotels' ? ['<title>' . __('hotels.meta_title'), 'content="' . e(__('hotels.meta_description')) . '"'] : ['<title>Sleep well in Rome</title>', 'content="Panel text about Rome."'];
+            foreach ([...$seo, 'Panel eyebrow', 'Rest in <span class="text-[#FF6B6E]">Rome</span>', 'Panel hero for Rome',
                 'hero/hot-md.webp', 'hero/hot-m.webp', 'object-position: 64%', 'from-slate-950/60'] as $text) {
                 $this->assertStringContainsString($text, $html, $path);
             }
@@ -712,7 +714,7 @@ class TravelLinksTest extends TestCase
         $link = 'href="' . route('hotels.city', ['city' => 'rome']) . '"';
         $box = e(__('hotels.box_title', ['city' => 'Rome']));
         $expected = [ // [bağlantı sayısı, kutu var mı]
-            '/en/cities/rome' => [2, false],                   // hero düğmesi + Oteller alanı
+            '/en/cities/rome' => [3, false],                   // hero düğmesi + Oteller alanı + "yakında" kutusu
             '/en/blog/where-to-stay-in-rome' => [3, true],     // kutu + Oteller alanı + "Keşfetmeye devam"
             '/en/blog/rome-food-guide' => [2, false],          // Oteller alanı + "Keşfetmeye devam"
             '/en/attractions/colosseum' => [2, false],         // biletlerin altı + şehrin sayfaları
@@ -777,6 +779,58 @@ class TravelLinksTest extends TestCase
             $this->assertStringNotContainsString('Hotels in Rome', $html, $path);
             $this->assertStringNotContainsString('stay22.com', $html, $path);
         }
+    }
+
+    /** Şehir seçmemiş ziyaretçi: Türkçede İstanbul, diğer dillerde Paris; görünür değilse en kalabalık şehir. Seçim hatırlanır, varsayılan hatırlanmaz */
+    public function test_default_city_and_city_list_of_the_hotels_page(): void
+    {
+        $this->preparePage();
+        $controller = \App\Http\Controllers\HotelController::class;
+        $this->assertSame('Rome', $controller::defaultCity()->getRawOriginal('name')); // ikisi de yok: en kalabalık
+        DB::table('cities')->insert([['id' => 8, 'country_id' => 1, 'name' => 'Paris', 'slug' => 'paris', 'population' => 1, 'active' => true], ['id' => 9, 'country_id' => 1, 'name' => 'Istanbul', 'slug' => 'istanbul', 'population' => 1, 'active' => true]]);
+        foreach (['en' => 'paris', 'ar' => 'paris', 'tr' => 'istanbul'] as $locale => $slug) {
+            app()->setLocale($locale);
+            $this->assertSame($slug, $controller::defaultCity()->slug, $locale);
+        }
+        app()->setLocale('en');
+
+        $html = $this->page('/en/hotels');
+        $this->assertStringContainsString('<span class="text-[#FF6B6E]">Paris</span>', $html);
+        $this->assertNull(session('selected_city_id'));
+        // bütün şehirler gerçek bağlantı; şehir sayfasında bu kutu yok
+        $box = fn (string $html) => preg_match('~<nav aria-label="' . __('travel.hotel.section') . '".*?</nav>~s', $html, $m) ? $m[0] : '';
+        foreach (['rome', 'la-spezia', 'paris', 'istanbul'] as $slug) {
+            $this->assertStringContainsString('href="' . route('hotels.city', ['city' => $slug]) . '"', $box($html));
+        }
+        $city = $this->page('/en/hotels/city/rome');
+        $this->assertSame('', $box($city));
+        $this->assertSame(5, session('selected_city_id'));
+        $this->assertStringContainsString('<span class="text-[#FF6B6E]">Rome</span>', $this->page('/en/hotels')); // son bakılan şehir
+    }
+
+    /** Firma kartları hiçbir isteğe bağlı değildir; Stay22 anahtarı yoksa liste hiç sorulmaz */
+    public function test_cards_and_how_it_works_never_wait_for_the_live_list(): void
+    {
+        $this->preparePage();
+        $html = $this->page('/en/hotels/city/rome');
+        $this->assertStringContainsString('stay22.com/', $html);
+        $this->assertStringContainsString(__('hotels.how_1'), $html);
+        foreach (['x-init="load()"', 'acts-skeleton', __('hotels.search'), '<div x-show="!loading"', '<div x-show="!failed" class="mt-12'] as $absent) {
+            $this->assertStringNotContainsString($absent, $html);
+        }
+        DB::table('partners')->where('slug', 'stay22')->update(['hotel_key' => \Illuminate\Support\Facades\Crypt::encryptString('anahtar')]);
+        \Illuminate\Support\Facades\Cache::store('file')->flush();
+        $this->assertStringContainsString('x-init="load()"', $this->page('/en/hotels/city/rome'));
+    }
+
+    public function test_places_that_name_activities_name_hotels_too(): void
+    {
+        $error = fn () => preg_match('~<div class="mt-12 border-t.*~s', view('errors.error', ['code' => 404])->render(), $m) ? $m[0] : '';
+        $this->preparePage();
+        $this->assertStringContainsString('href="' . route('hotels.index') . '"', $error());
+        DB::table('settings')->where('key', 'travel_hotel_active')->update(['value' => '0']);
+        \Illuminate\Support\Once::flush();
+        $this->assertStringNotContainsString('/hotels"', $error());
     }
 
     public function test_hotels_section_prints_nothing_for_a_hidden_city(): void
@@ -862,5 +916,18 @@ class TravelLinksTest extends TestCase
 
         DB::table('settings')->where('key', 'travel_hotel_active')->update(['value' => '0']);
         $this->assertStringNotContainsString('/hotels', $mail(['stay']));
+    }
+
+    public function test_the_home_intro_has_a_hotels_card_and_button_in_every_language(): void
+    {
+        $this->preparePage();
+        foreach (array_keys(config('laravellocalization.supportedLocales')) as $locale) {
+            foreach (['hotels', 'hotels_desc', 'discover_hotels'] as $key) {
+                $this->assertTrue(\Illuminate\Support\Facades\Lang::hasForLocale('tripspoiler-intro.' . $key, $locale), "$locale: $key");
+            }
+        }
+        $html = view('components.tripspoiler-intro', ['counts' => ['cities' => 3, 'experiences' => 2, 'passes' => 1, 'stories' => 4]])->render();
+        $this->assertStringContainsString(__('tripspoiler-intro.hotels_desc'), $html);
+        $this->assertStringContainsString(__('tripspoiler-intro.discover_hotels'), $html);
     }
 }

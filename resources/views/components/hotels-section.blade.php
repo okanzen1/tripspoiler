@@ -1,8 +1,9 @@
 {{--
     Oteller alanı (panel: Sayfalar › sayfa › Bölümler): başlık, şehrin otel siteleri ve otel sayfamızın bağlantısı.
     Şehri olmayan sayfada ana sayfadaki "şehir şehir oteller". Oteller panelden kapalıysa ya da şehir gizliyse görünmez.
+    all: "tümünü gör" adresi (ana sayfada /hotels); verilmezse şehrin otel sayfası.
 --}}
-@props(['city' => null, 'color' => 'bg-white'])
+@props(['city' => null, 'color' => 'bg-white', 'all' => null])
 @if (!$city)
     <x-travel-cities :color="$color" />
 @elseif (($url = \App\Support\TravelLinks::page('hotel', $city)) && ($cards = \App\Support\TravelLinks::hotelCards($city)))
@@ -14,12 +15,13 @@
                     <h2 class="mt-3 text-3xl font-extrabold leading-[1.08] tracking-[-0.025em] text-slate-900 sm:text-4xl">{{ __('hotels.title_city', ['city' => $city->name]) }}</h2>
                     <p class="mt-3 max-w-2xl text-base text-slate-600 md:text-lg">{{ __('hotels.firms_lead', ['city' => $city->name]) }}</p>
                 </div>
-                <a href="{{ $url }}" class="group inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-slate-900">
+                <a href="{{ $all ?? $url }}" class="group inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-slate-900">
                     <span class="border-b border-slate-300 pb-0.5 transition group-hover:border-slate-900">{{ __('travel.hotel.see_all') }}</span>
                     <span aria-hidden="true" class="transition-transform group-hover:translate-x-1 rtl:rotate-180">→</span>
                 </a>
             </div>
             <x-hotel-firms :cards="$cards" :city="$city" class="mt-8" />
+            <x-partner-note class="mt-6" />
         </div>
     </section>
 @endif

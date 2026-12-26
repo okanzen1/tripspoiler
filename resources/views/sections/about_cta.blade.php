@@ -15,7 +15,13 @@
                         {{ __('about-page.cta_activities') }}
                         <svg class="size-4 transition group-hover:translate-x-0.5 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                     </a>
-                    <a href="{{ route('contact') }}" class="group inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full bg-white/10 px-5 py-3 text-sm font-bold text-white ring-1 ring-white/20 transition hover:bg-white hover:text-slate-900">
+                    @if ($hotelsOpen = \App\Support\TravelLinks::available('hotel'))
+                        <a href="{{ route('hotels.index') }}" class="group inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-bold text-slate-900 transition hover:bg-slate-100">
+                            {{ __('hotels.see') }}
+                            <svg class="size-4 transition group-hover:translate-x-0.5 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                        </a>
+                    @endif
+                    <a href="{{ route('contact') }}" class="{{ $hotelsOpen ? 'sm:col-span-2 ' : '' }}group inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full bg-white/10 px-5 py-3 text-sm font-bold text-white ring-1 ring-white/20 transition hover:bg-white hover:text-slate-900">
                         {{ __('about-page.cta_contact') }}
                         <svg class="size-4 transition group-hover:translate-x-0.5 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                     </a>

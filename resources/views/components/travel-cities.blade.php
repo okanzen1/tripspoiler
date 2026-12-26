@@ -1,5 +1,5 @@
 {{--
-    Ana sayfa "şehir şehir oteller": popüler aktivitelerle aynı bölüm ve kart (resources/css/app.css .ac-…). Kartlar bizim şehir
+    Şehri olmayan sayfalarda (blog listesi, yorumlar… components/hotels-section) "şehir şehir oteller": popüler aktivitelerle aynı bölüm ve kart (resources/css/app.css .ac-…). Kartlar bizim şehir
     sayfalarımıza gider; ortağa istek atılmaz. Yalnızca kendi resmi olan şehirler (App\Support\CityImages); panelden kapalıysa yok. Sıra: en çok ürünümüz olan şehir başta.
     type: App\Support\TravelLinks türü (yazılar lang/…/travel.php).
 --}}
