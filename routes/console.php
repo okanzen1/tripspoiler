@@ -24,6 +24,12 @@ Illuminate\Support\Facades\Schedule::command('media:link')->hourlyAt(52)->withou
 Illuminate\Support\Facades\Schedule::command('page-cache:warm --max-time=60 --limit=40')->cron('5,35 * * * *')->withoutOverlapping(15)->runInBackground()
     ->skip(fn () => App\Support\ServerLoad::busy('page-cache:warm'));
 
+// Ziyaretçiye eski verilip o an yenilenemeyen sayfalar (başka sayfa yenileniyordu / sunucu yoğundu) yarım saat beklemesin:
+// dakikada bir, yalnızca bekleyen varsa, en fazla 25 sn / 6 sayfa; robotların açtıkları girmez, sunucu yoğunken çalışmaz.
+// Yukarıdaki yarım saatlik işle aynı dakikalara düşmez
+Illuminate\Support\Facades\Schedule::command('page-cache:warm --queue --max-time=25 --limit=6')->cron('0-4,7-34,37-59 * * * *')->withoutOverlapping(5)->runInBackground()
+    ->when(fn () => App\Http\Middleware\PageCache::hasQueue() && !App\Support\ServerLoad::high());
+
 // Site haritaları hazır dosyadan verilir (App\Support\SitemapFiles): saatte bir sırayla yeniden yazılır, Google hiçbir
 // zaman haritanın hazırlanmasını beklemez (eskiden önbellek dolunca tr-blog 30 sn'de açılmıyordu). page-cache:warm ve
 // panelin site:cache-refresh'iyle aynı dakikaya düşmesin diye :37

@@ -416,4 +416,90 @@ class PageCacheTest extends TestCase
             if ($old[2] !== false) { putenv('SERVER_LOAD_LIMIT=' . $old[2]); }
         }
     }
+
+    /** Tarayıcıyla gelen ziyaretçi (testin varsayılan kimliği robot sayılabilir) */
+    private const BROWSER = ['User-Agent' => 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36'];
+
+    public function test_page_that_could_not_be_refreshed_is_queued_and_bots_wait_in_their_own_queue(): void
+    {
+        $store = Cache::store('file');
+        $this->get('/en/pc-test');
+        $this->get('/tr/pc-test');
+        $this->bumpVersion();
+
+        $lock = $store->lock('page-cache:refresh', 60);
+        $this->assertTrue($lock->get());
+        $this->get('/en/pc-test', self::BROWSER)->assertHeader('X-Page-Cache', 'stale')->assertHeader('X-Page-Cache-Refresh', 'queued-lock');
+        $this->get('/tr/pc-test', ['User-Agent' => 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)'])
+            ->assertHeader('X-Page-Cache-Refresh', 'queued-lock');
+        $lock->release();
+
+        $this->assertSame(['/en/pc-test'], array_keys($store->get(PageCache::QUEUE)));
+        $this->assertSame(['/tr/pc-test'], array_keys($store->get(PageCache::BOT_QUEUE)));
+
+        $this->get('/en/pc-test', self::BROWSER)->assertHeader('X-Page-Cache-Refresh', 'now');
+        $this->get('/en/pc-test', self::BROWSER)->assertHeader('X-Page-Cache', 'hit')->assertHeaderMissing('X-Page-Cache-Refresh');
+    }
+
+    public function test_queue_run_renders_only_latest_visited_pages_and_keeps_order_of_the_rest(): void
+    {
+        config(['app.url' => 'https://example.test', 'app.load_limit' => 6]);
+        Http::fake(fn () => Http::response('<html></html>', 200, ['X-Page-Cache' => 'miss']));
+        $store = Cache::store('file');
+        PageCache::requeue(['/en/blog/a' => 100, '/en/blog/d' => 400, '/en/blog/b' => 200, '/en/blog/c' => 300]);
+        PageCache::enqueue('/en/blog/bot', bot: true);
+        $requested = fn () => collect(Http::recorded())->map(fn ($pair) => parse_url($pair[0]->url(), PHP_URL_PATH))->all();
+        $run = fn () => $this->artisan('page-cache:warm', ['--queue' => true, '--pause' => 0, '--limit' => 2])->assertSuccessful();
+
+        try {
+            \App\Support\ServerLoad::$fake = 9.0; // yoğunken hiçbir şey hazırlanmaz, sıra kaybolmaz
+            $run();
+            $this->assertSame([], $requested());
+            $this->assertCount(4, $store->get(PageCache::QUEUE));
+
+            \App\Support\ServerLoad::$fake = 1.0;
+            $run();
+            $this->assertSame(['/en/blog/d', '/en/blog/c'], $requested()); // ana sayfalar, robotunki, site haritası yok
+            $this->assertSame(['/en/blog/a' => 100, '/en/blog/b' => 200], $store->get(PageCache::QUEUE));
+
+            PageCache::enqueue('/en/blog/new'); // sonradan açılan, bekleyenlerin önünde
+            $run();
+            $this->assertSame(['/en/blog/new', '/en/blog/b'], array_slice($requested(), 2));
+            $run();
+            $this->assertFalse(PageCache::hasQueue());
+            $this->assertSame(['/en/blog/bot'], array_keys($store->get(PageCache::BOT_QUEUE)));
+        } finally {
+            \App\Support\ServerLoad::$fake = null;
+        }
+    }
+
+    public function test_queue_run_is_scheduled_only_when_pages_wait_and_server_is_calm(): void
+    {
+        $event = collect(app(\Illuminate\Console\Scheduling\Schedule::class)->events())
+            ->first(fn ($e) => str_contains((string) $e->command, 'page-cache:warm --queue'));
+        $this->assertStringContainsString('--max-time=25 --limit=6', (string) $event->command);
+        config(['app.load_limit' => 6]);
+        try {
+            \App\Support\ServerLoad::$fake = 1.0;
+            $this->assertFalse($event->filtersPass($this->app)); // bekleyen yok
+            PageCache::enqueue('/en/blog/a');
+            $this->assertTrue($event->filtersPass($this->app));
+            \App\Support\ServerLoad::$fake = 9.0;
+            $this->assertFalse($event->filtersPass($this->app));
+        } finally {
+            \App\Support\ServerLoad::$fake = null;
+        }
+    }
+
+    public function test_warm_command_includes_visited_hotel_pages(): void
+    {
+        $this->warmTables();
+        config(['app.url' => 'https://example.test']);
+        \Illuminate\Support\Facades\DB::table('visits')->insert(['path' => '/tr/hotels/city/paris', 'created_at' => now()]);
+        Http::fake(fn () => Http::response('<html></html>', 200, ['X-Page-Cache' => 'miss']));
+
+        $this->artisan('page-cache:warm', ['--pause' => 0])->assertSuccessful();
+
+        Http::assertSent(fn ($request) => str_ends_with($request->url(), '/tr/hotels/city/paris'));
+    }
 }

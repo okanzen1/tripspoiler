@@ -26,6 +26,8 @@ use Throwable;
  * istenir (paylaşımlı sunucu aynı anda birkaç ağır istekte çöktü, 2026-12-24); süre sınırı dolunca kalan bir sonraki
  * çalışmaya kalır. Sunucu arka arkaya hata verirse çalışma durur.
  * Zamanlayıcı: 30 dk'da bir, en fazla 60 sn / 40 sayfa; sunucu yoğunsa atlanır (routes/console.php, 2026-12-25).
+ * --queue: yalnızca 1. adım, robotların açtıkları hariç; dakikada bir, sıra boş değilse, en fazla 6 sayfa (2026-12-26: kilit ya da
+ * yoğunluk yüzünden yenilenemeyen sayfa yarım saat eski kalıyordu).
  */
 class PageCacheWarm extends Command
 {
@@ -33,6 +35,7 @@ class PageCacheWarm extends Command
         {--max-time=150 : En fazla kaç saniye çalışsın}
         {--limit=0 : En fazla kaç sayfa hazırlansın (0 = sınırsız; zamanlayıcı 40)}
         {--pause=1500 : Hazırlanan sayfadan sonra kaç milisaniye beklensin}
+        {--queue : Yalnızca ziyaretçinin açtığı, yenilenmeyi bekleyen sayfalar (zamanlayıcı, dakikada bir)}
         {--dry-run : İstek atmadan sırayı göster}';
 
     protected $description = 'Önemli sayfaların hazır HTML\'ini (sayfa önbelleği) sırayla, sunucuyu yormadan tazeler';
@@ -52,27 +55,34 @@ class PageCacheWarm extends Command
         // Önbellek anahtarı canlıdaki gerçek adresle (şema + alan adı) kurulur; PageCache son gördüğünü yazar
         $keyBase = rtrim((string) (rescue(fn () => Cache::store('file')->get(PageCache::BASE), null, false) ?: $base), '/');
 
-        $queue = $dry ? [] : (array) rescue(fn () => Cache::store('file')->pull(PageCache::QUEUE, []), [], false);
+        $queueOnly = (bool) $this->option('queue');
+        // Fazlası alınır: sıradakilerin bir kısmı bu arada tazelenmiş olabilir. İşlenmeyenler aynı zamanla sıraya döner
+        $take = $limit ? $limit * 5 : 600;
+        $queue = $dry ? [] : PageCache::takeQueue($take);
+        $botQueue = $dry || $queueOnly ? [] : PageCache::takeQueue($take, bot: true);
         $skip = (array) rescue(fn () => Cache::store('file')->get(self::SKIP, []), [], false);
 
-        $plan = collect(array_keys($queue))->reverse()->map(fn ($p) => [$p, 'queue'])
-            ->concat($this->homes()->map(fn ($p) => [$p, 'home']));
-        $important = $this->important()->reject(fn ($p) => isset($skip[$p]));
-        $states = $important->mapWithKeys(fn ($p) => [$p => PageCache::state($keyBase . $p)]);
-        $plan = $plan
-            ->concat($important->filter(fn ($p) => $states[$p] === 'missing')->map(fn ($p) => [$p, 'missing']))
-            ->concat($important->filter(fn ($p) => $states[$p] === 'stale')->map(fn ($p) => [$p, 'stale']))
-            ->unique(fn ($item) => $item[0])->values();
+        $plan = collect(array_keys($queue))->map(fn ($p) => [$p, 'queue'])
+            ->concat(collect(array_keys($botQueue))->map(fn ($p) => [$p, 'bots']));
+        if (!$queueOnly) {
+            $important = $this->important()->reject(fn ($p) => isset($skip[$p]));
+            $states = $important->mapWithKeys(fn ($p) => [$p => PageCache::state($keyBase . $p)]);
+            $plan = $plan->concat($this->homes()->map(fn ($p) => [$p, 'home']))
+                ->concat($important->filter(fn ($p) => $states[$p] === 'missing')->map(fn ($p) => [$p, 'missing']))
+                ->concat($important->filter(fn ($p) => $states[$p] === 'stale')->map(fn ($p) => [$p, 'stale']));
+        }
+        $plan = $plan->unique(fn ($item) => $item[0])->values();
 
         $done = ['rendered' => 0, 'fresh' => 0, 'failed' => 0];
         $failures = 0;
-        $left = [];
+        $left = ['queue' => [], 'bots' => []];
         foreach ($plan as $i => [$path, $why]) {
-            if (microtime(true) > $deadline || $failures >= 3 || ($limit && $done['rendered'] >= $limit)) {
+            if (microtime(true) > $deadline || $failures >= 3 || ($limit && $done['rendered'] >= $limit)
+                || ($queueOnly && \App\Support\ServerLoad::high())) {
                 // kalanların sıradakileri bir sonraki çalışmaya
                 foreach ($plan->slice($i) as [$rest, $restWhy]) {
-                    if ($restWhy === 'queue') {
-                        $left[] = $rest;
+                    if (isset($left[$restWhy])) {
+                        $left[$restWhy][$rest] = ($restWhy === 'queue' ? $queue : $botQueue)[$rest];
                     }
                 }
                 break;
@@ -108,11 +118,10 @@ class PageCacheWarm extends Command
         }
 
         if (!$dry) {
-            foreach ($left as $path) {
-                PageCache::enqueue($path);
-            }
+            PageCache::requeue($left['queue']);
+            PageCache::requeue($left['bots'], bot: true);
             rescue(fn () => Cache::store('file')->put(self::SKIP, array_filter($skip, fn ($at) => $at > time() - 86400), 86400), null, false);
-            $done['sitemaps'] = microtime(true) < $deadline && $failures < 3 && !\App\Support\ServerLoad::high() ? $this->sitemaps($base, $deadline, $pause) : 0;
+            $done['sitemaps'] = !$queueOnly && microtime(true) < $deadline && $failures < 3 && !\App\Support\ServerLoad::high() ? $this->sitemaps($base, $deadline, $pause) : 0;
         }
 
         $this->info(sprintf('%d sayfa hazırlandı, %d zaten tazeydi, %d hata%s, %d sn.',
@@ -160,7 +169,7 @@ class PageCacheWarm extends Command
 
         // yalnızca sayfa önbelleğine giren türde adresler
         return $paths->filter(fn ($path) => is_string($path) && strlen($path) < 300
-            && preg_match('#^/[a-z]{2}/(cities|activities|attractions|blog)/[a-z0-9][a-z0-9/-]*$#', $path)
+            && preg_match('#^/[a-z]{2}/(cities|activities|attractions|blog|hotels/city)/[a-z0-9][a-z0-9/-]*$#', $path)
             && !preg_match('#^/[a-z]{2}/blog/feed$#', $path))
             ->unique()->values();
     }

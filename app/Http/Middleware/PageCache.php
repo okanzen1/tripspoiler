@@ -65,14 +65,12 @@ class PageCache
                         session([$name => $value]);
                     }
                 }
-                if ($stale) {
-                    $this->scheduleRefresh($request, $store);
-                }
+                $refresh = $stale ? $this->scheduleRefresh($request, $store) : null;
 
                 return response(str_replace(self::TOKEN, csrf_token(), $html), 200, [
                     'Content-Type' => 'text/html; charset=utf-8',
                     'X-Page-Cache' => $fresh ? 'hit' : 'stale',
-                ]);
+                ] + ($refresh ? ['X-Page-Cache-Refresh' => $refresh] : []));
             }
         }
 
@@ -169,8 +167,8 @@ class PageCache
     |--------------------------------------------------------------------------
     | Ziyaretçiye eski hazır sayfa hemen verilir; cevap gönderilip bağlantı kapandıktan sonra (litespeed_finish_request /
     | fastcgi_finish_request) aynı PHP işlemi sayfayı yeniden hazırlayıp saklar (terminate). Sunucu genelinde aynı anda
-    | tek yenileme (kilit): paylaşımlı sunucu aynı anda birkaç ağır sayfada zorlanıyor. Kilit doluysa adres sıraya yazılır,
-    | page-cache:warm (zamanlayıcı) sırayla hazırlar. Yenileme kendi boş oturumuyla çalışır: ziyaretçinin oturumuna,
+    | tek yenileme (kilit): paylaşımlı sunucu aynı anda birkaç ağır sayfada zorlanıyor. Kilit doluysa adres sıraya yazılır;
+    | ziyaretçinin açtığını page-cache:warm --queue bir dakika içinde, robotunkini yarım saatlik page-cache:warm hazırlar. Yenileme kendi boş oturumuyla çalışır: ziyaretçinin oturumuna,
     | çerezine dokunmaz; sayfa artık yoksa (404 / yönlendirme) eski kopya silinir.
     */
 
@@ -180,8 +178,11 @@ class PageCache
     /** Sunucu genelindeki tek yenileme kilidi */
     private const LOCK = 'page-cache:refresh';
 
-    /** Kilit doluyken yenilenemeyen adresler (page-cache:warm işler) */
+    /** Ziyaretçinin açtığı, o an yenilenemeyen adresler (page-cache:warm --queue dakikada bir işler) */
     public const QUEUE = 'page-cache:queue';
+
+    /** Aynısı, robotların açtıkları: acelesi yok, yalnızca yarım saatlik page-cache:warm işler */
+    public const BOT_QUEUE = 'page-cache:queue-bots';
 
     /** Canlıdaki gerçek adres başı (şema + alan adı): page-cache:warm anahtarı bununla kurar */
     public const BASE = 'page-cache:base';
@@ -222,33 +223,84 @@ class PageCache
         return true;
     }
 
-    private function scheduleRefresh(Request $request, \Illuminate\Contracts\Cache\Repository $store): void
+    /** @return string yenileme ne oldu: now (cevaptan sonra), queued-load (sunucu yoğun), queued-lock (başka sayfa yenileniyor) */
+    private function scheduleRefresh(Request $request, \Illuminate\Contracts\Cache\Repository $store): string
     {
+        $bot = \App\Support\BotTraffic::classify($request->userAgent()) !== null;
         // Sunucu yoğun (2026-12-25 işlemci acili): ziyaretçi eski sayfayı alır, yenileme page-cache:warm'a kalır
         if (\App\Support\ServerLoad::high()) {
-            self::enqueue($request->getPathInfo());
+            self::enqueue($request->getPathInfo(), $bot);
 
-            return;
+            return 'queued-load';
         }
         $lock = $store->lock(self::LOCK, 60);
         if (rescue(fn () => $lock->get(), false, false)) {
             $request->attributes->set('page_cache_refresh_lock', $lock->owner());
 
-            return;
+            return 'now';
         }
-        self::enqueue($request->getPathInfo());
+        self::enqueue($request->getPathInfo(), $bot);
+
+        return 'queued-lock';
     }
 
-    /** Yenilenemeyen adresi sıraya yaz (en fazla 300, en eskisi düşer) */
-    public static function enqueue(string $path): void
+    /** Yenilenemeyen adresi sıraya yaz */
+    public static function enqueue(string $path, bool $bot = false): void
     {
-        rescue(function () use ($path) {
+        self::requeue([$path => time()], $bot);
+    }
+
+    /**
+     * Adresleri istendikleri zamanla sıraya koyar: en son açılan en sonda durur, en fazla 300 (en eskisi düşer).
+     * İşlenemeyip geri konan adres, o arada yeni açılanların önüne geçmez.
+     *
+     * @param  array<string, int>  $entries  adres => istendiği an
+     */
+    public static function requeue(array $entries, bool $bot = false): void
+    {
+        if ($entries === []) {
+            return;
+        }
+        rescue(function () use ($entries, $bot) {
             $store = Cache::store('file');
-            $queue = (array) $store->get(self::QUEUE, []);
-            unset($queue[$path]);
-            $queue[$path] = time();
-            $store->put(self::QUEUE, array_slice($queue, -300, null, true), 86400);
+            $name = $bot ? self::BOT_QUEUE : self::QUEUE;
+            $queue = (array) $store->get($name, []);
+            foreach ($entries as $path => $at) {
+                $at = max($at, (int) ($queue[$path] ?? 0));
+                unset($queue[$path]);
+                $queue[$path] = $at;
+            }
+            asort($queue);
+            $store->put($name, array_slice($queue, -300, null, true), 86400);
         }, null, false);
+    }
+
+    /**
+     * Sıradan en son istenen adresleri alır (en yenisi önce); kalanlar sırada durur.
+     *
+     * @return array<string, int> adres => istendiği an
+     */
+    public static function takeQueue(int $limit, bool $bot = false): array
+    {
+        return (array) rescue(function () use ($limit, $bot) {
+            $store = Cache::store('file');
+            $name = $bot ? self::BOT_QUEUE : self::QUEUE;
+            $queue = (array) $store->get($name, []);
+            if ($queue === []) {
+                return [];
+            }
+            $taken = array_slice($queue, -$limit, null, true);
+            $rest = array_diff_key($queue, $taken);
+            $rest === [] ? $store->forget($name) : $store->put($name, $rest, 86400);
+
+            return array_reverse($taken, true);
+        }, [], false);
+    }
+
+    /** Ziyaretçinin açtığı, yenilenmeyi bekleyen sayfa var mı */
+    public static function hasQueue(): bool
+    {
+        return (array) rescue(fn () => Cache::store('file')->get(self::QUEUE, []), [], false) !== [];
     }
 
     /** Cevap ziyaretçiye gittikten sonra: eski verilen sayfayı yeniden hazırla */
