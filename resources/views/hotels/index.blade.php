@@ -235,30 +235,13 @@
                         <p class="font-bold text-slate-900">{{ __('activities-page.no_results_hint') }}</p>
                     </div>
 
-                    {{-- FİRMALAR: şehrin bütün otelleri, site site kart; yana kayar (hep kalır, otel listesi gelse de gelmese de) --}}
+                    {{-- FİRMALAR: şehrin bütün otelleri, site site kart; bilgisayarda 4, telefonda 2 yan yana, kalanı alt sıraya (hep kalır, otel listesi gelse de gelmese de) --}}
                     @if ($firmCards = \App\Support\TravelLinks::hotelCards($city))
-                        <div x-show="!loading" class="mt-4" x-data="{
-                                atStart: true, atEnd: true,
-                                update() { const s = this.$refs.firms; const x = Math.abs(s.scrollLeft); this.atStart = x < 8; this.atEnd = x + s.clientWidth >= s.scrollWidth - 8 },
-                                go(dir) { const s = this.$refs.firms; const rtl = getComputedStyle(s).direction === 'rtl';
-                                    s.scrollBy({ left: (s.querySelector('li').offsetWidth + 16) * 2 * dir * (rtl ? -1 : 1), behavior: 'smooth' }) },
-                            }" x-init="new ResizeObserver(() => update()).observe($refs.firms)">
-                            <div class="flex items-end justify-between gap-5">
-                                <div class="min-w-0">
-                                    <h2 class="text-2xl font-extrabold leading-[1.08] tracking-[-0.025em] text-slate-900 sm:text-4xl">{{ __('hotels.title_city', ['city' => $city->name]) }}</h2>
-                                </div>
-                                <div class="hidden shrink-0 gap-2 md:flex" x-show="!(atStart && atEnd)">
-                                    @foreach ([-1 => ['prev', 'M15 18l-6-6 6-6'], 1 => ['next', 'M9 6l6 6-6 6']] as $dir => [$label, $path])
-                                        <button type="button" @click="go({{ $dir }})" :disabled="{{ $dir < 0 ? 'atStart' : 'atEnd' }}" aria-label="{{ __('most-popular-activities.' . $label) }}"
-                                            class="grid size-11 place-items-center rounded-full bg-white text-slate-900 shadow-sm ring-1 ring-slate-200 transition hover:bg-slate-900 hover:text-white hover:ring-slate-900 disabled:pointer-events-none disabled:opacity-35">
-                                            <svg class="size-4 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $path }}" /></svg>
-                                        </button>
-                                    @endforeach
-                                </div>
-                            </div>
-                            <ul x-ref="firms" @scroll.debounce.50ms="update()" class="-mx-2 flex snap-x snap-mandatory scroll-px-2 gap-3 overflow-x-auto mt-4 px-2 pb-8 pt-3 [scrollbar-width:none] sm:gap-4 [&::-webkit-scrollbar]:hidden">
+                        <div x-show="!loading" class="mt-4">
+                            <h2 class="text-2xl font-extrabold leading-[1.08] tracking-[-0.025em] text-slate-900 sm:text-4xl">{{ __('hotels.title_city', ['city' => $city->name]) }}</h2>
+                            <ul class="mt-6 grid grid-cols-2 gap-3 pb-8 sm:gap-4 lg:grid-cols-4">
                         @foreach ($firmCards as $card)
-                            <li class="w-[9.75rem] shrink-0 snap-start sm:w-56 lg:w-[calc((100%-3rem)/4)]">
+                            <li>
                                 <a href="{{ $card['url'] }}" target="_blank" rel="nofollow sponsored noopener"
                                     class="group relative isolate flex h-full min-h-[12.5rem] flex-col overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-[#1f2a4d] to-[#C62E2E] p-3.5 text-white shadow-[0_18px_40px_-22px_rgba(198,46,46,0.8)] ring-1 ring-white/10 transition duration-500 hover:-translate-y-1 sm:min-h-[16rem] sm:p-5">
                                     @if ($card['image'])
