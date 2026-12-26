@@ -72,7 +72,7 @@ class SearchController extends Controller
         return is_string($query) ? $query : '';
     }
 
-    /** Otel sonuçları önde, ardından her zamanki sonuçlar (sıraları değişmeden) */
+    /** Otel aramasında otel sonuçları önde; yalnızca şehir adı yazılınca otel sayfası şehrin altında. Diğer sonuçların sırası değişmez */
     private static function find(string $query, int $limit = 200): array
     {
         $found = SearchIndex::engine()->search($query, $limit);
@@ -80,6 +80,10 @@ class SearchController extends Controller
         if ($travel !== []) {
             // aranan sayfa bulundu: "bütün kelimeleri içeren sonuç yok" ve yazım düzeltmesi notu yanıltır
             $found = ['results' => [...$travel, ...$found['results']], 'corrected' => null, 'partial' => false];
+        } elseif ($pages = TravelSearch::forCityName($query)) {
+            // yalnızca şehir adı: şehrin hemen altında oteli
+            $at = array_search('city', array_column($found['results'], 'type'), true);
+            array_splice($found['results'], $at === false ? min(1, count($found['results'])) : $at + 1, 0, $pages);
         }
 
         return $found;

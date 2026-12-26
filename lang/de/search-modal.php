@@ -1,8 +1,8 @@
 <?php
 
 return array (
-  'placeholder_bar' => 'Suche nach Städten, Ländern oder Aktivitäten',
-  'placeholder_input' => 'Suche nach Städten, Aktivitäten oder Geschichten...',
+  'placeholder_bar' => 'Städte, Hotels, Aktivitäten oder Reiseführer suchen',
+  'placeholder_input' => 'Städte, Hotels, Museen oder Touren suchen…',
   'searching' => 'Ich suche...',
   'no_results' => 'Keine Ergebnisse gefunden',
   'min_chars' => 'Mindestens 3 Zeichen eingeben',

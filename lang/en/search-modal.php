@@ -2,9 +2,9 @@
 
 return [
 
-    'placeholder_bar' => 'Search cities, countries or activities',
+    'placeholder_bar' => 'Search cities, hotels, activities or guides',
 
-    'placeholder_input' => 'Search cities, activities or stories...',
+    'placeholder_input' => 'Search cities, hotels, museums or tours…',
 
     'searching' => 'Searching...',
 

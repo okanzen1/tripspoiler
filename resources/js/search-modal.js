@@ -1,6 +1,6 @@
 /**
  * Arama penceresinin içi (components/search-modal). Eskiden arama kutusu olan sayfaya (anasayfa, hata sayfası) ~7 KB yazılıyordu.
- * Sabit ve dilden bağımsız: yazılar "t", öneriler (şehirler, popüler deneyimler) "sug" listesinden okunur (globalSearch, components.js).
+ * Sabit ve dilden bağımsız: yazılar "t", öneriler (şehirler, oteller, popüler deneyimler) "sug" listesinden okunur (globalSearch, components.js).
  * Pencere kökü Blade'de kalır, bu şablon onun içine x-html ile kurulur. Sınıflar eski Blade şablonuyla birebir aynı.
  */
 window.tsSearchModal = `
@@ -106,6 +106,23 @@ window.tsSearchModal = `
                                     <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
                                 </button>
                             </template>
+                        </div>
+                    </div>
+                </template>
+                <template x-if="sug.hotels && sug.hotels.length">
+                    <div>
+                        <p class="px-2 pb-2 pt-1 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400" x-text="t.hotels"></p>
+                        <div class="flex flex-wrap gap-2 px-2">
+                            <template x-for="h in sug.hotels" :key="h[1]">
+                                <a :href="h[1]" class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-3.5 py-1.5 text-sm font-medium text-slate-700 transition hover:border-[#C62E2E] hover:text-[#C62E2E]">
+                                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19V6M3 16h18v3M21 16v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="11.5" r="2"/></svg>
+                                    <span x-text="h[0]"></span>
+                                </a>
+                            </template>
+                            <a :href="sug.hotelsUrl" class="inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-3.5 py-1.5 text-sm font-semibold text-white transition hover:bg-[#C62E2E]">
+                                <span x-text="t.allHotels"></span>
+                                <svg class="h-3.5 w-3.5 rtl:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                            </a>
                         </div>
                     </div>
                 </template>

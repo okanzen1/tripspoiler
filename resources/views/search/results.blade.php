@@ -107,6 +107,9 @@
                     <p class="mt-2 text-sm text-slate-500">{{ __('search-modal.empty_hint') }}</p>
                     <div class="mt-6 flex flex-wrap justify-center gap-3">
                         <a href="{{ route('activities.index') }}" class="rounded-full bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#C62E2E]">{{ __('search-modal.group_activities') }}</a>
+                        @if (\App\Support\TravelLinks::available('hotel'))
+                            <a href="{{ route('hotels.index') }}" class="rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-slate-900 ring-1 ring-slate-200 hover:ring-slate-400">{{ __('hotels.nav') }}</a>
+                        @endif
                         <a href="{{ route('blog.index') }}" class="rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-slate-900 ring-1 ring-slate-200 hover:ring-slate-400">{{ __('search-modal.group_guides') }}</a>
                     </div>
                 </div>

@@ -192,7 +192,8 @@ window.globalSearch = (config) => {
         // Sonuçlar tür sırasına göre gruplanır; klavye için her satıra sıra numarası verilir
         groups() {
             let index = 0
-            return ['hotel', 'city', 'attraction', 'activity', 'blog']
+            // otel aranınca oteller başta; yalnızca şehir adı yazılınca önce şehir, hemen altında oteli
+            return [...(this.results[0]?.type === 'hotel' ? ['hotel', 'city'] : ['city', 'hotel']), 'attraction', 'activity', 'blog']
                 .map(type => ({ type, items: this.results.filter(r => r.type === type) }))
                 .filter(group => group.items.length)
                 .map(group => ({ ...group, items: group.items.map(item => ({ ...item, index: index++ })) }))

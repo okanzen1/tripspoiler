@@ -78,11 +78,35 @@ class TravelSearch
                 continue;
             }
             foreach (array_slice(self::cities($place), 0, $limit) as $city) {
-                $found[] = ['type' => $type, 'title' => __($label['city'], ['city' => $city['title']]), 'url' => [$label['route'] . '.city', $city['url'][1]]] + $city;
+                $found[] = self::cityPage($type, $city);
             }
         }
 
         return $found;
+    }
+
+    /** Yalnızca şehir adı yazılınca ("roma") o şehrin sayfaları; birden çok şehir ya da ülke adıysa boş */
+    public static function forCityName(string $query): array
+    {
+        $found = [];
+        foreach (array_keys(self::LABELS) as $type) {
+            if (self::place($type, $query) !== null || !TravelLinks::available($type)) {
+                continue;
+            }
+            $cities = self::cities(trim(SearchEngine::flat(mb_substr($query, 0, 120))));
+            if (count($cities) === 1) {
+                $found[] = self::cityPage($type, $cities[0]);
+            }
+        }
+
+        return $found;
+    }
+
+    private static function cityPage(string $type, array $city): array
+    {
+        $label = self::LABELS[$type];
+
+        return ['type' => $type, 'title' => __($label['city'], ['city' => $city['title']]), 'url' => [$label['route'] . '.city', $city['url'][1]]] + $city;
     }
 
     /** Aramadan tür kelimeleri çıkınca kalan yer adı; aramada tür kelimesi yoksa null, yalnızca tür yazıldıysa "" */

@@ -1,8 +1,8 @@
 <?php
 
 return array (
-  'placeholder_bar' => 'Şehir, aktivite ya da rehber arayın',
-  'placeholder_input' => 'Nereye gitmek istersiniz? Şehir, müze, tur…',
+  'placeholder_bar' => 'Şehir, otel, aktivite ya da rehber arayın',
+  'placeholder_input' => 'Şehir, otel, müze ya da tur arayın…',
   'searching' => 'Aranıyor…',
   'no_results' => 'Sonuç bulunamadı',
   'min_chars' => 'Aramak için en az 3 harf yazın.',

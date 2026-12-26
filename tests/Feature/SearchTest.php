@@ -157,13 +157,47 @@ class SearchTest extends TestCase
 
     public function test_other_searches_do_not_change(): void
     {
-        $queries = ['rome', 'paris', 'colosseum', 'invalides', 'hotel des invalides', 'hotel hiddenville', 'hotel xqzw', 'italy'];
+        $queries = ['colosseum', 'invalides', 'hotel des invalides', 'hotel hiddenville', 'hotel xqzw', 'italy'];
         $before = array_map(fn ($query) => $this->ask($query), $queries);
         $this->assertSame([], $this->hotels('roma otel')); // otel kapalı
         $this->openHotels();
         $this->assertSame($before, array_map(fn ($query) => $this->ask($query), $queries));
-        $this->assertSame(['city', 'activity'], array_column($before[0]['search'], 'type'));
-        $this->assertStringContainsString('hero/rome-sm.webp', $before[0]['search'][0]['image']); // şehrin kendi resmi
+    }
+
+    /** Yalnızca şehir adı: önce şehir rehberi, hemen altında o şehrin otelleri */
+    public function test_city_name_alone_also_gives_its_hotel_page(): void
+    {
+        $before = $this->ask('rome');
+        $this->assertSame(['city', 'activity'], array_column($before['search'], 'type'));
+        $this->assertStringContainsString('hero/rome-sm.webp', $before['search'][0]['image']); // şehrin kendi resmi
+        $this->openHotels();
+        $after = $this->ask('rome');
+        $this->assertSame(['city', 'hotel', 'activity'], array_column($after['search'], 'type'));
+        $this->assertSame('Hotels in Rome', $after['search'][1]['name']);
+        $this->assertSame($before['total'] + 1, $after['total']);
+        $this->assertSame(['/en/hotels/city/paris'], $this->hotels('paris'));
+        $this->assertSame([], $this->hotels('italy')); // ülke adı: birden çok şehir
+    }
+
+    /** Arama penceresi boşken: şehirlerin altında Oteller; panelden kapalıysa yok */
+    public function test_empty_search_window_suggests_hotels(): void
+    {
+        $render = function () {
+            Once::flush();
+            (new \ReflectionProperty(\App\View\Components\SearchModal::class, 'suggestions'))->setValue(null, null);
+
+            return Blade::render('<x-search-modal hero />');
+        };
+        $this->assertStringNotContainsString('/hotels/city/', $render());
+        $this->openHotels();
+        $this->assertStringContainsString('/en/hotels/city/rome', $render());
+        $this->assertStringContainsString('sug.hotels', file_get_contents(resource_path('js/search-modal.js')));
+        foreach (self::LOCALES as $locale) {
+            $texts = require lang_path("{$locale}/search-modal.php");
+            foreach (['placeholder_bar', 'placeholder_input'] as $key) {
+                $this->assertMatchesRegularExpression('~otel|hotel|hôtel|hoté|отел|فندق|ホテル|호텔|酒店~iu', mb_substr($texts[$key], 0, 32), "$locale $key");
+            }
+        }
     }
 
     public function test_search_needs_no_session_and_can_be_kept_by_the_browser(): void

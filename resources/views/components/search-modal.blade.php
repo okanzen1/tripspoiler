@@ -17,12 +17,14 @@
             'seeAll' => __('search-modal.see_all', ['count' => '__N__']),
             'noResults' => __('search-modal.no_results'), 'noResultsHint' => __('search-modal.no_results_hint'),
             'cities' => __('search-modal.group_cities'), 'allCities' => __('search-modal.all_cities', ['count' => count($suggestions['cities'])]),
+            'hotels' => __('hotels.nav'), 'allHotels' => __('travel.hotel.see_all'),
             'popular' => __('search-modal.popular'), 'minChars' => __('search-modal.min_chars'),
             'navigate' => __('search-modal.hint_navigate'), 'open' => __('search-modal.hint_open'), 'close' => __('search-modal.hint_close'),
         ],
         'sug' => [
             'cityBase' => $cityBase,
             'cities' => collect($suggestions['cities'])->map(fn ($c) => [$c['name'], str_starts_with($c['url'], $cityBase) ? substr($c['url'], strlen($cityBase)) : $c['url']])->values(),
+            'hotels' => $suggestions['hotels'], 'hotelsUrl' => route('hotels.index'),
             'activities' => array_values($suggestions['activities']),
         ],
     ];

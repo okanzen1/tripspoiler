@@ -17,7 +17,7 @@ class SearchModal extends Component
     }
 
     /**
-     * Arama kutusu boşken gösterilenler: şehirler ve öne çıkan deneyimler.
+     * Arama kutusu boşken gösterilenler: şehirler, oteller (en çok ürünümüz olan 6 şehir; panelden kapalıysa yok) ve öne çıkan deneyimler.
      */
     private function suggestions(): array
     {
@@ -25,6 +25,10 @@ class SearchModal extends Component
             // sadece rehberi olan şehirler (boş şehir sayfasına götürmesin); ilk 6'sı görünür, gerisi "Tüm şehirler" ile açılır
             'cities' => City::visible()->whereIn('id', \App\Http\Controllers\CityController::guideCityIds())->with('country')->orderByDesc('population')->get()
                 ->map(fn ($city) => ['name' => $city->name, 'url' => route('cities.show', $city->slug)])->all(),
+            'hotels' => \App\Support\TravelLinks::available('hotel')
+                ? City::visible()->withCount(['activities' => fn ($q) => $q->active()])->orderByDesc('activities_count')->orderByDesc('population')->limit(6)->get()
+                    ->map(fn ($city) => [$city->name, route('hotels.city', ['city' => $city->slug])])->all()
+                : [],
             'activities' => Activity::visible()->where('is_popular', true)->with(['cover', 'city'])
                 ->orderBy('sort_order')->orderBy('id')->limit(3)->get()
                 ->map(fn ($activity) => [
