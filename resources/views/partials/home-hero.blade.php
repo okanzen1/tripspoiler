@@ -76,7 +76,7 @@
                 </div>
             </div>
 
-            {{-- HIZLI YÖNLENDİRME: aktiviteler + şehirler (telefonda tam genişlik, iki eşit düğme); masaüstünde alt satırın solu --}}
+            {{-- HIZLI YÖNLENDİRME: aktiviteler + oteller (telefonda tam genişlik, iki eşit düğme); masaüstünde alt satırın solu --}}
             <div class="lg:col-span-7 lg:row-start-2">
                 <div style="--d: 320ms" class="hero-reveal grid grid-cols-2 gap-3 lg:max-w-xl">
                     <a href="{{ route('activities.index') }}"
@@ -85,12 +85,22 @@
                         <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 6v.75m0 3v.75m0 3v.75m0 3V18m-9-5.25h5.25M7.5 15h3M3.375 5.25c-.621 0-1.125.504-1.125 1.125v3.026a2.999 2.999 0 0 1 0 5.198v3.026c0 .621.504 1.125 1.125 1.125h17.25c.621 0 1.125-.504 1.125-1.125v-3.026a2.999 2.999 0 0 1 0-5.198V6.375c0-.621-.504-1.125-1.125-1.125H3.375Z"/></svg>
                         {{ __('navbar.activities') }}
                     </a>
-                    <a href="{{ route('cities.index') }}"
-                        class="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-white/10 px-6 text-sm sm:text-base font-semibold text-white
-                               ring-1 ring-white/40 backdrop-blur-sm transition hover:bg-white/20 hover:ring-white/70 active:scale-[0.98]">
-                        <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z"/></svg>
-                        {{ __('navbar.cities') }}
-                    </a>
+                    {{-- Oteller panelden kapalıysa yerinde Şehirler düğmesi kalır --}}
+                    @if (\App\Support\TravelLinks::available('hotel'))
+                        <a href="{{ route('hotels.index') }}"
+                            class="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-white/10 px-6 text-sm sm:text-base font-semibold text-white
+                                   ring-1 ring-white/40 backdrop-blur-sm transition hover:bg-white/20 hover:ring-white/70 active:scale-[0.98]">
+                            {!! \App\Support\FeatureIcons::svg('bed', 'size-5') !!}
+                            {{ __('hotels.nav') }}
+                        </a>
+                    @else
+                        <a href="{{ route('cities.index') }}"
+                            class="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-white/10 px-6 text-sm sm:text-base font-semibold text-white
+                                   ring-1 ring-white/40 backdrop-blur-sm transition hover:bg-white/20 hover:ring-white/70 active:scale-[0.98]">
+                            <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z"/></svg>
+                            {{ __('navbar.cities') }}
+                        </a>
+                    @endif
                 </div>
 
                 {{-- BİZİ TAKİP ET: yalnızca telefon/tablette, düğmelerin altında --}}
