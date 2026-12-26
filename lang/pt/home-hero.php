@@ -2,7 +2,7 @@
 
 return [
 
-    'eyebrow' => 'Guias de viagem, ingressos para atrações e passes turísticos',
+    'eyebrow' => 'Guias de viagem, hotéis, ingressos para atrações e passes turísticos',
     'title_1' => 'Veja mais.',
     'title_2' => 'Espere menos.',
     'title_3' => 'Viaje',
@@ -28,6 +28,6 @@ return [
     'stat_reviews' => '{0} Ainda sem avaliações|{1} :count avaliação|[2,*] :count avaliações',
     'stat_languages' => 'Idiomas',
     'banner_alt' => 'Istambul, Roma, Paris, Santorini e Gizé ao pôr do sol',
-    'h1' => 'Guias de viagem, ingressos para atrações e passes turísticos',
+    'h1' => 'Guias de viagem, hotéis, ingressos para atrações e passes turísticos',
 
 ];

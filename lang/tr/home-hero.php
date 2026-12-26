@@ -2,7 +2,7 @@
 
 return [
 
-    'eyebrow' => 'Seyahat rehberleri, giriş biletleri ve şehir kartları',
+    'eyebrow' => 'Seyahat rehberleri, oteller, giriş biletleri ve şehir kartları',
     'title_1' => 'Daha çok gör.',
     'title_2' => 'Daha az bekle.',
     'title_3' => 'Daha',
@@ -28,6 +28,6 @@ return [
     'stat_reviews' => '{0} Henüz yorum yok|[1,*] :count gezgin yorumu',
     'stat_languages' => 'Dil',
     'banner_alt' => 'Gün batımında İstanbul, Roma, Paris, Santorini ve Giza',
-    'h1' => 'Seyahat rehberleri, giriş biletleri ve şehir kartları',
+    'h1' => 'Seyahat rehberleri, oteller, giriş biletleri ve şehir kartları',
 
 ];

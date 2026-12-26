@@ -2,7 +2,7 @@
 
 return [
 
-    'eyebrow' => 'Travel guides, attraction tickets & city passes',
+    'eyebrow' => 'Travel guides, hotels, attraction tickets & city passes',
     'title_1' => 'See more.',
     'title_2' => 'Wait less.',
     'title_3' => 'Travel',
@@ -28,6 +28,6 @@ return [
     'stat_reviews' => '{0} No reviews yet|{1} :count traveler review|[2,*] :count traveler reviews',
     'stat_languages' => 'Languages',
     'banner_alt' => 'Istanbul, Rome, Paris, Santorini and Giza at sunset',
-    'h1' => 'Travel guides, attraction tickets & city passes',
+    'h1' => 'Travel guides, hotels, attraction tickets & city passes',
 
 ];

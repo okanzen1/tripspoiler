@@ -2,7 +2,7 @@
 
 return [
 
-    'eyebrow' => 'Guías de viaje, entradas a atracciones y pases turísticos',
+    'eyebrow' => 'Guías de viaje, hoteles, entradas a atracciones y pases turísticos',
     'title_1' => 'Ve más.',
     'title_2' => 'Espera menos.',
     'title_3' => 'Viaja',
@@ -28,6 +28,6 @@ return [
     'stat_reviews' => '{0} Aún sin reseñas|{1} :count reseña|[2,*] :count reseñas',
     'stat_languages' => 'Idiomas',
     'banner_alt' => 'Estambul, Roma, París, Santorini y Giza al atardecer',
-    'h1' => 'Guías de viaje, entradas a atracciones y pases turísticos',
+    'h1' => 'Guías de viaje, hoteles, entradas a atracciones y pases turísticos',
 
 ];

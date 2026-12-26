@@ -2,7 +2,7 @@
 
 return [
 
-    'eyebrow' => 'Guide di viaggio, biglietti per attrazioni e city pass',
+    'eyebrow' => 'Guide di viaggio, hotel, biglietti per attrazioni e city pass',
     'title_1' => 'Vedi di più.',
     'title_2' => 'Aspetta meno.',
     'title_3' => 'Viaggia',
@@ -28,6 +28,6 @@ return [
     'stat_reviews' => '{0} Ancora nessuna recensione|{1} :count recensione|[2,*] :count recensioni',
     'stat_languages' => 'Lingue',
     'banner_alt' => 'Istanbul, Roma, Parigi, Santorini e Giza al tramonto',
-    'h1' => 'Guide di viaggio, biglietti per attrazioni e city pass',
+    'h1' => 'Guide di viaggio, hotel, biglietti per attrazioni e city pass',
 
 ];

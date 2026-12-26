@@ -2,7 +2,7 @@
 
 return [
 
-    'eyebrow' => 'Reiseführer, Eintrittskarten & City-Pässe',
+    'eyebrow' => 'Reiseführer, Hotels, Eintrittskarten & City-Pässe',
     'title_1' => 'Mehr sehen.',
     'title_2' => 'Weniger warten.',
     'title_3' => 'Klüger',
@@ -28,6 +28,6 @@ return [
     'stat_reviews' => '{0} Noch keine Bewertungen|{1} :count Bewertung|[2,*] :count Bewertungen',
     'stat_languages' => 'Sprachen',
     'banner_alt' => 'Istanbul, Rom, Paris, Santorini und Gizeh bei Sonnenuntergang',
-    'h1' => 'Reiseführer, Eintrittskarten & City-Pässe',
+    'h1' => 'Reiseführer, Hotels, Eintrittskarten & City-Pässe',
 
 ];

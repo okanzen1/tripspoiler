@@ -2,7 +2,7 @@
 
 return [
 
-    'eyebrow' => 'Guides de voyage, billets d’attractions et city pass',
+    'eyebrow' => 'Guides de voyage, hôtels, billets d’attractions et city pass',
     'title_1' => 'Voir plus.',
     'title_2' => 'Attendre moins.',
     'title_3' => 'Voyager',
@@ -28,6 +28,6 @@ return [
     'stat_reviews' => '{0} Pas encore d\'avis|{1} :count avis|[2,*] :count avis',
     'stat_languages' => 'Langues',
     'banner_alt' => 'Istanbul, Rome, Paris, Santorin et Gizeh au coucher du soleil',
-    'h1' => 'Guides de voyage, billets d’attractions et city pass',
+    'h1' => 'Guides de voyage, hôtels, billets d’attractions et city pass',
 
 ];
